@@ -4,6 +4,13 @@ Project development history, completed work, encountered errors, and their solut
 
 > **Translations (kept in sync):** [Uzbek (primary)](../DEVLOG.md) · [Russian](../Russian/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
+## 2026-12-05 — D1 README portfolio accuracy (documentation only)
+
+- Reconciled stale README status and remote deployment instructions against `docs/STATUS.md` (last recorded 2026-08-22 snapshot). Added capability matrix, architecture/CI references and historical-versus-live caveats.
+- Aligned UZ/RU/EN/JA feature-status notes, clarified publicly visible repository versus proprietary licensing, and separated local setup from remote deployment.
+- Changed: `README.md` and four synchronized DEVLOG entries. No application, DB, CI, secrets, deployment or capability changes. STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTURE unchanged.
+- Static Markdown/link/diff verification; no build or live smoke. Next: review, CI/preview observation, owner merge decision.
+
 ## 2026-08-22 — Telegram webhook rollout made secret-safe and transactional
 
 - Production `telegram-bot` v15 was fail-closed at `503`: the remote project has the `TELEGRAM_BOT_TOKEN` name, but local secure token access and `TELEGRAM_WEBHOOK_SECRET` are absent. The new operations helper validates the exact Supabase project/HTTPS endpoint, refuses accidental rotation of an existing secret, creates a 96-character random secret, and sets it through a `0600` temporary env file without putting it in process arguments or logs.
