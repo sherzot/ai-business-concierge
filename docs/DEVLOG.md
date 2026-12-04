@@ -9,7 +9,7 @@ Loyiha rivojlanishi, qilingan ishlar, duch kelgan xatolar va ularning yechimlari
 
 - Owner-approved security batch. D1 PR #12 CI `47382904774` production dependency audit FAIL: advisory paths `react-router` and `ws`, while Deno/frontend tests and typecheck passed. Historical `main` was `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.
 - Only `react-router-dom/react-router` `7.18.2 → 7.18.5` and transitive `ws` `8.21.1 → 8.23.0` updated using published integrity SHA-512 from public npm lockfiles. `@supabase/realtime-js` accepted range remains `^8.18.2`. No other dependency upgrades, audit exceptions, workflow modifications, deletion or deployment.
-- Verification so far: dependency graph and Git diff scope checked; local npm registry resolution blocked (EAI_AGAIN). **Remote full GitHub CI and security audit pending — DO NOT MERGE while failing/unknown.**
+- Verification so far: dependency graph and Git diff scope checked; local npm registry resolution blocked (EAI_AGAIN). **PR CI run `47383813101` SUCCESS on `e9e2dc1`: Deno 111/111, frontend 28 files/127 tests, deployment-env 14/14, npm ci/typecheck, production audit 0 high/critical, 3701-module build, bundle/hosting security PASS.** Final documentation-only HEAD CI remains to be checked; merge not authorized. No live smoke/deploy.
 - Files: `frontend/package.json`, `frontend/package-lock.json`, 4-language `docs/DEVLOG/STATUS` and canonical `docs/PLAN.md`. Product/DB/deployment behavior unchanged. Next: inspect final PR CI, remediate if needed, record actual evidence, owner merge decision.
 
 ## 2026-08-22 — Telegram webhook rollout secret-safe va transactional qilindi
