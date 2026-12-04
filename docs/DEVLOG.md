@@ -4,6 +4,13 @@ Loyiha rivojlanishi, qilingan ishlar, duch kelgan xatolar va ularning yechimlari
 
 > **Tarjimalar (sinxron yangilanadi):** [English](English/DEVLOG.md) · [Russian](Russian/DEVLOG.md) · [日本語](日本語/DEVLOG.md)
 
+## 2026-12-05 — D1 README portfolio aniqligi (docs-only)
+
+- README'dagi eskirgan status va local quick-start ichidagi remote deploy komandalar to'g'rilandi. Joriy dalil manbasi `docs/STATUS.md` (2026-08-22 snapshot) bilan capability matrix moslashtirildi.
+- UZ/RU/EN/JA status eslatmalari, CI/architecture havolalari va historical-vs-live chegarasi qo'shildi. Repository public, license proprietary ekani tushuntirildi.
+- O'zgargan fayllar: `README.md`, to'rt tildagi `docs/*/DEVLOG.md`. Kod, DB, CI, secrets va deployment o'zgarmadi. STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTURE capability yoki roadmap o'zgarmagani sabab saqlandi.
+- Verification: Markdown, linklar, Git diff. Build/live smoke bajarilmadi; PR CI va vizual preview alohida tekshiriladi. Keyingi qadam: review va owner merge qarori.
+
 ## 2026-08-22 — Telegram webhook rollout secret-safe va transactional qilindi
 
 - Production `telegram-bot` v15 fail-closed `503` holatida edi: remote projectda `TELEGRAM_BOT_TOKEN` nomi bor, ammo lokal xavfsiz token access va `TELEGRAM_WEBHOOK_SECRET` yo'q. Yangi operatsion helper exact Supabase project/HTTPS endpointni tekshiradi, mavjud secretni tasodifan rotate qilishni rad etadi, 96-belgili random secret yaratadi va uni process argumenti yoki logga chiqarmasdan `0600` temp env-file orqali o'rnatadi.
