@@ -1,6 +1,6 @@
 # AI Business Concierge — joriy holat
 
-> **2026-12-05 D2 security patch candidate (PR #13, NOT MERGED):** `react-router-dom/react-router` 7.18.2→7.18.5 va transitive `ws` 8.21.1→8.23.0 `fix/d2-react-router-ws-advisories` branchida yangilandi. Baseline: D1 PR #12 CI #47382904774 production dependency audit FAIL. GitHub CI va production audit natijalari hali tekshiruvda; bu yozuv production deploy yoki real runtime holatini yangilamaydi. Repo `main` o'zgarmagan.
+> **2026-12-05 D2 security patch candidate (PR #13, NOT MERGED):** `react-router-dom/react-router` 7.18.2→7.18.5 va transitive `ws` 8.21.1→8.23.0 `fix/d2-react-router-ws-advisories` branchida yangilandi. Baseline: D1 PR #12 CI #47382904774 production dependency audit FAIL. **CI evidence:** GitHub Actions run `47383813101` on reviewed HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS: Deno 111/111, frontend Vitest 127/127, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, build and bundle security checks PASS. Bu faqat PR CI; production deploy va live runtime smoke bajarilmadi. Documentation closeout commitlari yakuniy HEAD CI ni yana tekshiradi. Repo `main` o'zgarmagan.
 
 > Kod/platforma bo'yicha oxirgi tasdiqlangan snapshot: **2026-08-22**
 > Hujjatlar tartiblangan sana: **2026-08-07**
