@@ -4,6 +4,14 @@ Project development history, completed work, encountered errors, and their solut
 
 > **Translations (kept in sync):** [Uzbek (primary)](../DEVLOG.md) · [Russian](../Russian/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
+
+## 2026-12-05 — D2 dependency security remediation candidate (PR #13)
+
+- Owner-approved batch after D1 PR #12 CI `47382904774` failed the production dependency audit for `react-router` / `ws` paths; Deno/frontend checks had passed. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.
+- Patched `react-router-dom/react-router` 7.18.2→7.18.5 and transitive `ws` 8.21.1→8.23.0 using independently published npm integrity metadata. No bypass/exception to audit, no CI change, application logic change, deletion, or deployment.
+- Dependency graph and diff inspected. Local npm registry unavailable (EAI_AGAIN). **PR CI run `47383813101` SUCCESS on `e9e2dc1`: Deno 111/111, frontend 28 files/127 tests, deployment-env 14/14, npm ci/typecheck, production audit 0 high/critical, 3701-module build, bundle/hosting security PASS.** Final documentation-only HEAD CI remains to be checked; merge not authorized. No live smoke/deploy.
+- Files: two frontend dependency files, four-language DEVLOG and STATUS, canonical PLAN. Next: observe full CI, record results and request independent owner merge decision.
+
 ## 2026-12-05 — D1 README portfolio accuracy (documentation only)
 
 - Reconciled stale README status and remote deployment instructions against `docs/STATUS.md` (last recorded 2026-08-22 snapshot). Added capability matrix, architecture/CI references and historical-versus-live caveats.
