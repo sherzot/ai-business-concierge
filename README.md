@@ -5,12 +5,35 @@
 **O'zbekistondagi kichik biznes egalari uchun kundalik operatsion AI yordamchisi**
 
 [![Stack](https://img.shields.io/badge/stack-Supabase%20%2B%20React%20%2B%20Hono-4f46e5)](#technical-stack)
-[![Status](https://img.shields.io/badge/status-Phase%202%20Started-4f46e5)](docs/PLAN.md)
+[![Status](https://img.shields.io/badge/status-Development%20%7C%20see%20STATUS.md-4f46e5)](docs/STATUS.md)
 [![License](https://img.shields.io/badge/license-Proprietary-64748b)](#license)
+
+[![CI](https://github.com/sherzot/ai-business-concierge/actions/workflows/ci.yml/badge.svg)](https://github.com/sherzot/ai-business-concierge/actions/workflows/ci.yml)
 
 🇺🇿 [O'zbekcha](#-ozbekcha) · 🇷🇺 [Русский](#-русский) · 🇬🇧 [English](#-english) · 🇯🇵 [日本語](#-日本語)
 
 </div>
+
+---
+
+## Current capabilities / Joriy imkoniyatlar
+
+**Evidence:** [STATUS](docs/STATUS.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [CI](.github/workflows/ci.yml)
+
+**Recorded baseline: 2026-08-22**, not a live production check. "Available" refers to the last recorded implementation/operational evidence; it is not a fresh guarantee.
+
+| Capability | Recorded state | Boundary |
+| --- | --- | --- |
+| Auth, tenancy, RBAC and core web modules | Available / hardening ongoing | [Canonical status](docs/STATUS.md) |
+| PDF/DOCX generation and private download | Available; AI polishing partial | [Architecture](docs/ARCHITECTURE.md) |
+| AI Concierge / RAG and integrations | Partial | Provider and integration verification outstanding |
+| Telegram consultant bot | Partial / operational rollout blocked | Webhook secret and real bot smoke pending |
+| HR Candidate Analysis | Partial / API disabled | Canonical endpoint returns `501 NOT_IMPLEMENTED` |
+| Billing (Click/Payme) and AI Salesperson | Planned | [Requirements](docs/REQUIREMENTS.md) |
+
+The multilingual sections below describe the product vision and available source/UI modules, **not proof every feature is operational**. Historic CI, staging and production findings are documented in [DEVLOG](docs/DEVLOG.md). No deployment or live smoke was performed in this README update.
+
+**Architecture:** React/Vite → Supabase Edge Functions (Hono) → PostgreSQL/RLS, Auth, private Storage and Realtime. See [architecture](docs/ARCHITECTURE.md). The CI badge reflects configured workflow checks, not comprehensive live production acceptance.
 
 ---
 
@@ -27,6 +50,8 @@ AI Business Concierge — O'zbekistondagi **allaqachon ishlayotgan** kichik bizn
 | 🤖 **AI Maslahatchi** | Soliq, kadrlar, biznes savollar (KB + Claude) | Telegram + Web |
 | 📄 **AI Hujjatchi** | Shartnoma, ariza, buyruq generatsiya (PDF/DOCX) | Telegram + Web |
 | 🛒 **AI Sotuvchi** | Telegram savdo bot yaratish va boshqarish | Telegram |
+
+**Holat:** AI Maslahatchi/Telegram va RAG — qisman; PDF/DOCX mavjud (AI polishing qisman); AI Sotuvchi rejalashtirilgan. HR Candidate Analysis endpointi hozir `501` qaytaradi. Quyidagi ro‘yxat barcha funksiyalar production'da ishlashini anglatmaydi.
 
 ### Mavjud modullar (Phase 0 + Phase 1 + Phase 1.5)
 
@@ -64,15 +89,11 @@ cd ai-business-concierge
 cd frontend && cp .env.example .env  # qiymatlarni to'ldiring
 npm install && npm run dev
 
-# Backend (Supabase Edge Functions)
-cd ..
-supabase link --project-ref <your-ref>
-supabase db push
-supabase functions deploy server
-supabase functions deploy bright-api
+# Remote database and Edge deployment are not local quick-start commands.
+# Review the target environment and obtain deployment authorization first.
 ```
 
-To'liq qadamlar — [docs/FIRST_PUSH.md](docs/FIRST_PUSH.md).
+Joriy holat va deploy nazorati: [STATUS](docs/STATUS.md) · [DEPLOY_SETUP](docs/DEPLOY_SETUP.md). [FIRST_PUSH](docs/FIRST_PUSH.md) — tarixiy Phase 0 hujjati.
 
 ---
 
@@ -89,6 +110,8 @@ AI Business Concierge — это AI-ассистент для **повседне
 | 🤖 **AI-Консультант** | Налоги, кадры, бизнес-вопросы (KB + Claude) | Telegram + Web |
 | 📄 **AI-Документовод** | Договоры, заявления, приказы (PDF/DOCX) | Telegram + Web |
 | 🛒 **AI-Продавец** | Создание и управление Telegram-ботами продаж | Telegram |
+
+**Статус:** AI-консультант/Telegram и RAG — частично; PDF/DOCX доступны по последнему отчёту (AI polishing — частично); AI-продавец запланирован. HR Candidate Analysis возвращает `501`. Список ниже не подтверждает production готовность всех функций.
 
 ### Существующие модули (Phase 0 + Phase 1 + Phase 1.5)
 
@@ -139,6 +162,8 @@ AI Business Concierge — a daily operational AI assistant for **already-running
 | 📄 **AI Doc Generator** | Contracts, applications, orders (PDF/DOCX) | Telegram + Web |
 | 🛒 **AI Salesperson** | Build and manage Telegram sales bots | Telegram |
 
+**Status:** AI Consultant/Telegram and RAG are partial; PDF/DOCX are recorded as available (AI polishing partial); AI Salesperson is planned. HR Candidate Analysis returns `501`. The inventory below does not assert all functions are live in production.
+
 ### Existing modules (Phase 0 + Phase 1 + Phase 1.5)
 
 - **Manager Reports** — KPIs, health score, trends, AI Audit
@@ -171,7 +196,7 @@ cd ai-business-concierge
 cd frontend && cp .env.example .env && npm install && npm run dev
 ```
 
-Full guide — [docs/FIRST_PUSH.md](docs/FIRST_PUSH.md).
+Current environment and deployment guidance: [STATUS](docs/STATUS.md) · [DEPLOY_SETUP](docs/DEPLOY_SETUP.md). [FIRST_PUSH](docs/FIRST_PUSH.md) is historical.
 
 ---
 
@@ -188,6 +213,8 @@ AI Business Concierge は、ウズベキスタンの**既に運営中**の中小
 | 🤖 **AI コンサルタント** | 税務・人事・経営の質問（KB + Claude） | Telegram + Web |
 | 📄 **AI 文書ジェネレーター** | 契約書・申請書・命令書（PDF/DOCX） | Telegram + Web |
 | 🛒 **AI セールスエージェント** | Telegram 販売ボットの作成と運用 | Telegram |
+
+**状況:** AIコンサルタント/TelegramとRAGは一部実装、PDF/DOCXは最終記録上で利用可能（AI polishingは一部実装）、AIセールスは計画段階です。HR Candidate Analysisは`501`を返します。以下の機能一覧は本番での全機能稼働を保証しません。
 
 ### 既存モジュール（Phase 0 + Phase 1 + Phase 1.5）
 
@@ -363,27 +390,11 @@ Standard response envelope:
 }
 ```
 
-## Status (2026-05-06)
+## Status and verification
 
-✅ **Phase 0 complete** — DB schema (12 new tables), RLS policies, security hardening, LLM Router (Claude Haiku/Sonnet), Knowledge Base (pgvector + RAG), AI feedback, Indigo + Slate theme tokens.
+The canonical [STATUS](docs/STATUS.md) is the last recorded snapshot (**2026-08-22**). See [DEVLOG](docs/DEVLOG.md) for historical checks and [PLAN](docs/PLAN.md) for current recorded next actions. This portfolio overview does not convert historical tests into current production guarantees.
 
-✅ **Architecture upgrade** — DDD/Clean Architecture: full domain types, proper ViewModel hooks, 34 unit tests (Vitest), `docs/ARCHITECTURE.md` as canonical guide.
-
-✅ **Phase 1 complete (code)** — Telegram bot (grammY), 4 languages, AI Maslahatchi pipeline, rate limiting, session management, beta monitoring. Blocked on API credits.
-
-🚀 **Phase 1.5 in progress** — Company Auth & Management:
-- Landing page Company Onboarding section (4 languages)
-- Login redesign — fully translated (4 langs), selector-based language switcher
-- DB migrations: `contact_requests`, `employee_invites`, tenant status, role system
-- Company invite → registration flow (`/register`)
-- Admin contacts panel (`/admin/contacts`)
-- i18n fixes: text corrections across all 4 languages
-
-⏳ **Phase 1.5 remaining** — per [docs/PLAN.md](docs/PLAN.md): employee onboarding, billing integration.
-
-⏸ **Phase 1 Telegram** — blocked on Anthropic + OpenAI API credits. Bot code ready; resume after credits added.
-
-See [docs/PLAN.md](docs/PLAN.md) for the full roadmap.
+Recorded blockers include Telegram rollout, HR Candidate Analysis `501`, and staging provider/deployment acceptance. These are **documented historical status**, not live findings from this README update.
 
 ## Local development
 
@@ -396,17 +407,11 @@ npm install
 npm run dev
 ```
 
-### Backend (Supabase Edge Functions)
+### Backend / remote deployment
 
-```bash
-supabase link --project-ref <your-ref>
-supabase db push
-supabase functions deploy server
-supabase functions deploy bright-api
-supabase functions deploy telegram-bot
-```
+Supabase migrations, project linking and Edge Function deployment affect a selected remote environment. They are **not** part of generic local quick start. Confirm environment ownership, migration review and explicit deployment approval using [DEPLOY_SETUP](docs/DEPLOY_SETUP.md) and [STATUS](docs/STATUS.md) before any remote operation.
 
-Required environment variables — see `frontend/.env.example` and `supabase/.env.example`.
+Local frontend environment variables are described in `frontend/.env.example`; never commit credentials.
 
 ## Security note — `tenant_daily_stats` and `phase0_rls_health`
 
@@ -414,7 +419,7 @@ Both views are explicitly created with `with (security_invoker = true)` so RLS p
 
 ## Contributing
 
-This is a private project. Repository owner: [@sherzot](https://github.com/sherzot).
+This repository is publicly visible and owner-maintained, with proprietary licensing. Repository owner: [@sherzot](https://github.com/sherzot).
 
 ## License
 

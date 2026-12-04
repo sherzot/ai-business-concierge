@@ -12,6 +12,13 @@ Loyiha rivojlanishi, qilingan ishlar, duch kelgan xatolar va ularning yechimlari
 - Verification so far: dependency graph and Git diff scope checked; local npm registry resolution blocked (EAI_AGAIN). **PR CI run `47383813101` SUCCESS on `e9e2dc1`: Deno 111/111, frontend 28 files/127 tests, deployment-env 14/14, npm ci/typecheck, production audit 0 high/critical, 3701-module build, bundle/hosting security PASS.** Final documentation-only HEAD CI remains to be checked; merge not authorized. No live smoke/deploy.
 - Files: `frontend/package.json`, `frontend/package-lock.json`, 4-language `docs/DEVLOG/STATUS` and canonical `docs/PLAN.md`. Product/DB/deployment behavior unchanged. Next: inspect final PR CI, remediate if needed, record actual evidence, owner merge decision.
 
+## 2026-12-05 — D1 README portfolio aniqligi (docs-only)
+
+- README'dagi eskirgan status va local quick-start ichidagi remote deploy komandalar to'g'rilandi. Joriy dalil manbasi `docs/STATUS.md` (2026-08-22 snapshot) bilan capability matrix moslashtirildi.
+- UZ/RU/EN/JA status eslatmalari, CI/architecture havolalari va historical-vs-live chegarasi qo'shildi. Repository public, license proprietary ekani tushuntirildi.
+- O'zgargan fayllar: `README.md`, to'rt tildagi `docs/*/DEVLOG.md`. Kod, DB, CI, secrets va deployment o'zgarmadi. STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTURE capability yoki roadmap o'zgarmagani sabab saqlandi.
+- Verification: Markdown, linklar, Git diff. Build/live smoke bajarilmadi; PR CI va vizual preview alohida tekshiriladi. Keyingi qadam: review va owner merge qarori.
+
 ## 2026-08-22 — Telegram webhook rollout secret-safe va transactional qilindi
 
 - Production `telegram-bot` v15 fail-closed `503` holatida edi: remote projectda `TELEGRAM_BOT_TOKEN` nomi bor, ammo lokal xavfsiz token access va `TELEGRAM_WEBHOOK_SECRET` yo'q. Yangi operatsion helper exact Supabase project/HTTPS endpointni tekshiradi, mavjud secretni tasodifan rotate qilishni rad etadi, 96-belgili random secret yaratadi va uni process argumenti yoki logga chiqarmasdan `0600` temp env-file orqali o'rnatadi.

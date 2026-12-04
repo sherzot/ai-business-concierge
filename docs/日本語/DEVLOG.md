@@ -12,6 +12,13 @@
 - dependency graphとdiff確認済み。ローカルnpm registryはEAI_AGAINで使用不可。**PR CI `47383813101` は `e9e2dc1` でSUCCESS: Deno 111/111、frontend 28ファイル/127テスト、deploy-env 14/14、npm ci/typecheck、production audit 0 high/critical、3701モジュールbuild、bundle security PASS。** 文書追記後のfinal HEAD CIは別途確認。merge未承認、live smoke/deployなし。
 - 対象ファイル: frontend依存関係2件、4言語DEVLOG/STATUS、canonical PLAN。次: GitHub CI結果確認とownerの独立したmerge判断。
 
+## 2026-12-05 — D1 ポートフォリオREADME正確性改善（ドキュメントのみ）
+
+- READMEの古い状態説明とローカル手順に混在したremote deploymentを、`docs/STATUS.md`（最終確認2026-08-22）と照合。機能ステータス表、Architecture/CIへの参照、過去と現在の検証を区別する注意を追加。
+- UZ/RU/EN/JAで説明を同期し、公開リポジトリとproprietaryライセンスを区別。ローカル起動とリモートdeployを分離。
+- 変更は`README.md`と4言語DEVLOG追記のみ。コード・DB・CI・secrets・deployment・製品機能は変更なし。STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTUREは維持。
+- 静的Markdown・リンク・diff検証のみ。ビルドとlive smokeは未実施。次はPR review、CI/preview、ownerによるmerge判断。
+
 ## 2026-08-22 — Telegram webhook rolloutをsecret-safeかつtransactional化
 
 - Production `telegram-bot` v15はfail-closed `503`。Remote projectには`TELEGRAM_BOT_TOKEN`名があるが、local secure token accessと`TELEGRAM_WEBHOOK_SECRET`がない。新operations helperはexact Supabase project/HTTPS endpointを検証し、既存secretの偶発rotationを拒否、96文字random secretを生成し、process arguments/logへ値を出さずmode `0600`のtemporary env-file経由で設定する。
