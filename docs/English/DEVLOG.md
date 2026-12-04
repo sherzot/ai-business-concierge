@@ -4,6 +4,14 @@ Project development history, completed work, encountered errors, and their solut
 
 > **Translations (kept in sync):** [Uzbek (primary)](../DEVLOG.md) · [Russian](../Russian/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
+
+## 2026-12-05 — D2 dependency security remediation candidate (PR #13)
+
+- Owner-approved batch after D1 PR #12 CI `47382904774` failed the production dependency audit for `react-router` / `ws` paths; Deno/frontend checks had passed. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.
+- Patched `react-router-dom/react-router` 7.18.2→7.18.5 and transitive `ws` 8.21.1→8.23.0 using independently published npm integrity metadata. No bypass/exception to audit, no CI change, application logic change, deletion, or deployment.
+- Dependency graph and diff inspected. Local npm registry unavailable (EAI_AGAIN). **Full PR CI and production audit still pending; merge is not authorized.**
+- Files: two frontend dependency files, four-language DEVLOG and STATUS, canonical PLAN. Next: observe full CI, record results and request independent owner merge decision.
+
 ## 2026-08-22 — Telegram webhook rollout made secret-safe and transactional
 
 - Production `telegram-bot` v15 was fail-closed at `503`: the remote project has the `TELEGRAM_BOT_TOKEN` name, but local secure token access and `TELEGRAM_WEBHOOK_SECRET` are absent. The new operations helper validates the exact Supabase project/HTTPS endpoint, refuses accidental rotation of an existing secret, creates a 96-character random secret, and sets it through a `0600` temporary env file without putting it in process arguments or logs.
