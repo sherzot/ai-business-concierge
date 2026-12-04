@@ -4,6 +4,14 @@
 
 > **Переводы (синхронизируются):** [Узбекский (основной)](../DEVLOG.md) · [English](../English/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
+
+## 2026-12-05 — D2 исправление security dependencies (PR #13, кандидат)
+
+- Owner-approved пакет после FAIL production dependency audit в CI PR #12 `47382904774` (`react-router` и `ws`); тесты Deno/frontend были успешны. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.
+- Обновлены `react-router-dom/react-router` 7.18.2→7.18.5 и транзитивный `ws` 8.21.1→8.23.0 с проверенными npm integrity значениями. Никаких исключений/bypass audit, изменений CI, кода приложения, удаления файлов или deployment.
+- Проверены dependency graph и diff. Локальный npm registry недоступен (EAI_AGAIN). **Full CI и production audit в ожидании; merge не разрешён.**
+- Файлы: две frontend зависимости, DEVLOG/STATUS на четырёх языках, основной PLAN. Далее: проверить CI и записать результаты перед решением owner о merge.
+
 ## 2026-08-22 — Telegram webhook rollout стал secret-safe и transactional
 
 - Production `telegram-bot` v15 был fail-closed на `503`: в remote project есть имя `TELEGRAM_BOT_TOKEN`, но нет local secure token access и `TELEGRAM_WEBHOOK_SECRET`. Новый operations helper проверяет exact Supabase project/HTTPS endpoint, запрещает случайную rotation существующего secret, создаёт random secret из 96 символов и устанавливает его через временный env-file с mode `0600`, не передавая значение в process arguments или logs.
