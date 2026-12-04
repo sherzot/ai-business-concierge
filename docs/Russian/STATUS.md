@@ -1,5 +1,7 @@
 # AI Business Concierge — текущее состояние
 
+> **2026-12-05 D2 security patch candidate (PR #13, НЕ СЛИТО):** На ветке `fix/d2-react-router-ws-advisories` обновлены `react-router-dom/react-router` 7.18.2→7.18.5 и транзитивный `ws` 8.21.1→8.23.0. Baseline: CI PR #12 #47382904774 завершился FAIL на production dependency audit. Full CI и audit ожидают проверки; это не production deployment и не новое подтверждение runtime. `main` не изменён.
+
 > Последний подтверждённый snapshot кода/platform: **2026-08-22**
 > Документация упорядочена: **2026-08-07**
 > Local runtime, production health/auth и remote GitHub Actions baseline повторно проверены 2026-08-07. P0 commits отправлены, новый CI run завершён полностью green.
