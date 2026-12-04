@@ -1,5 +1,7 @@
 # AI Business Concierge — 現在の状態
 
+> **2026-12-05 D2 security patch candidate (PR #13、未マージ):** `fix/d2-react-router-ws-advisories` 上で `react-router-dom/react-router` 7.18.2→7.18.5、間接依存 `ws` 8.21.1→8.23.0 に更新。D1 PR #12 のCI #47382904774はproduction dependency auditで失敗。**CI証跡:** GitHub Actions `47383813101`、HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS。Deno 111/111、frontend 127/127、deploy-env 14/14、npm ci/typecheck、production audit 0 high/critical、build・bundle security PASS。PR CI結果のみであり、本番deploy・live smokeは未実施。文書更新後のfinal HEAD CIは別途確認。`main`変更なし。
+
 > 最終確認済みcode/platform snapshot: **2026-08-22**
 > ドキュメント整理日: **2026-08-07**
 > 2026-08-07にlocal runtime、production health/auth、remote GitHub Actions baselineを再確認。P0 commitsをpushし、new CI runはfully greenで完了。

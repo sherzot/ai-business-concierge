@@ -1,5 +1,7 @@
 # AI Business Concierge — current status
 
+> **2026-12-05 D2 security patch candidate (PR #13, NOT MERGED):** Upgraded `react-router-dom/react-router` 7.18.2→7.18.5 and transitive `ws` 8.21.1→8.23.0 on `fix/d2-react-router-ws-advisories`. Baseline D1 PR #12 CI #47382904774 failed its production dependency audit. **CI evidence:** GitHub Actions run `47383813101` on reviewed HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS: Deno 111/111, frontend 127/127, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, build and bundle security PASS. PR CI evidence only: no production deployment or live runtime smoke. Final documentation-only HEAD requires a further CI check. `main` unchanged.
+
 > Last code/platform snapshot verified: **2026-08-22**
 > Documentation normalized: **2026-08-07**
 > The local runtime, production health/auth, and remote GitHub Actions baseline were re-verified on 2026-08-07. The P0 commits were pushed and the new CI run completed fully green.
