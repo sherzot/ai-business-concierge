@@ -11,6 +11,13 @@
 - Productionga tegadigan migration/key rotation avval audit va dry-run qilinadi.
 - Bajarilgan ish `DEVLOG.md`ga dalil bilan yoziladi va bu fayldan olib tashlanadi.
 
+## P0 — D2 security dependency remediation (2026-12-05, PR #13)
+
+- [x] Advisories va dependency graph audit: react-router 7.18.5, ws 8.23.0 patched liniyalari.
+- [x] Faqat package/lockfile minimal patch, audit bypasssiz; PR #13 review uchun ochildi.
+- [ ] Full CI (npm ci, Deno, frontend, audit, build, security) yakuniy HEAD uchun PASS bo'lishi shart.
+- [ ] PR diff/four-language closeout review, owner tomonidan alohida merge qarori; production deploy alohida batch.
+
 ## P0 — sessiyani xavfsiz boshlash
 
 - [x] `git status` va oxirgi commitlarni tekshirish; docs workflow `55ec941` commitida saqlandi.
