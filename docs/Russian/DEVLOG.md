@@ -9,7 +9,7 @@
 
 - Owner-approved пакет после FAIL production dependency audit в CI PR #12 `47382904774` (`react-router` и `ws`); тесты Deno/frontend были успешны. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.
 - Обновлены `react-router-dom/react-router` 7.18.2→7.18.5 и транзитивный `ws` 8.21.1→8.23.0 с проверенными npm integrity значениями. Никаких исключений/bypass audit, изменений CI, кода приложения, удаления файлов или deployment.
-- Проверены dependency graph и diff. Локальный npm registry недоступен (EAI_AGAIN). **Full CI и production audit в ожидании; merge не разрешён.**
+- Проверены dependency graph и diff. Локальный npm registry недоступен (EAI_AGAIN). **PR CI run `47383813101` SUCCESS на `e9e2dc1`: Deno 111/111, frontend 28 файлов/127 тестов, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, build 3701 модулей и bundle security PASS.** Final HEAD после документации требует проверки; merge не разрешён. Live smoke/deploy не выполнялись.
 - Файлы: две frontend зависимости, DEVLOG/STATUS на четырёх языках, основной PLAN. Далее: проверить CI и записать результаты перед решением owner о merge.
 
 ## 2026-08-22 — Telegram webhook rollout стал secret-safe и transactional
