@@ -4,6 +4,13 @@
 
 > **Переводы (синхронизируются):** [Узбекский (основной)](../DEVLOG.md) · [English](../English/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
+## 2026-12-05 — D1 уточнение README для портфолио (только документация)
+
+- Устаревший статус и команды удалённого развёртывания в README согласованы с `docs/STATUS.md` (последний срез 2026-08-22). Добавлены матрица возможностей, ссылки на архитектуру/CI и разграничение исторических и текущих проверок.
+- Примечания UZ/RU/EN/JA синхронизированы; публичная видимость и proprietary лицензия указаны раздельно. Локальный запуск отделён от remote deployment.
+- Изменены только `README.md` и четыре записи DEVLOG; код, БД, CI, secrets и deployment не затронуты. STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTURE не изменены.
+- Статические проверки Markdown, ссылок, diff; сборка и live smoke не проводились. Далее: review, CI/preview, решение owner о merge.
+
 ## 2026-08-22 — Telegram webhook rollout стал secret-safe и transactional
 
 - Production `telegram-bot` v15 был fail-closed на `503`: в remote project есть имя `TELEGRAM_BOT_TOKEN`, но нет local secure token access и `TELEGRAM_WEBHOOK_SECRET`. Новый operations helper проверяет exact Supabase project/HTTPS endpoint, запрещает случайную rotation существующего secret, создаёт random secret из 96 символов и устанавливает его через временный env-file с mode `0600`, не передавая значение в process arguments или logs.
