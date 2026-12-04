@@ -9,7 +9,7 @@
 
 - Owner承認済み。D1 PR #12のCI `47382904774` は `react-router` / `ws` のproduction dependency auditで失敗（Deno/frontendテストはPASS）。mainの基準SHA: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`。
 - `react-router-dom/react-router` 7.18.2→7.18.5 と間接依存 `ws` 8.21.1→8.23.0 を公開npm integrity情報で更新。audit無効化、例外、CI・アプリ変更、ファイル削除、deployなし。
-- dependency graphとdiff確認済み。ローカルnpm registryはEAI_AGAINで使用不可。**Full CIとsecurity auditは未確認、merge権限なし。**
+- dependency graphとdiff確認済み。ローカルnpm registryはEAI_AGAINで使用不可。**PR CI `47383813101` は `e9e2dc1` でSUCCESS: Deno 111/111、frontend 28ファイル/127テスト、deploy-env 14/14、npm ci/typecheck、production audit 0 high/critical、3701モジュールbuild、bundle security PASS。** 文書追記後のfinal HEAD CIは別途確認。merge未承認、live smoke/deployなし。
 - 対象ファイル: frontend依存関係2件、4言語DEVLOG/STATUS、canonical PLAN。次: GitHub CI結果確認とownerの独立したmerge判断。
 
 ## 2026-08-22 — Telegram webhook rolloutをsecret-safeかつtransactional化
