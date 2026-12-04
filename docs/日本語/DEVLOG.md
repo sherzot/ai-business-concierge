@@ -4,6 +4,13 @@
 
 > **翻訳（同期更新）：** [ウズベク語（メイン）](../DEVLOG.md) · [English](../English/DEVLOG.md) · [Russian](../Russian/DEVLOG.md)
 
+## 2026-12-05 — D1 ポートフォリオREADME正確性改善（ドキュメントのみ）
+
+- READMEの古い状態説明とローカル手順に混在したremote deploymentを、`docs/STATUS.md`（最終確認2026-08-22）と照合。機能ステータス表、Architecture/CIへの参照、過去と現在の検証を区別する注意を追加。
+- UZ/RU/EN/JAで説明を同期し、公開リポジトリとproprietaryライセンスを区別。ローカル起動とリモートdeployを分離。
+- 変更は`README.md`と4言語DEVLOG追記のみ。コード・DB・CI・secrets・deployment・製品機能は変更なし。STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTUREは維持。
+- 静的Markdown・リンク・diff検証のみ。ビルドとlive smokeは未実施。次はPR review、CI/preview、ownerによるmerge判断。
+
 ## 2026-08-22 — Telegram webhook rolloutをsecret-safeかつtransactional化
 
 - Production `telegram-bot` v15はfail-closed `503`。Remote projectには`TELEGRAM_BOT_TOKEN`名があるが、local secure token accessと`TELEGRAM_WEBHOOK_SECRET`がない。新operations helperはexact Supabase project/HTTPS endpointを検証し、既存secretの偶発rotationを拒否、96文字random secretを生成し、process arguments/logへ値を出さずmode `0600`のtemporary env-file経由で設定する。
