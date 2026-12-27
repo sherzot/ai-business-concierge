@@ -1,0 +1,5 @@
+# ADR-002 — Platform control and confidential tenant access
+> Accepted owner product decision, 2026-12-28 JST; implementation pending.
+
+Context: Platform owner requires complete SaaS management, not permanent access to confidential tenant data. Decision: separate platform metadata/control and tenant data. Super Admin full platform control; confidential tenant access only approved reason/tenant/resource/action, time-limited JIT, MFA step-up, audit including reads, revocation, default read-only; Sub Admin delegated limited scope. Emergency access reviewed and temporary. Tenant action/role/field/object/department permission, no self-grant or self-approval where independent approval applies; AI cannot outrank actor. Alternatives: permanent all-tenant access (rejected); metadata-only/no support (too restrictive); JIT (selected). Trade-off: policy and access workflow work for least privilege. Migration: map existing identifiers, test two-tenant/field/role/realtime/storage negative cases, preserve audit and revoke; no rollback to uncontrolled sensitive access.
+Refs: R-023/R-029; [design](../BUSINESS_OS_DESIGN.md), [architecture](../ARCHITECTURE.md).

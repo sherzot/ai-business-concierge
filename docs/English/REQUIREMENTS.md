@@ -1,5 +1,25 @@
 # AI Business Concierge – Requirements
 
+## 2026-12-28 — Accepted target requirements (planned)
+
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
+
+| ID | Capability | Status | Acceptance / scope |
+|---|---|---|---|
+| R-023 | Role-Based Workspace | Planned | Role workspace; server enforcement / role-based actions |
+| R-024 | Native collaboration | Planned | Messenger/announcements/inbox/notifications/approvals; scoped realtime |
+| R-025 | Digital Workplace editors | Planned | Document versions/ACL/review, safe spreadsheets/export/workflow |
+| R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
+| R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
+| R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
+| R-029 | Security & permission design | Planned | Granular access, JIT MFA/audit, two-tenant negative tests |
+| R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
+| R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Existing new finance/security/workspace requirements remain Planned.
+
 This document defines project requirements and future directions. Refer to this document when adding new features.
 
 > Updated 2026-08-22. Current operational snapshot: [STATUS.md](STATUS.md). Status terms are Done, Partial, Skeleton, and Planned.
@@ -21,7 +41,7 @@ This document defines project requirements and future directions. Refer to this 
 - [x] Tasks – board/list, CRUD
 - [x] HR – cases, surveys
 - [x] Docs – list, search, index
-- [x] Integrations – Telegram, Email, and AmoCRM foundations; secure Telegram rollout execution and production smoke remain
+- [x] Integrations – historical Email/AmoCRM/legacy Telegram foundations; no rollout; R-031 planned
 - [x] AI Concierge – chat, tools
 - [x] Settings – profile, language
 

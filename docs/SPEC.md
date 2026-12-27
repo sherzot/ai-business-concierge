@@ -1,284 +1,22 @@
 # SPEC.md — AI Business Concierge
 
-> O'zbek tadbirkorning kundalik biznes boshqaruv yordamchisi
-> Version: 2.0 | Sana: 2026-04-16 | Yangilangan: SQB raqobat tahlili qo'shildi
+> 2026-12-28 JST · Business OS — maqsadli mahsulot · **target / planned**; [STATUS](STATUS.md) = runtime. [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md); [ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md).
 
----
+## 1. Business OS — maqsadli mahsulot
 
-## 1. MAHSULOT HAQIDA
+50–200 xodimli SMB uchun AI-native Business OS va Digital Workplace. Barcha xodimlar kundalik ishini role-based workspace ichida bajaradi. Telegram bot/kanal/guruh/webhook/API/connector to‘liq targetdan chiqarilgan. Native Messenger, Inbox, bildirishnoma, AI Concierge, Tasks, Approvals, Docs va Reports uning biznes vazifalarini qoplaydi. Boshqa zarur business data connectorlar alohida review bilan qolishi mumkin.
 
-### 1.1 Bir qatorda
+Finance A: haqiqiy ichki moliya, kirim/chiqim, hisoblar, qarzdorlik, budget/reconciliation, accounting integratsiyasi. Finance B: ERP ledger, payroll va mamlakatga xos soliq. SaaS billing alohida. Moliyaviy KPI faqat ishonchli manbadan; data yo‘q bo‘lsa not_available. AI COO/CFO dalilli taklif beradi; sensitive harakatlar inson tasdig‘i bilan.
 
-AI Business Concierge — O'zbekistondagi **allaqachon ishlayotgan** kichik biznes egalari uchun **kundalik operatsion boshqaruv** yordamchisi. Biznes ochishga yordam beruvchi bank vositalaridan farqli o'laroq, biz **biznesni YURITISHDA** — soliq, kadrlar, shartnoma va savdo masalalarida — har kuni yonida bo'lamiz.
+## 2. Roles & permissions
 
-> **Kalit farq:** Bank AI → biznes BOSHLASHGA yordam. Biz → biznes YURITISHGA yordam.
+Super Admin platformani to‘liq boshqaradi, lekin maxfiy tenant ma’lumotlariga faqat tasdiqlangan, auditlangan, vaqt/scope-cheklangan JIT ruxsat va MFA orqali (default read-only). Sub Admin delegatsiya qilingan vakolat; teng emas. Company Owner o‘z kompaniyasi; HR ruxsatli employee/case; Accountant moliya/payroll; Department Head o‘z bo‘limi; Employee self/assigned/shared; optional Sales/Auditor va actor-delegated AI. API/DB/storage/realtime action/object/field policy default-deny.
 
-### 1.2 Muammo
+## 3. Native workplace / UX 3.0
 
-O'zbekistonda 403,800+ kichik biznes bor. Ular biznesni boshlaganidan keyin kundalik operatsion muammolarga duch keladi:
+Role-based workspaces: native docs/editor, safe spreadsheet, report builder, collaboration/calendar/workflow/approvals, CRM va AI. Landing UX 3.0: interaktiv business command center va role demo (synthetic), truthful available/planned, native onboarding, UZ/RU/EN/JA, responsive/accessibility; Telegram CTA yo‘q. Word/Excel clone emas. Maqsadli dizayn, implementatsiya emas.
 
-- **Soliq/buxgalteriya:** Hisobot topshirish muddatlarini bilmaydi → jarimalar. Bank AI bu muammoni yechmaydi — u faqat kredit olishga yordam beradi.
-- **Shartnoma/hujjat:** Har bir shartnoma uchun yuristga 200-500K so'm → oyiga millionlar. Bank AI hujjat bermaydi.
-- **Savdo:** Mijozlarga kechqurun/dam olish kunlari qo'lda javob beradi → mijoz yo'qoladi. Bank AI savdo botini boshqarmaydi.
-- **Kadrlar:** Xodim ishga olish/bo'shatish tartiblarini bilmaydi → mehnat kodeksi buziladi. Bank AI HR masalalarini yechmaydi.
-
-**Xulosa:** Mavjud bank AI yechimlari faqat biznes ochishning boshlang'ich bosqichini qoplaydi. Biznes ochilgandan keyin — kundalik 365 kunlik operatsion hayot yordamsiz qoladi.
-
-### 1.3 Yechim
-
-Telegram bot + Web dashboard orqali 3 ta AI modul — **har kuni, har soat, har savol uchun:**
-
-1. **AI Maslahatchi** — soliq, buxgalteriya, kadrlar, biznes savollari (real vaqt, Knowledge Base asosida)
-2. **AI Hujjatchi** — shartnoma, ariza, buyruq generatsiya (PDF/DOCX, 2 daqiqada)
-3. **AI Sotuvchi** — Telegram savdo bot yaratish va boshqarish (mijozlarga 24/7 javob)
-
-### 1.4 Auditoriya
-
-| Segment | Hajmi | Asosiy muammo | Bizdan foydasi | Bank AI bilan farq |
-|---|---|---|---|---|
-| YaTT (yakka tartibdagi tadbirkor) | 200,000+ | Soliq hisoboti, shartnoma | Kundalik AI maslahat, hujjat | Bank AI kredit beradi, biz YURITISHGA yordam |
-| Kichik do'kon/xizmat | 150,000+ | Savdo avtomatizatsiya | Savdo bot, 24/7 mijoz javob | Bank AI savdo botini bermaydi |
-| 10-50 xodimli o'rta biznes | 50,000+ | Kadrlar, hujjatlar | HR maslahat, mehnat shartnomasi | Bank AI HR ni yechmaydi |
-| Buxgalteriya/yuridik firmalar | 5,000+ | Ko'p mijoz hujjati | Bulk hujjat generatsiya, API | Bank AI bu segmentni ko'rmaydi |
-
-**Asosiy foydalanuvchi portreti:**
-- Ismi: Jahongir, 32 yosh, Toshkentda kichik qurilish firma egasi
-- 8 ta xodim, oylik daromad 15-20M so'm
-- Har hafta soliq savollari bor, har oy yangi shartnomalar kerak
-- Telegram'da kuniga 3-4 soat o'tkazadi
-- Yurist va buxgalterga pul sarflashni xohlamaydi
-
-### 1.5 Raqobat Tahlili
-
-#### Mavjud raqobatchilar
-
-| Raqobatchi | Tur | Kuchli tomoni | Zaif tomoni | Bizning ustunligimiz |
-|---|---|---|---|---|
-| **SQB "AI Maslahatchi"** | Bank AI | Davlat banki, ishonch, kredit bilan integratsiya | Faqat kredit/startup bosqichi, kundalik ops yo'q | Kundalik operatsion hayot, Telegram, 3 modul |
-| **My.soliq.uz** | Davlat portali | Rasmiy, to'g'ri ma'lumot | UI yomon, AI yo'q, faqat soliq | AI + natural til + barcha modullar |
-| **Telegram buxgalterlar** | Insoniy maslahat | Ishonchli | Qimmat, sekin, 24/7 emas | Arzon, tez, 24/7, hujjat generatsiya |
-| **1C Buxgalteriya** | Desktop dastur | To'liq funksional | Qimmat, murakkab, o'rganish kerak | Telegram, oddiy, AI maslahat |
-| **Xorijiy AI (ChatGPT)** | Umumiy AI | Kuchli AI | O'zbek qonunlarini bilmaydi, hujjat bermaydi | O'zbekiston spetsifik KB, hujjat gen |
-
-#### Pozitsionlash matritsasi
-
-```
-                    KUNDALIK OPS
-                         ↑
-              [Biz: AI Business Concierge]
-              Kundalik + Keng + Telegram
-                         |
-STARTUP ←────────────────┼──────────────── KENG FUNKSIONAL
-BOSQICHI                 |
-                   [SQB AI]              [1C]
-                   Startup + Tor         Keng + Murakkab
-                         |
-                         ↓
-                    BIR MARTALIK
-```
-
-#### Raqobat strategiyasi
-
-1. **SQB bilan hamkorlik imkoniyati** — ular kredit beradi → mijoz biznesni boshlaydi → **bizning botga keladi** kundalik masalalar bilan. Raqib emas, funnel.
-2. **Davlat portallarini to'ldirish** — my.soliq.uz rasmiy, biz tushuntiruvchi va hujjat beruvchi.
-3. **Tezlik ustunligi** — bozorga birinchi keng horizontal yechim sifatida kirish (2026 Q2).
-4. **Telegram — bank ilova emas** — bank ilovani o'rnatish kerak, bizni allaqachon Telegram da.
-
----
-
-## 2. ROLLAR VA RUXSATLAR
-
-### 2.1 Rol arxitekturasi
-
-```
-TIZIM DARAJASI
-  super_admin  ≡  sub_admin  (bir xil to'liq huquq — tizim egasi va yordamchisi)
-      │
-KOMPANIYA DARAJASI
-      └── company_admin  (kompaniya rahbari — o'z kompaniyasi ustidan to'liq nazorat)
-              ├── hr             (kadrlar — xodimlarni boshqaradi, account yaratadi)
-              ├── accountant     (buxgalter — moliyaviy hujjatlar)
-              ├── manager        (menejer — o'z bo'limining vazifa va natijalarini)
-              └── employee       (xodim — cheklangan, o'ziga tegishli)
-```
-
-> **Muhim:** `super_admin` va `sub_admin` — bir xil, tengdosh huquq. Ikkalasi ham barcha kompaniyalarga, tizimga, monitoring va boshqaruvga to'liq kirish huquqiga ega.
-
-### 2.2 Rol vazifalari va ruxsatlari
-
-#### SUPER_ADMIN / SUB_ADMIN — Tizim darajasi
-| Ruxsat | Tafsilot |
-|---|---|
-| Kompaniyalarni boshqarish | Ro'yxatdan o'tkazish, tasdiqlash, bloklash, tahrirlash |
-| Murojaat formalarini ko'rish | Yangi kompaniya murojaatlari, status boshqarish |
-| Invite URL yuborish | Kelishuvdan so'ng kompaniyaga ro'yxatdan o'tish URL'i |
-| AI monitoring | Barcha AI so'rovlar, xatolar, sifat, narx |
-| Knowledge Base | Soliq qoidalari, hujjat shablonlar yangilash |
-| Analytics | Tizim darajasidagi statistika, daromad, churn, NPS |
-| Billing | To'lovlar, obunalar, refund, MRR |
-| Audit log | Barcha harakatlar logi (barcha kompaniyalar bo'yicha) |
-| Health monitoring | Tizim holati, API statuslar, xatolar |
-| AI Agent tizimi | Maxsus agentlar: KB Agent, Support Agent, Analytics Agent |
-| Sub_admin boshqarish | Yangi sub_admin qo'shish/o'chirish |
-
-**Super/Sub Admin Dashboard (`/admin`):**
-- `/admin` — Umumiy ko'rsatkichlar (users, MRR, AI usage, error rate)
-- `/admin/companies` — Kompaniyalar ro'yxati + tasdiqlash
-- `/admin/contacts` — Yangi murojaat formalarini ko'rish va boshqarish
-- `/admin/ai` — AI monitoring (so'rovlar, aniqlik, narx, KB gaps)
-- `/admin/knowledge-base` — KB boshqarish
-- `/admin/billing` — MRR, churn, LTV, to'lov tarixi
-- `/admin/audit` — Audit log (global)
-- `/admin/health` — Tizim holati: DB, API, Telegram, AI, Resend
-- `/admin/ai-chat` — Admin AI yordamchisi (maxsus agentlar bilan)
-- `/admin/settings` — Tizim sozlamalari
-
-#### COMPANY_ADMIN — Kompaniya darajasi
-> Kompaniya rahbari. Faqat o'z kompaniyasi ichida to'liq huquq.
-
-| Ruxsat | Tafsilot |
-|---|---|
-| Kompaniya profil | To'liq kompaniya ma'lumotlarini boshqarish |
-| Xodimlarni boshqarish | Qo'shish, o'chirish, rol berish, bloklash |
-| Barcha modullar | AI Maslahatchi, Hujjatchi, Sotuvchi — to'liq |
-| Savdo botlar | Yaratish, sozlash, katalog boshqarish |
-| Moliya | Daromad/xarajatlar hisoboti, xodim maoshi |
-| Obuna | Tarif o'zgartirish, to'lov tarixi |
-| Vazifalar | Barcha xodimlarga biriktirish va ko'rish |
-| Hisobotlar | To'liq kompaniya analitikasi |
-
-**Company Admin Dashboard (`/app`):**
-- `/app/dashboard` — Kompaniya ko'rsatkichlari
-- `/app/employees` — Xodimlar boshqarish + account yaratish
-- `/app/tasks` — Vazifalar (barcha xodimlar)
-- `/app/hr` — HR hujjatlar, mehnat shartnomalari
-- `/app/finance` — Daromad, xarajat, maosh
-- `/app/ai-assistant` — AI Maslahatchi (to'liq)
-- `/app/documents` — Hujjat generatsiya
-- `/app/sales-bots` — Savdo botlar
-- `/app/billing` — Obuna va to'lov
-- `/app/settings` — Kompaniya sozlamalari
-
-#### HR — Kadrlar bo'limi
-| Ruxsat | Tafsilot |
-|---|---|
-| Xodim account yaratish | HR o'zi yangi xodim uchun account ochadi (to'liq ma'lumotlar) |
-| Xodim account tasdiqlash | Xodim parol o'rnatgandan keyin HR tasdiqlaydi |
-| AI Maslahatchi | Kadrlar savollari (cheksiz) |
-| Hujjatlar | Mehnat shartnomasi, ishga olish/bo'shatish buyruqlari |
-| HR hisobotlar | Xodimlar, davomad, ta'tillar |
-| Xodimlar ko'rinishi | Barcha xodim profillari va holati |
-
-#### ACCOUNTANT — Buxgalteriya
-| Ruxsat | Tafsilot |
-|---|---|
-| AI Maslahatchi | Soliq va buxgalteriya savollari (kunlik limit kengaytirilgan) |
-| Hujjatlar | Moliyaviy hujjatlar yaratish va ko'rish (barcha) |
-| Moliya moduli | Kirim/chiqim, soliq hisobotlari |
-| Maoshlar | Ko'rish (o'zgartirish faqat company_admin) |
-
-#### MANAGER — Bo'lim boshlig'i
-| Ruxsat | Tafsilot |
-|---|---|
-| AI Maslahatchi | To'liq (o'z bo'limi kontekstida) |
-| Hujjatlar | Yaratish, ko'rish (o'z bo'limiga tegishli) |
-| Vazifalar | O'z bo'limi xodimlariga biriktirish va monitoring |
-| Hisobotlar | O'z bo'limi hisobotlari |
-
-#### EMPLOYEE — Xodim
-| Ruxsat | Tafsilot |
-|---|---|
-| AI Maslahatchi | Cheklangan (kunlik 10 so'rov) |
-| Vazifalar | O'ziga biriktirilgan vazifalarni ko'rish va bajarish |
-| Hujjatlar | O'ziga tegishli hujjatlarni ko'rish |
-| Profil | O'z profil ma'lumotlarini yangilash |
-
----
-
-## 3. UI/UX SPETSIFIKATSIYASI
-
-### 3.1 Dizayn Printsipi
-
-**"Oddiy odam 30 soniyada tushunadigan tizim"**
-
-- Har bir sahifada **bitta asosiy harakat**
-- O'zbek tilida **tushunarli so'zlar**
-- **Katta tugmalar** — mobil qurilmada qulay
-- **3 ta rang:** asosiy, aksent, fond
-- **Animatsiya:** minimal, faqat feedback uchun
-- **Xato xabarlari:** tushunarli tilda
-
-### 3.2 Sahifalar Tuzilishi
-
-#### Public sahifalar
-```
-/ (Landing Page)
-├── Hero: "Biznesingiz allaqachon ishlayaptimi? AI yordamchingiz shu yerda."
-├── 3 modul (Maslahatchi, Hujjatchi, Sotuvchi)
-├── Narxlar
-├── FAQ
-└── Telegram bot CTA
-
-/login, /register, /pricing, /about
-```
-
-#### Dashboard (auth keyin)
-```
-/dashboard → /ai-assistant → /documents → /sales-bots
-/inbox → /tasks → /hr → /reports → /billing → /settings
-/admin/* (faqat SUPER_ADMIN)
-```
-
-### 3.3 Landing Page Hero (yangilangan)
-
-```
-┌──────────────────────────────────────────────────────┐
-│  "Biznesingiz allaqachon ishlayaptimi?"              │
-│                                                      │
-│  Soliq savollari. Shartnomalar. Savdo botlar.        │
-│  Hammasi bitta Telegram botda. Har kuni.             │
-│                                                      │
-│  [Telegram'da bepul boshlang]  [Demo ko'ring]        │
-│                                                      │
-│  ✓ Kredit emas — kundalik yordam                     │
-│  ✓ Yurist emas — AI shartnoma                        │
-│  ✓ Qo'lda emas — avtomatik savdo                     │
-└──────────────────────────────────────────────────────┘
-```
-
-### 3.4 Dashboard Layouti
-
-```
-┌──────────────────────────────────────────────┐
-│  TOPBAR: Logo | Qidiruv | Til | Bildirishnoma | Profil │
-├────────┬─────────────────────────────────────┤
-│        │                                     │
-│ SIDEBAR│         MAIN CONTENT                │
-│ 🏠 Bosh│  Rolga mos widgets va kontent        │
-│ 🤖 AI  │                                     │
-│ 📄 Hujjat│                                   │
-│ 🛒 Savdo│                                    │
-│ 📥 Inbox│                                    │
-│ ✅ Vazifa│                                   │
-│        │                                     │
-├────────┴─────────────────────────────────────┤
-│  Mobile: Sidebar → Bottom navigation         │
-└──────────────────────────────────────────────┘
-```
-
-### 3.5 Telegram Bot UX
-
-```
-/start → Til tanlang: [O'zbekcha] [Русский]
-       → Salom! Men sizning AI biznes yordamchingizman.
-       → [💼 Maslahat olish] [📄 Hujjat yaratish]
-         [🛒 Savdo bot] [⚙️ Sozlamalar]
-
-Maslahat: User yozadi → AI javob + [👍] [👎] [📋 Saqlash]
-Hujjat:   Shablon → Savollar → PDF/DOCX → Telegram ga yuborish
-```
-
----
+> Qolgan bo‘limlar avvalgi onboarding va texnik reference; yuqoridagi qarorlar va canonical design ziddiyat bo‘lsa ustun. Tarif, API/schema, provider va sifat ko‘rsatkichlari oldingi proposal; runtime dalili yoki tasdiqlangan yangi kontrakt emas.
 
 ## 4. TEXNIK ARXITEKTURA
 
@@ -293,7 +31,6 @@ Hujjat:   Shablon → Savollar → PDF/DOCX → Telegram ga yuborish
 | Auth | Supabase Auth (multi-tenant) |
 | AI (asosiy, 80%) | Claude Haiku 3.5 |
 | AI (murakkab, 20%) | Claude Sonnet 4 |
-| Telegram | grammY framework (Deno) |
 | Hujjat gen | pdf-lib + docx |
 | To'lov | Click API + Payme API |
 | Hosting | Netlify + Supabase |
@@ -325,25 +62,18 @@ function routeToLLM(query: string): LLMChoice {
 
 ---
 
-## 6. MONETIZATSIYA
+## 6. SaaS billing / monetization
 
-| Tarif | Narx | AI | Hujjat | Savdo bot |
-|---|---|---|---|---|
-| **Bepul** | 0 so'm | 5/kun | 2/oy | yo'q |
-| **Tadbirkor** | 49,000 so'm/oy (~$4) | 50/kun | 20/oy | 1 |
-| **Biznes** | 149,000 so'm/oy (~$12) | cheksiz | cheksiz | 5 |
-| **Kompaniya** | 499,000 so'm/oy (~$40) | cheksiz+ | cheksiz | 20 |
-
-**To'lov:** Click, Payme, Bank o'tkazmasi (Kompaniya tarifi)
+SaaS billing R-003: Click/Payme va subscription lifecycle rejalashtirilgan. Yangi tarifi/limitlar owner review; Telegram yoki botga bog‘liq tariflar yo‘q. Tenant finance alohida R-026/R-027.
 
 ---
 
 ## 7. DATABASE SCHEMA (yangi jadvallar)
 
 ```sql
-subscriptions, payments, ai_conversations, ai_messages,
-ai_feedback, doc_templates, doc_generated, sales_bots,
-catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+subscriptions, payments, ai_conversations, ai_messages, ai_feedback,
+doc_templates, doc_generated, sales_bots, catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+-- Historical inventory/proposal: not an approved schema; sales_bots legacy retirement review, not target.
 ```
 _(To'liq SQL schema avvalgi versiyadan saqlanadi)_
 
@@ -355,16 +85,14 @@ _(To'liq SQL schema avvalgi versiyadan saqlanadi)_
 |---|---|
 | AI | POST /v1/ai/chat, GET /v1/ai/conversations, POST /v1/ai/feedback |
 | Hujjat | GET /v1/doc-templates, POST /v1/docs/generate, GET /v1/docs/generated |
-| Savdo bot | POST/GET /v1/sales-bots, POST /v1/sales-bots/:id/catalog |
 | Billing | GET/POST /v1/billing/subscription, POST /v1/billing/webhook/click, POST /v1/billing/webhook/payme |
 | Admin | GET /v1/admin/stats, GET /v1/admin/tenants, GET /v1/admin/ai/monitoring |
-| Telegram | POST /v1/telegram/webhook, POST /v1/telegram/sales-bot/:id/webhook |
 
 ---
 
 ## 9. XAVFSIZLIK
 
-Supabase Auth + JWT, RLS barcha jadvallarda, Supabase Vault (API keys), Zod validation, Rate limiting, CORS, Audit log, HTTPS.
+Supabase Auth + JWT, RLS va har bir resource policy alohida verifikatsiya qilinadi, Supabase Vault (API keys), Zod validation, Rate limiting, CORS, Audit log, HTTPS.
 
 ---
 
@@ -375,7 +103,7 @@ Supabase Auth + JWT, RLS barcha jadvallarda, Supabase Vault (API keys), Zod vali
 | O'zbekcha (lotin) | `uz` | Asosiy til |
 | Русский | `ru` | Ikkinchi til |
 | English | `en` | Dashboard, admin, docs |
-| 日本語 | `ja` | Telegram bot, landing page |
+| 日本語 | `ja` | Native UI/Docs, actual coverage verify |
 
 ---
 
@@ -394,7 +122,6 @@ Murojaat formasi maydonlari:
   - Biznes turi (YaTT / MChJ / AJ / Boshqa)
   - Xodimlar soni (1-10 / 11-50 / 51-200 / 200+)
   - Asosiy muammo (ixtiyoriy matn)
-  - Qanday bildingiz (reklama / tavsiya / qidiruv / Telegram)
 ```
 
 **Jarayon:**
@@ -589,11 +316,9 @@ Sahifada:
      keyin accountingizni ochamiz"
   2. Murojaat formasi (Section 11.1 dagi maydonlar)
   3. Kutish vaqti: "Odatda 1 ish kuni ichida javob beramiz"
-  4. To'g'ridan-to'g'ri aloqa: Telegram, Telefon
 
 Yuborilgandan keyin:
   "Murojaatingiz qabul qilindi! Siz bilan 24 soat ichida bog'lanamiz.
-   Telefon: +998 XX XXX-XX-XX | Telegram: @username"
 ```
 
 ---
@@ -641,7 +366,6 @@ Real vaqt tekshiruvlar:
   🟢/🔴 Supabase Auth (response time)
   🟢/🔴 Anthropic API (ping, quota)
   🟢/🔴 OpenAI API (embedding endpoint)
-  🟢/🔴 Telegram Bot (webhook status)
   🟢/🔴 Resend Email (delivery rate)
   🟢/🔴 Netlify (build status)
 

@@ -1,6 +1,13 @@
 # AI Business Concierge — текущее состояние
 
-> **2026-12-05 D2 security patch candidate (PR #13, НЕ СЛИТО):** На ветке `fix/d2-react-router-ws-advisories` обновлены `react-router-dom/react-router` 7.18.2→7.18.5 и транзитивный `ws` 8.21.1→8.23.0. Baseline: CI PR #12 #47382904774 завершился FAIL на production dependency audit. **Результат CI:** GitHub Actions `47383813101` на HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS: Deno 111/111, frontend 127/127, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, сборка и bundle security PASS. Только PR CI; production deployment и live smoke не проводились. После обновления документации final HEAD CI проверяется отдельно. `main` не изменён.
+## 2026-12-28 — Направление продукта и design gates
+
+Целевое решение владельца не меняет runtime. Telegram rollout/secret setup и sales bot отменены; внутренняя замена и вывод запланированы (R-031). Finance, payroll, workspaces, JIT и UX 3.0 — Planned. Ниже историческая доказательная база MVP. PR #13 и #12 слиты; CI 47384709017 (D2 merge) success, CI 47385010795 (финальный PR #12) success. Base efa8c28d197b2628f0035a0efdda47f7d88ae136. Новых build/deploy/live smoke нет; provider и HR 501 не перепроверены. Далее G1 permission/data-truth design; код P0 только после отдельного одобрения.
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md) · [PLAN](PLAN.md).
+
+> Historical baseline below is evidence, not active rollout instructions.
+
 
 > Последний подтверждённый snapshot кода/platform: **2026-08-22**
 > Документация упорядочена: **2026-08-07**
@@ -58,14 +65,11 @@
 > 2026-08-22: Для Telegram secret + `setWebhook` готов secret-safe transactional rollout helper: exact-target preflight, запрет accidental rotation, temporary env-file, pre-commit rollback, subprocess env isolation, strict Telegram result, redaction и post-commit `getWebhookInfo`/health/401 verification. Final `67381df` CI `32555376998` green: Deno 111/111 и все gates прошли. Token/secret не читались и не устанавливались; production остаётся fail-closed `503` до secure local access к `TELEGRAM_BOT_TOKEN`.
 > 2026-08-22: `36b9553` в main, GitHub CI `32546561166` green за 1m12s; Netlify skipped, поскольку frontend runtime не менялся.
 
-## Текущая фаза
+## Текущая стратегия delivery
 
-- Phase 0 Foundation: **завершена**.
-- Phase 1 Telegram MVP: **функциональность готова, осталась проверка secret/webhook**.
-- Phase 1.5 Company Auth & Management: **завершена**.
-- Phase 2 AI Документолог + Landing: **активна**.
-- Phase 3 Sales Bot + Billing: **не начата**.
-- Phase 4 Advanced Admin AI: **есть основа, полная фаза не начата**.
+- Только дизайн G0–G4; Telegram Phase 1 — история, R-031 Planned, не активировать.
+- Foundation/company management/document binary — прежние доказательства; polishing partial, HR Candidate 501/provider verification по записи.
+- Finance A/ERP B, workspaces, решения, Landing UX 3.0 Planned.
 
 ## Последний подтверждённый технический snapshot
 
@@ -104,7 +108,7 @@
 | Auth, multi-tenant, RBAC и основные web-модули | Done | Основной фундамент работает |
 | Realtime и task notifications | Done | Inbox, Tasks, Notifications, acknowledge |
 | Admin platform | Partial | Основное управление/monitoring есть; tenant-profile/AI-stats authenticated smoke tests и Company Dashboard dark-contrast visual acceptance подтверждены в user session |
-| Telegram | Partial / fail-closed operational block | Production v15 ACTIVE; health `200`, POST `503` без secret. Secret-safe transactional rollout helper local/CI green; остаются secure local access к `TELEGRAM_BOT_TOKEN`, запуск helper и bot smoke |
+| Telegram legacy | Partial / retirement planned | Старый rollout отменён, R-031 |
 | Resend inbox | Partial | Код есть; receiving/delivery E2E не подтверждён |
 | AI Concierge/RAG и cost tracking | Partial | Основа есть; polishing request quota race-safe через PostgreSQL atomic reservation/release, provider usage учитывается до output validation. Остаются rollout migration, citation UX, billing dashboard, unified endpoint enforcement и smoke tests |
 | AI Документолог | Production binary + staged AI polish preview / provider blocked | 15 templates, 4 языка и real PDF/DOCX/private Storage работают. Polishing frontend в production, migration и `bright-api` v11 в staging; Auth/tenant/document boundaries и cleanup green, но real-provider smoke возвращает `503 AI_UNAVAILABLE`, потому что в staging нет `ANTHROPIC_API_KEY`. Production backend/migration rollout намеренно ожидает |
@@ -113,8 +117,9 @@
 
 ## Ближайший порядок
 
-1. После получения `ANTHROPIC_API_KEY` подключить semantic CV structuring и Sonnet refinement поверх deterministic scoring/report baseline, учитывать каждый response через готовый RPC до output validation и сохранить `501` до готовности full flow.
-2. После получения key безопасно установить его в staging Edge secrets, подключить semantic CV/scoring/report и сделать authenticated real-provider smoke green.
-3. После green staging smoke подключить готовую quota lifecycle boundary к canonical route и снять `501`; отдельно выполнить smoke production rollout AI Документолога migration `20260821000000` + `bright-api`.
+1. Review docs PR/G0 владельцем.
+2. G1 read-only инвентаризация permissions/KPI и тест-план, затем G2/G3/G4.
+3. Прежние provider/HR/email задачи отложены в PLAN, без кода/deploy/Telegram activation без согласования.
 
-Подробности: [PLAN.md](PLAN.md). Основной источник: [узбекский STATUS](../STATUS.md).
+[PLAN](PLAN.md).
+

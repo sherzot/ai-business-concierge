@@ -1,5 +1,7 @@
 # FIRST_PUSH.md — Руководство по деплою завершения Phase 0
 
+> **ТОЛЬКО ИСТОРИЯ: Phase 0 (2026-04-29). Не инструкция для текущего deploy или Telegram.** [STATUS](STATUS.md) · [PLAN](PLAN.md) · [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
+
 > **Цель:** Задеплоить файлы Phase 0, созданные 2026-04-29, в GitHub → Supabase → Netlify.
 > **Время:** ~30-45 минут (если CLI готов).
 > **Аудитория:** Шер (PM/PL) — пошаговое руководство с командами для копирования.

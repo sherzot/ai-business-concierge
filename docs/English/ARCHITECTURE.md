@@ -1,5 +1,17 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-28 — Product direction and design gates
+
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
+
+Super Admin fully controls platform metadata/operations, but confidential tenant access requires explicit approved, audited, time/scope-limited JIT grant and MFA (default read-only). Sub Admin is delegated, not equal. Company Owner: own company; HR: permitted employee/case; Accountant: finance/payroll; Department Head: own department; Employee: self/assigned/shared; optional Sales/Auditor and actor-delegated AI. Default-deny on action/object/field/tenant at API/DB/storage/realtime.
+
+Finance A: verified internal finance, receipts/disbursements, accounts, receivables/payables, budget/reconciliation and accounting integration. Finance B: ERP ledger, payroll and jurisdiction-specific tax. SaaS billing is separate. Verified source or not_available, never invented KPIs. AI COO/CFO propose evidence-based actions; sensitive changes need human approval.
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+Current React/Vite + Hono/Deno + Supabase Auth/Postgres/Realtime/private Storage + Netlify remain. Modular monolith. Current architecture and remaining legacy handlers below are inventory, not target authorization or a mandate to activate Telegram. Detailed API/data/event/permissions/test contracts require separate approval. No stack migration.
+
 > Project architecture, design patterns, and unit testing rules
 > Version: 1.3 | Updated: 2026-08-21
 >

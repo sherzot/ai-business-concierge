@@ -1,0 +1,5 @@
+# ADR-003 — Financial truth and phased ERP
+> Accepted owner product direction, 2026-12-28 JST; specialist-approved detailed design and implementation pending.
+
+Context: Enterprise business reports require verified financial records; SaaS billing is separate. Decision: Finance A internal finance/accounts/transactions/AR/AP/reconciliation/approved reporting plus external accounting integration, then ERP B balanced ledger, payroll, closing and jurisdiction-specific tax. Deterministic currency/basis/period/source and no fabricated KPI, maker-checker, salary privacy, no autonomous payment or filing. Alternatives: analytics-only (insufficient), ERP-first (delivery risk), phased A+B (selected). Trade-off: immediate useful value and later accounting migration/reconciliation complexity; professional validation required. Migration: preserve source IDs, idempotency, opening balances, reversal/period lock and reconciliation acceptance; no live finance without approved controls. 
+Refs: R-026/R-027/R-028; [design](../BUSINESS_OS_DESIGN.md), [roadmap](../ROADMAP.md).

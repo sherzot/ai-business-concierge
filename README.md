@@ -2,7 +2,7 @@
 
 # AI Business Concierge
 
-**O'zbekistondagi kichik biznes egalari uchun kundalik operatsion AI yordamchisi**
+**AI-native Business OS & Digital Workplace for SMBs (50–200 employees)**
 
 [![Stack](https://img.shields.io/badge/stack-Supabase%20%2B%20React%20%2B%20Hono-4f46e5)](#technical-stack)
 [![Status](https://img.shields.io/badge/status-Development%20%7C%20see%20STATUS.md-4f46e5)](docs/STATUS.md)
@@ -27,9 +27,9 @@
 | Auth, tenancy, RBAC and core web modules | Available / hardening ongoing | [Canonical status](docs/STATUS.md) |
 | PDF/DOCX generation and private download | Available; AI polishing partial | [Architecture](docs/ARCHITECTURE.md) |
 | AI Concierge / RAG and integrations | Partial | Provider and integration verification outstanding |
-| Telegram consultant bot | Partial / operational rollout blocked | Webhook secret and real bot smoke pending |
+| Legacy Telegram bot | Partial / retirement planned | No further activation; complete native replacement and decommission R-031 |
 | HR Candidate Analysis | Partial / API disabled | Canonical endpoint returns `501 NOT_IMPLEMENTED` |
-| Billing (Click/Payme) and AI Salesperson | Planned | [Requirements](docs/REQUIREMENTS.md) |
+| Billing (Click/Payme) and native CRM/Sales | Planned | [Requirements](docs/REQUIREMENTS.md) |
 
 The multilingual sections below describe the product vision and available source/UI modules, **not proof every feature is operational**. Historic CI, staging and production findings are documented in [DEVLOG](docs/DEVLOG.md). No deployment or live smoke was performed in this README update.
 
@@ -39,219 +39,71 @@ The multilingual sections below describe the product vision and available source
 
 ## 🇺🇿 O'zbekcha
 
-### Loyiha haqida
+50–200 xodimli SMB uchun AI-native Business OS va Digital Workplace. Barcha xodimlar kundalik ishini role-based workspace ichida bajaradi. Telegram bot/kanal/guruh/webhook/API/connector to‘liq targetdan chiqarilgan. Native Messenger, Inbox, bildirishnoma, AI Concierge, Tasks, Approvals, Docs va Reports uning biznes vazifalarini qoplaydi. Boshqa zarur business data connectorlar alohida review bilan qolishi mumkin.
 
-AI Business Concierge — O'zbekistondagi **allaqachon ishlayotgan** kichik biznes egalari uchun **kundalik operatsion boshqaruv** AI yordamchisi. Bank AI yechimlari (SQB va boshqalar) biznes BOSHLASHGA yordam beradi — biz biznes YURITISHGA, 365 kun, har kuni yordam beramiz.
+Finance A: haqiqiy ichki moliya, kirim/chiqim, hisoblar, qarzdorlik, budget/reconciliation, accounting integratsiyasi. Finance B: ERP ledger, payroll va mamlakatga xos soliq. SaaS billing alohida. Moliyaviy KPI faqat ishonchli manbadan; data yo‘q bo‘lsa not_available. AI COO/CFO dalilli taklif beradi; sensitive harakatlar inson tasdig‘i bilan.
 
-### 3 ta modul
+Super Admin platformani to‘liq boshqaradi, lekin maxfiy tenant ma’lumotlariga faqat tasdiqlangan, auditlangan, vaqt/scope-cheklangan JIT ruxsat va MFA orqali (default read-only). Sub Admin delegatsiya qilingan vakolat; teng emas. Company Owner o‘z kompaniyasi; HR ruxsatli employee/case; Accountant moliya/payroll; Department Head o‘z bo‘limi; Employee self/assigned/shared; optional Sales/Auditor va actor-delegated AI. API/DB/storage/realtime action/object/field policy default-deny.
 
-| Modul | Tavsif | Platforma |
-|---|---|---|
-| 🤖 **AI Maslahatchi** | Soliq, kadrlar, biznes savollar (KB + Claude) | Telegram + Web |
-| 📄 **AI Hujjatchi** | Shartnoma, ariza, buyruq generatsiya (PDF/DOCX) | Telegram + Web |
-| 🛒 **AI Sotuvchi** | Telegram savdo bot yaratish va boshqarish | Telegram |
+Role-based workspaces: native docs/editor, safe spreadsheet, report builder, collaboration/calendar/workflow/approvals, CRM va AI. Landing UX 3.0: interaktiv business command center va role demo (synthetic), truthful available/planned, native onboarding, UZ/RU/EN/JA, responsive/accessibility; Telegram CTA yo‘q. Word/Excel clone emas. Maqsadli dizayn, implementatsiya emas.
 
-**Holat:** AI Maslahatchi/Telegram va RAG — qisman; PDF/DOCX mavjud (AI polishing qisman); AI Sotuvchi rejalashtirilgan. HR Candidate Analysis endpointi hozir `501` qaytaradi. Quyidagi ro‘yxat barcha funksiyalar production'da ishlashini anglatmaydi.
+**Target / Planned — implementation evidence: [STATUS](docs/STATUS.md).**
 
-### Mavjud modullar (Phase 0 + Phase 1 + Phase 1.5)
-
-- **Manager Reports** — KPI, health score, trend grafiklar, AI Audit
-- **Unified Inbox** — Email/Telegram/CRM tarzidagi kategoriyali inbox
-- **Tasks & Compliance** — Board/list view, CRUD, biriktirish, tasdiqlash
-- **HR Pulse** — Cases, survey, nomzod tahlili
-- **Docs Hub** — Hujjatlar ro'yxati, qidiruv, indexlash
-- **Integrations** — Telegram, Email, AmoCRM
-- **AI Concierge** — Chat + tool: vazifa yaratish, hujjat qidirish, inbox tasniflash
-- **Settings** — Profil, til (uz / ru / en / ja)
-- 🆕 **AI Maslahatchi Bot** — Telegram bot (grammY), 4 til, KB + Claude, rate limit
-- 🆕 **Kompaniya Onboarding** — Murojaat → Invite → Ro'yxat → Tasdiqlash oqimi
-- 🆕 **Admin Contacts** — Kompaniya murojaatlarini CRM tarzida boshqarish
-- 🆕 **Login redesign** — 4 tilda to'liq tarjima, selector-based til tanlash
-
-### Hujjatlar
-
-- 📋 [SPEC.md](docs/SPEC.md) — to'liq spetsifikatsiya
-- 🗓 [PLAN.md](docs/PLAN.md) — bosqichma-bosqich amalga oshirish rejasi
-- 🤝 [CLAUDE.md](docs/CLAUDE.md) — AI yordamchi uchun loyiha konteksti
-- 🔌 [CONNECTIONS.md](docs/CONNECTIONS.md) — Supabase, Anthropic, Telegram, Click, Payme sozlash
-- 🚀 [FIRST_PUSH.md](docs/FIRST_PUSH.md) — birinchi deploy qo'llanmasi
-- 👥 [HR_CANDIDATE_ANALYSIS.md](docs/HR_CANDIDATE_ANALYSIS.md) — nomzod tahlili modul dizayni
-- 📦 [DEPLOY_SETUP.md](docs/DEPLOY_SETUP.md) — umumiy deploy qo'llanma
-- ✅ [REQUIREMENTS.md](docs/REQUIREMENTS.md) · [ROADMAP.md](docs/ROADMAP.md)
-
-### Tezkor boshlash
-
-```bash
-git clone git@github.com:sherzot/ai-business-concierge.git
-cd ai-business-concierge
-
-# Frontend
-cd frontend && cp .env.example .env  # qiymatlarni to'ldiring
-npm install && npm run dev
-
-# Remote database and Edge deployment are not local quick-start commands.
-# Review the target environment and obtain deployment authorization first.
-```
-
-Joriy holat va deploy nazorati: [STATUS](docs/STATUS.md) · [DEPLOY_SETUP](docs/DEPLOY_SETUP.md). [FIRST_PUSH](docs/FIRST_PUSH.md) — tarixiy Phase 0 hujjati.
+- [SPEC](docs/SPEC.md) · [Requirements](docs/REQUIREMENTS.md) · [Roadmap](docs/ROADMAP.md) · [Plan](docs/PLAN.md)
+- [Business OS design](docs/BUSINESS_OS_DESIGN.md) · [Docs index](docs/README.md) · [Deploy reference](docs/DEPLOY_SETUP.md)
 
 ---
 
 ## 🇷🇺 Русский
 
-### О проекте
+AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудниками. Ежедневная работа — в собственных role-based рабочих пространствах. Telegram: бот, канал, группа, webhook, API и connector полностью исключены из цели; функции заменят внутренние Messenger, Inbox, уведомления, AI Concierge, Tasks, Approvals, Docs и Reports. Другие согласованные data connectors возможны.
 
-AI Business Concierge — это AI-ассистент для **повседневного операционного управления** для **уже работающих** малых бизнесов в Узбекистане. Банковские AI-решения (SQB и другие) помогают **начать** бизнес — мы помогаем **вести** бизнес, 365 дней, каждый день.
+Finance A: проверенные внутренние финансы, поступления/расходы, счета, дебиторка/кредиторка, бюджет, сверка и интеграция с бухгалтерией. Finance B: ERP ledger, payroll, налоги по юрисдикции. SaaS billing отдельно. Только проверенные KPI; неизвестное — not_available. AI COO/CFO предлагают действия по доказательствам; чувствительные действия — с одобрением человека.
 
-### 3 модуля
+Super Admin полностью управляет платформой; конфиденциальные данные арендатора доступны только по одобренному, аудируемому, ограниченному по времени и области JIT grant с MFA (по умолчанию read-only). Sub Admin имеет делегированные, не равные права. Owner — своя компания; HR — разрешённые employee/case; Accountant — финансы/payroll; Head — своё подразделение; Employee — свои/назначенные/доступные записи; опционально Sales/Auditor и AI с правами актора. Default-deny на уровне action/object/field/tenant в API/DB/storage/realtime.
 
-| Модуль | Описание | Платформа |
-|---|---|---|
-| 🤖 **AI-Консультант** | Налоги, кадры, бизнес-вопросы (KB + Claude) | Telegram + Web |
-| 📄 **AI-Документовод** | Договоры, заявления, приказы (PDF/DOCX) | Telegram + Web |
-| 🛒 **AI-Продавец** | Создание и управление Telegram-ботами продаж | Telegram |
+Role-based workspaces: редактор документов, безопасные таблицы, отчёты, collaboration/calendar/workflow/approvals, CRM и AI. Landing UX 3.0: интерактивный командный центр и синтетическая role demo, честные available/planned, native onboarding, UZ/RU/EN/JA, адаптивность и доступность; без Telegram CTA. Не клон Office. Только целевой дизайн.
 
-**Статус:** AI-консультант/Telegram и RAG — частично; PDF/DOCX доступны по последнему отчёту (AI polishing — частично); AI-продавец запланирован. HR Candidate Analysis возвращает `501`. Список ниже не подтверждает production готовность всех функций.
+**Target / Planned — implementation evidence: [STATUS](docs/Russian/STATUS.md).**
 
-### Существующие модули (Phase 0 + Phase 1 + Phase 1.5)
-
-- **Manager Reports** — KPI, health score, тренды, AI Audit
-- **Unified Inbox** — единый ящик с категориями (Email/Telegram/CRM)
-- **Tasks & Compliance** — board/list, CRUD, назначение, подтверждение
-- **HR Pulse** — кейсы, опросы, анализ кандидатов
-- **Docs Hub** — список документов, поиск, индексация
-- **Integrations** — Telegram, Email, AmoCRM
-- **AI Concierge** — чат с инструментами
-- **Settings** — профиль, язык (uz / ru / en / ja)
-- 🆕 **AI-Консультант Бот** — Telegram-бот (grammY), 4 языка, KB + Claude, лимиты
-- 🆕 **Онбординг компании** — Заявка → Инвайт → Регистрация → Подтверждение
-- 🆕 **Admin Contacts** — CRM-управление заявками компаний
-- 🆕 **Редизайн логина** — полный перевод на 4 языка, выбор языка через selector
-
-### Документация
-
-- 📋 [SPEC.md](docs/SPEC.md) — полная спецификация
-- 🗓 [PLAN.md](docs/PLAN.md) — план поэтапной реализации
-- 🤝 [CLAUDE.md](docs/CLAUDE.md) — контекст проекта для AI
-- 🔌 [CONNECTIONS.md](docs/CONNECTIONS.md) — внешние сервисы
-- 🚀 [FIRST_PUSH.md](docs/FIRST_PUSH.md) — руководство по первому деплою
-
-### Быстрый старт
-
-```bash
-git clone git@github.com:sherzot/ai-business-concierge.git
-cd ai-business-concierge
-cd frontend && cp .env.example .env && npm install && npm run dev
-```
-
-Полное руководство — [docs/FIRST_PUSH.md](docs/FIRST_PUSH.md).
+- [SPEC](docs/Russian/SPEC.md) · [Requirements](docs/Russian/REQUIREMENTS.md) · [Roadmap](docs/Russian/ROADMAP.md) · [Plan](docs/Russian/PLAN.md)
+- [Business OS design](docs/BUSINESS_OS_DESIGN.md) · [Docs index](docs/README.md) · [Deploy reference](docs/Russian/DEPLOY_SETUP.md)
 
 ---
 
 ## 🇬🇧 English
 
-### About
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
 
-AI Business Concierge — a daily operational AI assistant for **already-running** small businesses in Uzbekistan. Bank AI solutions (SQB and others) help businesses **start** — we help businesses **run**, 365 days a year, every day.
+Finance A: verified internal finance, receipts/disbursements, accounts, receivables/payables, budget/reconciliation and accounting integration. Finance B: ERP ledger, payroll and jurisdiction-specific tax. SaaS billing is separate. Verified source or not_available, never invented KPIs. AI COO/CFO propose evidence-based actions; sensitive changes need human approval.
 
-### Three modules
+Super Admin fully controls platform metadata/operations, but confidential tenant access requires explicit approved, audited, time/scope-limited JIT grant and MFA (default read-only). Sub Admin is delegated, not equal. Company Owner: own company; HR: permitted employee/case; Accountant: finance/payroll; Department Head: own department; Employee: self/assigned/shared; optional Sales/Auditor and actor-delegated AI. Default-deny on action/object/field/tenant at API/DB/storage/realtime.
 
-| Module | Description | Platform |
-|---|---|---|
-| 🤖 **AI Consultant** | Tax, HR, business Q&A (KB + Claude) | Telegram + Web |
-| 📄 **AI Doc Generator** | Contracts, applications, orders (PDF/DOCX) | Telegram + Web |
-| 🛒 **AI Salesperson** | Build and manage Telegram sales bots | Telegram |
+Role-based workspaces with native docs/editor, safe spreadsheet, reports, collaboration/calendar/workflow/approvals, CRM and AI. Landing UX 3.0: interactive command center + synthetic role demo, truthful available/planned, native onboarding, UZ/RU/EN/JA, responsive/accessibility; no Telegram CTA. Not an Office clone. Target design only.
 
-**Status:** AI Consultant/Telegram and RAG are partial; PDF/DOCX are recorded as available (AI polishing partial); AI Salesperson is planned. HR Candidate Analysis returns `501`. The inventory below does not assert all functions are live in production.
+**Target / Planned — implementation evidence: [STATUS](docs/English/STATUS.md).**
 
-### Existing modules (Phase 0 + Phase 1 + Phase 1.5)
-
-- **Manager Reports** — KPIs, health score, trends, AI Audit
-- **Unified Inbox** — categorised inbox across Email/Telegram/CRM
-- **Tasks & Compliance** — board/list views, CRUD, assignment, sign-off
-- **HR Pulse** — cases, surveys, candidate analysis
-- **Docs Hub** — document list, search, indexing
-- **Integrations** — Telegram, Email, AmoCRM
-- **AI Concierge** — chat with tools (create task, search docs, classify inbox)
-- **Settings** — profile, language (uz / ru / en / ja)
-- 🆕 **AI Maslahatchi Bot** — Telegram bot (grammY), 4 languages, KB + Claude, rate limiting
-- 🆕 **Company Onboarding** — Request → Invite → Registration → Approval flow
-- 🆕 **Admin Contacts** — CRM-style management of company requests
-- 🆕 **Login redesign** — fully translated in 4 languages, selector-based language switching
-
-### Documentation
-
-- 📋 [SPEC.md](docs/SPEC.md) — full specification
-- 🗓 [PLAN.md](docs/PLAN.md) — phased implementation plan
-- 🤝 [CLAUDE.md](docs/CLAUDE.md) — project context for AI assistants
-- 🔌 [CONNECTIONS.md](docs/CONNECTIONS.md) — external services setup
-- 🚀 [FIRST_PUSH.md](docs/FIRST_PUSH.md) — first-deploy guide
-- 👥 [HR_CANDIDATE_ANALYSIS.md](docs/HR_CANDIDATE_ANALYSIS.md) — candidate analysis module design
-
-### Quick start
-
-```bash
-git clone git@github.com:sherzot/ai-business-concierge.git
-cd ai-business-concierge
-cd frontend && cp .env.example .env && npm install && npm run dev
-```
-
-Current environment and deployment guidance: [STATUS](docs/STATUS.md) · [DEPLOY_SETUP](docs/DEPLOY_SETUP.md). [FIRST_PUSH](docs/FIRST_PUSH.md) is historical.
+- [SPEC](docs/English/SPEC.md) · [Requirements](docs/English/REQUIREMENTS.md) · [Roadmap](docs/English/ROADMAP.md) · [Plan](docs/English/PLAN.md)
+- [Business OS design](docs/BUSINESS_OS_DESIGN.md) · [Docs index](docs/README.md) · [Deploy reference](docs/English/DEPLOY_SETUP.md)
 
 ---
 
 ## 🇯🇵 日本語
 
-### プロジェクトについて
+50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。
 
-AI Business Concierge は、ウズベキスタンの**既に運営中**の中小企業向け**日常業務管理 AI アシスタント**です。銀行系 AI ソリューション（SQB 等）は事業の**開始**を支援しますが、当サービスは事業の**運営**を 365 日、毎日サポートします。
+Finance A: 実データに基づく入出金、口座、債権債務、予算、照合、会計連携。Finance B: ERP仕訳、給与、国別税務。SaaS課金とは別。未取得データはnot_available、架空のKPIは禁止。AI COO/CFOは根拠付き提案のみ、機微な操作は人が承認する。
 
-### 3 つのモジュール
+Super Adminはプラットフォーム全体を管理。ただし機密テナントデータへのアクセスは承認・監査・期限/範囲付きJIT grantとMFA（原則read-only）。Sub Adminは委任範囲のみで同等ではない。Ownerは自社、HRは許可された従業員/case、Accountantは財務/給与、Headは自部門、Employeeは本人/担当/共有、任意のSales/Auditorと委任されたAI。API/DB/storage/realtimeでaction/object/field/tenant単位default-deny。
 
-| モジュール | 説明 | プラットフォーム |
-|---|---|---|
-| 🤖 **AI コンサルタント** | 税務・人事・経営の質問（KB + Claude） | Telegram + Web |
-| 📄 **AI 文書ジェネレーター** | 契約書・申請書・命令書（PDF/DOCX） | Telegram + Web |
-| 🛒 **AI セールスエージェント** | Telegram 販売ボットの作成と運用 | Telegram |
+ロール別ワークスペースに文書エディタ、安全な表計算、レポート、共同作業/予定/workflow/承認、CRM、AI。Landing UX 3.0はインタラクティブなcommand centerと合成データrole demo、available/plannedを明示、native onboarding、UZ/RU/EN/JA、レスポンシブ/アクセシビリティ。Telegram CTAなし。Officeの完全コピーではない。目標設計のみ。
 
-**状況:** AIコンサルタント/TelegramとRAGは一部実装、PDF/DOCXは最終記録上で利用可能（AI polishingは一部実装）、AIセールスは計画段階です。HR Candidate Analysisは`501`を返します。以下の機能一覧は本番での全機能稼働を保証しません。
+**Target / Planned — implementation evidence: [STATUS](docs/日本語/STATUS.md).**
 
-### 既存モジュール（Phase 0 + Phase 1 + Phase 1.5）
-
-- **Manager Reports** — KPI、ヘルススコア、トレンド、AI 監査
-- **Unified Inbox** — Email/Telegram/CRM 統合受信箱
-- **Tasks & Compliance** — ボード/リスト表示、CRUD、担当割当、承認
-- **HR Pulse** — 案件、アンケート、候補者分析
-- **Docs Hub** — 文書一覧、検索、インデックス
-- **Integrations** — Telegram、Email、AmoCRM
-- **AI Concierge** — ツール付きチャット
-- **Settings** — プロフィール、言語（uz / ru / en / ja）
-- 🆕 **AI コンサルタント Bot** — Telegram ボット（grammY）、4言語、KB + Claude、利用制限
-- 🆕 **企業オンボーディング** — 申請 → 招待 → 登録 → 承認フロー
-- 🆕 **Admin Contacts** — 企業申請の CRM 管理
-- 🆕 **ログインページ刷新** — 4言語完全対応、セレクター式言語切替
-
-### ドキュメント
-
-- 📋 [SPEC.md](docs/SPEC.md) — 完全な仕様書
-- 🗓 [PLAN.md](docs/PLAN.md) — フェーズ別実装計画
-- 🤝 [CLAUDE.md](docs/CLAUDE.md) — AI アシスタント向けコンテキスト
-- 🔌 [CONNECTIONS.md](docs/CONNECTIONS.md) — 外部サービス
-- 🚀 [FIRST_PUSH.md](docs/FIRST_PUSH.md) — 初回デプロイガイド
-
-### クイックスタート
-
-```bash
-git clone git@github.com:sherzot/ai-business-concierge.git
-cd ai-business-concierge
-cd frontend && cp .env.example .env && npm install && npm run dev
-```
-
-完全ガイド — [docs/FIRST_PUSH.md](docs/FIRST_PUSH.md)。
+- [SPEC](docs/日本語/SPEC.md) · [Requirements](docs/日本語/REQUIREMENTS.md) · [Roadmap](docs/日本語/ROADMAP.md) · [Plan](docs/日本語/PLAN.md)
+- [Business OS design](docs/BUSINESS_OS_DESIGN.md) · [Docs index](docs/README.md) · [Deploy reference](docs/日本語/DEPLOY_SETUP.md)
 
 ---
-
-<a id="technical-stack"></a>
 
 ## Technical Stack
 
@@ -265,7 +117,7 @@ cd frontend && cp .env.example .env && npm install && npm run dev
 | AI (primary, 80%) | Claude Haiku 3.5 (`claude-3-5-haiku-20241022`) |
 | AI (deep, 20%) | Claude Sonnet 4.5 (`claude-sonnet-4-5`) |
 | Embeddings | OpenAI `text-embedding-3-small` (KB only) |
-| Telegram | grammY framework (Deno) |
+| Legacy Telegram | Existing grammY source; complete retirement planned (R-031); do not activate |
 | Payments | Click API + Payme API (Phase 3) |
 | Hosting | Netlify (frontend) + Supabase (backend) |
 | Monitoring | Sentry |
@@ -282,7 +134,7 @@ ai-business-concierge/
 │   ├── SPEC.md
 │   ├── PLAN.md
 │   ├── CONNECTIONS.md
-│   ├── FIRST_PUSH.md
+│   ├── BUSINESS_OS_DESIGN.md  # target design (planned)
 │   ├── HR_CANDIDATE_ANALYSIS.md
 │   ├── DEPLOY_SETUP.md
 │   ├── REQUIREMENTS.md
@@ -314,7 +166,7 @@ ai-business-concierge/
 │       │   ├── middleware/     # auth.ts, tenant.ts
 │       │   ├── routes/         # hr-candidate.ts, …
 │       │   └── services/       # llm-router, knowledge-base, hr-candidate, usage-tracking
-│       ├── telegram-bot/       # 🆕 Phase 1: AI Maslahatchi Telegram bot (grammY)
+│       ├── telegram-bot/       # Legacy Phase 1 source; sunset planned, not active target
 │       │   ├── index.ts        # Webhook entry point
 │       │   ├── bot.ts          # Command + callback registration
 │       │   ├── handlers/       # start, help, language, message, feedback
@@ -336,7 +188,7 @@ ai-business-concierge/
 | **docs** | Document list, search, detail view, indexing |
 | **hr** | HR cases, surveys; `hr/candidates/` — Candidate upload/state/result boundary (`501` until provider wiring) |
 | **inbox** | Unified inbox, filters, real-time updates |
-| **integrations** | Telegram, Email, AmoCRM settings |
+| **integrations** | Legacy Telegram pending retirement; other connector settings |
 | **notifications** | Task assignment notifications, dropdown |
 | **reports** | Dashboard KPIs, report download, AI Audit |
 | **settings** | Profile, language switcher |
@@ -353,12 +205,12 @@ ai-business-concierge/
 | `subscriptions`, `payments` | Billing (Phase 3) |
 | `ai_conversations`, `ai_messages`, `ai_feedback` | AI chat history + feedback |
 | `doc_templates`, `doc_generated` | Document generation (Phase 2) |
-| `sales_bots`, `catalogs`, `orders` | Telegram sales bots (Phase 3) |
+| `sales_bots`, `catalogs`, `orders` | Legacy schema reference; future native CRM design pending |
 | `knowledge_base` | pgvector-backed RAG (Phase 0.2) |
 | `usage_tracking` | Per-tenant per-day usage limits |
 | `audit_logs`, `request_logs` | Observability |
 
-All tables have RLS enabled with full select/insert/update/delete policies (see `20260429_phase0_rls_complete.sql`).
+Historical RLS migration evidence is recorded in STATUS; current policies and action/object/field authorization require scoped verification. Target controls: [Business OS design](docs/BUSINESS_OS_DESIGN.md).
 
 ## API endpoints (subset)
 
@@ -394,7 +246,7 @@ Standard response envelope:
 
 The canonical [STATUS](docs/STATUS.md) is the last recorded snapshot (**2026-08-22**). See [DEVLOG](docs/DEVLOG.md) for historical checks and [PLAN](docs/PLAN.md) for current recorded next actions. This portfolio overview does not convert historical tests into current production guarantees.
 
-Recorded blockers include Telegram rollout, HR Candidate Analysis `501`, and staging provider/deployment acceptance. These are **documented historical status**, not live findings from this README update.
+Recorded blockers include legacy Telegram retirement (not rollout), HR Candidate Analysis `501`, and staging provider/deployment acceptance. These are **documented historical status**, not live findings from this README update.
 
 ## Local development
 

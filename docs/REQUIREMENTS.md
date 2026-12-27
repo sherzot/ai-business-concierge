@@ -1,5 +1,25 @@
 # AI Business Concierge — requirements
 
+## 2026-12-28 — Tasdiqlangan target talablar (planned)
+
+50–200 xodimli SMB uchun AI-native Business OS va Digital Workplace. Barcha xodimlar kundalik ishini role-based workspace ichida bajaradi. Telegram bot/kanal/guruh/webhook/API/connector to‘liq targetdan chiqarilgan. Native Messenger, Inbox, bildirishnoma, AI Concierge, Tasks, Approvals, Docs va Reports uning biznes vazifalarini qoplaydi. Boshqa zarur business data connectorlar alohida review bilan qolishi mumkin.
+
+| ID | Capability | Status | Acceptance / scope |
+|---|---|---|---|
+| R-023 | Role-Based Workspace | Planned | Rolga mos native ish paneli; serverda action/field/resource tekshiruv |
+| R-024 | Native collaboration | Planned | Messenger, e’lonlar, Inbox, notification, approval; member-only realtime |
+| R-025 | Digital Workplace editors | Planned | Docs version/ACL/review, xavfsiz spreadsheet, export va workflow |
+| R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
+| R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
+| R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
+| R-029 | Security & permission design | Planned | Granular RBAC/ABAC, JIT MFA, audit, negative tenant tests |
+| R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
+| R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
+
+[BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md) · [ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md)
+
+> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Existing new finance/security/workspace requirements remain Planned.
+
 > Yangilandi: 2026-08-22
 > Holat qiymatlari: **Done** — ishlaydigan implementatsiya bor; **Partial** — bir qismi yoki operatsion verifikatsiya qolgan; **Skeleton** — scaffold bor, business logic ishlamaydi; **Planned** — boshlanmagan.
 
@@ -15,7 +35,7 @@
 | HR employee management | Done | Employee profile/invite/status oqimlari |
 | Docs library | Done | List, search, CRUD va 15 ta 4 tilli template |
 | AI Hujjatchi | Production binary + staged AI polish preview | Qoralama va real PDF/DOCX/private Storage productionda; polishing frontend productionda, migration/Edge stagingda. Staging provider secreti va production backend rollout kutilmoqda |
-| Integrations | Partial | Telegram/Email fundamenti bor; Telegram secret-safe transactional rollout helper tayyor, secure token access va production smoke-testlar qolgan |
+| Integrations | Partial | Existing legacy Telegram: retirement pending R-031; Resend/other approved connectors by actual evidence |
 | AI Concierge | Partial | Router, safety, cost log va RAG fundamenti bor; to'liq semantic/citation UX qarzi mavjud |
 | Admin platforma | Partial | Asosiy boshqaruv/monitoring sahifalari bor; advanced agent va billing qismlari yo'q |
 | Settings va lokalizatsiya | Done | Profil, til, theme; `uz`, `ru`, `en`, `ja` |

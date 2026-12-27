@@ -5,6 +5,22 @@
 > **Переводы (синхронизируются):** [Узбекский (основной)](../DEVLOG.md) · [English](../English/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
 
+## 2026-12-28 — Business OS documentation handoff
+
+Целевое решение владельца не меняет runtime. Telegram rollout/secret setup и sales bot отменены; внутренняя замена и вывод запланированы (R-031). Finance, payroll, workspaces, JIT и UX 3.0 — Planned. Ниже историческая доказательная база MVP. PR #13 и #12 слиты; CI 47384709017 (D2 merge) success, CI 47385010795 (финальный PR #12) success. Base efa8c28d197b2628f0035a0efdda47f7d88ae136. Новых build/deploy/live smoke нет; provider и HR 501 не перепроверены. Далее G1 permission/data-truth design; код P0 только после отдельного одобрения.
+
+AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудниками. Ежедневная работа — в собственных role-based рабочих пространствах. Telegram: бот, канал, группа, webhook, API и connector полностью исключены из цели; функции заменят внутренние Messenger, Inbox, уведомления, AI Concierge, Tasks, Approvals, Docs и Reports. Другие согласованные data connectors возможны.
+
+Finance A: проверенные внутренние финансы, поступления/расходы, счета, дебиторка/кредиторка, бюджет, сверка и интеграция с бухгалтерией. Finance B: ERP ledger, payroll, налоги по юрисдикции. SaaS billing отдельно. Только проверенные KPI; неизвестное — not_available. AI COO/CFO предлагают действия по доказательствам; чувствительные действия — с одобрением человека.
+
+Super Admin полностью управляет платформой; конфиденциальные данные арендатора доступны только по одобренному, аудируемому, ограниченному по времени и области JIT grant с MFA (по умолчанию read-only). Sub Admin имеет делегированные, не равные права. Owner — своя компания; HR — разрешённые employee/case; Accountant — финансы/payroll; Head — своё подразделение; Employee — свои/назначенные/доступные записи; опционально Sales/Auditor и AI с правами актора. Default-deny на уровне action/object/field/tenant в API/DB/storage/realtime.
+
+Role-based workspaces: редактор документов, безопасные таблицы, отчёты, collaboration/calendar/workflow/approvals, CRM и AI. Landing UX 3.0: интерактивный командный центр и синтетическая role demo, честные available/planned, native onboarding, UZ/RU/EN/JA, адаптивность и доступность; без Telegram CTA. Не клон Office. Только целевой дизайн.
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+- Documentation-only: README, AGENTS, docs index, UZ/EN/RU/JA SPEC, REQUIREMENTS, PLAN, ROADMAP, ARCHITECTURE, STATUS, DEVLOG, CONNECTIONS, CLAUDE, FIRST_PUSH (historical retained); canonical BUSINESS_OS_DESIGN and 3 ADRs. No file deletion; old DEVLOG entries append-only. No application tests, deployment or new runtime checks executed. GitHub doc diff/link checks and PR evidence are checked separately. First next action: owner reviews PR, then G1 design only.
+
 ## 2026-12-05 — D2 исправление security dependencies (PR #13, кандидат)
 
 - Owner-approved пакет после FAIL production dependency audit в CI PR #12 `47382904774` (`react-router` и `ws`); тесты Deno/frontend были успешны. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.

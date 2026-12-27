@@ -5,6 +5,22 @@ Project development history, completed work, encountered errors, and their solut
 > **Translations (kept in sync):** [Uzbek (primary)](../DEVLOG.md) · [Russian](../Russian/DEVLOG.md) · [日本語](../日本語/DEVLOG.md)
 
 
+## 2026-12-28 — Business OS documentation handoff
+
+Owner target decision does not change runtime. Telegram rollout/secret setup and sales bot cancelled; native replacement/decommission Planned (R-031). Finance/payroll/workplaces/JIT access/UX 3.0 Planned. Existing MVP and earlier runtime evidence below are historical. PRs #13 and #12 merged; D2 merge CI 47384709017 success, PR #12 final CI 47385010795 success. Current base efa8c28d197b2628f0035a0efdda47f7d88ae136. No fresh build/deploy/live smoke. Prior provider/HR 501 evidence not reverified. Next: G1 permission/data-truth detailed design, P0 coding only after owner approval.
+
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
+
+Finance A: verified internal finance, receipts/disbursements, accounts, receivables/payables, budget/reconciliation and accounting integration. Finance B: ERP ledger, payroll and jurisdiction-specific tax. SaaS billing is separate. Verified source or not_available, never invented KPIs. AI COO/CFO propose evidence-based actions; sensitive changes need human approval.
+
+Super Admin fully controls platform metadata/operations, but confidential tenant access requires explicit approved, audited, time/scope-limited JIT grant and MFA (default read-only). Sub Admin is delegated, not equal. Company Owner: own company; HR: permitted employee/case; Accountant: finance/payroll; Department Head: own department; Employee: self/assigned/shared; optional Sales/Auditor and actor-delegated AI. Default-deny on action/object/field/tenant at API/DB/storage/realtime.
+
+Role-based workspaces with native docs/editor, safe spreadsheet, reports, collaboration/calendar/workflow/approvals, CRM and AI. Landing UX 3.0: interactive command center + synthetic role demo, truthful available/planned, native onboarding, UZ/RU/EN/JA, responsive/accessibility; no Telegram CTA. Not an Office clone. Target design only.
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+- Documentation-only: README, AGENTS, docs index, UZ/EN/RU/JA SPEC, REQUIREMENTS, PLAN, ROADMAP, ARCHITECTURE, STATUS, DEVLOG, CONNECTIONS, CLAUDE, FIRST_PUSH (historical retained); canonical BUSINESS_OS_DESIGN and 3 ADRs. No file deletion; old DEVLOG entries append-only. No application tests, deployment or new runtime checks executed. GitHub doc diff/link checks and PR evidence are checked separately. First next action: owner reviews PR, then G1 design only.
+
 ## 2026-12-05 — D2 dependency security remediation candidate (PR #13)
 
 - Owner-approved batch after D1 PR #12 CI `47382904774` failed the production dependency audit for `react-router` / `ws` paths; Deno/frontend checks had passed. Main baseline: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`.

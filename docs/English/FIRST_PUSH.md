@@ -1,5 +1,7 @@
 # FIRST_PUSH.md — Phase 0 Completion Deploy Guide
 
+> **HISTORICAL ONLY: Phase 0 (2026-04-29). Not active deployment or Telegram instructions.** [STATUS](STATUS.md) · [PLAN](PLAN.md) · [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
+
 > **Goal:** Deploy the Phase 0 files created on 2026-04-29 to GitHub → Supabase → Netlify.
 > **Time:** ~30-45 minutes (if CLI is ready).
 > **Audience:** Sher (PM/PL) — step-by-step guide to follow with copy-paste commands.
