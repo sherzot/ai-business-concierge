@@ -1,5 +1,7 @@
 # CONNECTIONS.md — Tashqi xizmatlar va integratsiyalar
 
+> 2026-12-28 JST: Telegram sunset is the target; no new bot provision or activation. [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md); [STATUS](STATUS.md) records actual runtime. Other setup sections remain reference, verify environment and owner approval before any production operation.
+
 > AI Business Concierge — barcha tashqi connectionlarni sozlash bo'yicha qo'llanma
 > Version: 1.1 · Yangilandi: 2026-07-24 (production audit)
 > Owner: Sher (PM/PL)
@@ -14,7 +16,7 @@
 2. [Supabase (Database + Auth + Edge Functions + Storage)](#2-supabase)
 3. [Anthropic Claude (asosiy AI)](#3-anthropic-claude)
 4. [OpenAI (KB embedding + fallback)](#4-openai)
-5. [Telegram bot (Phase 1+)](#5-telegram-bot)
+5. [Telegram — retired target / legacy only](#5-telegram--retired-target--legacy-only)
 6. [Click & Payme (to'lov, Phase 3)](#6-click--payme)
 7. [Resend (email, Phase 1)](#7-resend)
 8. [Sentry (monitoring)](#8-sentry)
@@ -30,14 +32,12 @@
 | Supabase | 0 | ✅ ACTIVE_HEALTHY | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` | — |
 | Anthropic Claude | 0 | ✅ Secret mavjud | `ANTHROPIC_API_KEY` | Smoke test kerak |
 | OpenAI (embedding) | 0 | ✅ Secret mavjud | `OPENAI_API_KEY` | KB seed/search smoke test kerak |
-| Telegram bot | 1 | ⚠️ v15 ACTIVE, secret yo'qligida fail-closed `503` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | Secret o'rnatish va webhookni yangilash |
 | Sentry | 0 | ⚠️ ixtiyoriy | `SENTRY_DSN` (frontend + backend alohida) | §8 ga qarang |
 | Resend | 1 | ⚠️ Secretlar mavjud, delivery tasdiqlanmagan | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_WEBHOOK_SECRET` | Domain/email smoke test |
 | Click | 3 | ❌ keyinroq | `CLICK_MERCHANT_ID`, `CLICK_SERVICE_ID`, `CLICK_SECRET_KEY` | §6 ga qarang |
 | Payme | 3 | ❌ keyinroq | `PAYME_MERCHANT_ID`, `PAYME_KEY` | §6 ga qarang |
 | Netlify | 0 | ✅ avval sozlangan | — | §9 ga qarang |
 
-**Bugun tezkor priorit:** `TELEGRAM_WEBHOOK_SECRET` o'rnatish, Telegram webhookni shu secret bilan qayta ulash va Resend domain/delivery smoke test.
 
 ---
 
@@ -72,7 +72,6 @@ supabase db remote sql --query "select * from phase0_rls_health;"
 
 ```bash
 supabase functions deploy server --project-ref <ref>
-supabase functions deploy telegram-bot --project-ref <ref>   # Phase 1+ da
 ```
 
 ### 2.4 Secrets sozlash
@@ -156,53 +155,11 @@ So'ng `services/knowledge-base.ts.searchKnowledgeBase()` chaqirilganda
 
 ---
 
-## 5. Telegram bot
+## 5. Telegram — RETIRED TARGET / legacy only
 
-> 2026-08-21 production: `telegram-bot` v15 ACTIVE. `TELEGRAM_BOT_TOKEN` nomi bor, `TELEGRAM_WEBHOOK_SECRET` yo'q; GET `200`, POST ataylab `503`. Secret set va `setWebhook` bajarilmaguncha bot update qabul qilmaydi.
+50–200 xodimli SMB uchun AI-native Business OS va Digital Workplace. Barcha xodimlar kundalik ishini role-based workspace ichida bajaradi. Telegram bot/kanal/guruh/webhook/API/connector to‘liq targetdan chiqarilgan. Native Messenger, Inbox, bildirishnoma, AI Concierge, Tasks, Approvals, Docs va Reports uning biznes vazifalarini qoplaydi. Boshqa zarur business data connectorlar alohida review bilan qolishi mumkin.
 
-### 5.1 Bot yaratish
-
-1. Telegram'da [@BotFather](https://t.me/BotFather) ga yozing
-2. `/newbot` → bot nom va username bering (masalan: `ai_business_concierge_bot`)
-3. BotFather token beradi (`123456789:ABC-DEF...`)
-4. Tavsiya etilgan sozlash:
-   ```
-   /setdescription   AI Business Concierge — kichik biznes uchun kundalik AI yordamchi
-   /setabouttext     Soliq, hujjat, savdo bot — Telegram'da, 24/7
-   /setuserpic       (logo yuboring)
-   /setcommands      ↓ quyidagilarni yuboring
-   ```
-   ```
-   start - Botni ishga tushirish
-   help - Yordam
-   language - Tilni o'zgartirish
-   account - Hisobim
-   history - Suhbatlar tarixi
-   ```
-
-### 5.2 Webhook secret va ulanishni xavfsiz rollout qilish
-
-`scripts/telegram-webhook-rollout.ts` random secret yaratadi, uni temp `0600` env-file orqali Supabase'ga o'rnatadi, Telegram `setWebhook`ni bajaradi va exact URL/health/unauthorized POSTni tekshiradi. Telegram commitdan oldin xato bo'lsa secret avtomatik unset qilinadi. Mavjud secret bo'lsa tasodifiy rotationni oldini olish uchun helper ishlamaydi.
-
-Bot tokenni shell historyga yozmasdan kiriting va production project refni aniq bering:
-
-```bash
-read -rs "TELEGRAM_BOT_TOKEN?Bot token: " && echo
-export TELEGRAM_BOT_TOKEN
-export SUPABASE_PROJECT_REF="<production-project-ref>"
-export TELEGRAM_WEBHOOK_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/telegram-bot"
-
-npx -y deno@2.1.14 run \
-  --allow-env=TELEGRAM_BOT_TOKEN,SUPABASE_PROJECT_REF,TELEGRAM_WEBHOOK_URL,TELEGRAM_WEBHOOK_SECRET \
-  --allow-write \
-  --allow-run=npx \
-  --allow-net="api.telegram.org,${SUPABASE_PROJECT_REF}.supabase.co" \
-  scripts/telegram-webhook-rollout.ts
-
-unset TELEGRAM_BOT_TOKEN
-```
-
-Helper secret yoki token qiymatini outputga chiqarmaydi. `TELEGRAM_WEBHOOK_SECRET`ni qo'lda berish shart emas; default 96-belgili random hex ishlatiladi.
+> Do not provision keys, set webhook, deploy or activate this connector. Runtime is unchanged; future decommission only via R-031 and owner-approved transition. [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md).
 
 ---
 
@@ -255,7 +212,7 @@ supabase secrets set RESEND_WEBHOOK_SECRET=whsec_... --project-ref <ref>
 2. **Browser/React** uchun: `ai-business-concierge-frontend` → DSN ni `VITE_SENTRY_DSN` ga
 3. **Node/Deno** uchun: `ai-business-concierge-backend` → DSN ni `SENTRY_DSN` ga
 4. Tag suggested:
-   - `module` (auth, ai, hr_candidate, billing, telegram)
+   - `module` (auth, ai, hr_candidate, billing, collaboration)
    - `tenant_id` (ehtiyot bo'lish — PII emas, lekin tenant ID bilan filterlash qulay)
    - `locale`
 
@@ -346,7 +303,6 @@ curl -X POST https://<project>.supabase.co/functions/v1/server/v1/hr/candidates/
 
 - **Hech qachon** real secret'larni `.env.example` ga yozmang — faqat placeholder.
 - `.env` fayllar `.gitignore` da bo'lishi shart (loyihada allaqachon).
-- Production secret rotatsiyasi: har 90 kunda Anthropic/OpenAI/Telegram tokenlarini yangilang.
 - Yangi connector qo'shilganda: bu hujjatga yozing, `.env.example` ni yangilang, smoke test qo'shing.
 
 ---

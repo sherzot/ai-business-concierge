@@ -1,5 +1,7 @@
 # CONNECTIONS.md — Внешние сервисы и интеграции
 
+> 2026-12-28 JST: Telegram sunset is the target; no new bot provision or activation. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md); [STATUS](STATUS.md) records actual runtime. Other setup sections remain reference, verify environment and owner approval before any production operation.
+
 > AI Business Concierge — руководство по настройке всех внешних соединений
 > Версия: 1.1 · Обновлено: 2026-07-24 (production audit)
 > Владелец: Sher (PM/PL)
@@ -12,7 +14,7 @@
 2. [Supabase](#2-supabase)
 3. [Anthropic Claude](#3-anthropic-claude)
 4. [OpenAI](#4-openai)
-5. [Telegram bot](#5-telegram-bot)
+5. [Telegram — retired target / legacy only](#5-telegram--retired-target--legacy-only)
 6. [Click & Payme](#6-click--payme)
 7. [Resend](#7-resend)
 8. [Sentry](#8-sentry)
@@ -28,7 +30,6 @@
 | Supabase | 0 | ✅ ACTIVE_HEALTHY | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` |
 | Anthropic Claude | 0 | ✅ Secret есть; smoke test не выполнен | `ANTHROPIC_API_KEY` |
 | OpenAI (embedding) | 0 | ✅ Secret есть; KB smoke test не выполнен | `OPENAI_API_KEY` |
-| Telegram bot | 1 | ⚠️ v15 ACTIVE; fail-closed `503` без webhook secret | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` |
 | Sentry | 0 | ⚠️ опционально | `SENTRY_DSN` |
 | Resend | 1 | ⚠️ Secrets есть; delivery не подтверждён | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_WEBHOOK_SECRET` |
 | Click | 3 | ❌ позже | `CLICK_MERCHANT_ID`, `CLICK_SERVICE_ID`, `CLICK_SECRET_KEY` |
@@ -61,7 +62,6 @@ supabase db remote sql --query "select * from phase0_rls_health;"
 
 ```bash
 supabase functions deploy server --project-ref <ref>
-supabase functions deploy telegram-bot --project-ref <ref>
 ```
 
 ### 2.4 Установка секретов
@@ -121,39 +121,11 @@ supabase secrets set OPENAI_API_KEY=sk-... --project-ref <ref>
 
 ---
 
-## 5. Telegram bot
+## 5. Telegram — RETIRED TARGET / legacy only
 
-> Production 2026-08-21: `telegram-bot` v15 ACTIVE. `TELEGRAM_BOT_TOKEN` существует, `TELEGRAM_WEBHOOK_SECRET` отсутствует; GET `200`, POST намеренно `503`. Updates не принимаются до secret setup и `setWebhook`.
+AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудниками. Ежедневная работа — в собственных role-based рабочих пространствах. Telegram: бот, канал, группа, webhook, API и connector полностью исключены из цели; функции заменят внутренние Messenger, Inbox, уведомления, AI Concierge, Tasks, Approvals, Docs и Reports. Другие согласованные data connectors возможны.
 
-### 5.1 Создание бота
-
-1. Напишите [@BotFather](https://t.me/BotFather)
-2. `/newbot` → дайте имя и username боту
-3. BotFather выдаст токен (`123456789:ABC-DEF...`)
-
-### 5.2 Безопасный rollout webhook secret и подключения
-
-`scripts/telegram-webhook-rollout.ts` создаёт random secret, устанавливает его в Supabase через временный env-file с mode `0600`, вызывает Telegram `setWebhook` и проверяет exact URL, health и unauthorized POST. Failure до Telegram commit автоматически удаляет новый secret. Helper запрещает случайную rotation существующего secret.
-
-Введите bot token без записи в shell history и укажите exact production project ref:
-
-```bash
-read -rs "TELEGRAM_BOT_TOKEN?Bot token: " && echo
-export TELEGRAM_BOT_TOKEN
-export SUPABASE_PROJECT_REF="<production-project-ref>"
-export TELEGRAM_WEBHOOK_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/telegram-bot"
-
-npx -y deno@2.1.14 run \
-  --allow-env=TELEGRAM_BOT_TOKEN,SUPABASE_PROJECT_REF,TELEGRAM_WEBHOOK_URL,TELEGRAM_WEBHOOK_SECRET \
-  --allow-write \
-  --allow-run=npx \
-  --allow-net="api.telegram.org,${SUPABASE_PROJECT_REF}.supabase.co" \
-  scripts/telegram-webhook-rollout.ts
-
-unset TELEGRAM_BOT_TOKEN
-```
-
-Helper не печатает token или secret. Передавать `TELEGRAM_WEBHOOK_SECRET` вручную необязательно; default — random hexadecimal value из 96 символов.
+> Do not provision keys, set webhook, deploy or activate this connector. Runtime is unchanged; future decommission only via R-031 and owner-approved transition. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
 
 ---
 

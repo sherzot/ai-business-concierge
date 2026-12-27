@@ -1,6 +1,13 @@
 # AI Business Concierge — current status
 
-> **2026-12-05 D2 security patch candidate (PR #13, NOT MERGED):** Upgraded `react-router-dom/react-router` 7.18.2→7.18.5 and transitive `ws` 8.21.1→8.23.0 on `fix/d2-react-router-ws-advisories`. Baseline D1 PR #12 CI #47382904774 failed its production dependency audit. **CI evidence:** GitHub Actions run `47383813101` on reviewed HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS: Deno 111/111, frontend 127/127, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, build and bundle security PASS. PR CI evidence only: no production deployment or live runtime smoke. Final documentation-only HEAD requires a further CI check. `main` unchanged.
+## 2026-12-28 — Product direction and design gates
+
+Owner target decision does not change runtime. Telegram rollout/secret setup and sales bot cancelled; native replacement/decommission Planned (R-031). Finance/payroll/workplaces/JIT access/UX 3.0 Planned. Existing MVP and earlier runtime evidence below are historical. PRs #13 and #12 merged; D2 merge CI 47384709017 success, PR #12 final CI 47385010795 success. Current base efa8c28d197b2628f0035a0efdda47f7d88ae136. No fresh build/deploy/live smoke. Prior provider/HR 501 evidence not reverified. Next: G1 permission/data-truth detailed design, P0 coding only after owner approval.
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md) · [PLAN](PLAN.md).
+
+> Historical baseline below is evidence, not active rollout instructions.
+
 
 > Last code/platform snapshot verified: **2026-08-22**
 > Documentation normalized: **2026-08-07**
@@ -58,14 +65,11 @@
 > 2026-08-22: A secret-safe transactional rollout helper is ready for Telegram secret + `setWebhook`: exact-target preflight, accidental-rotation denial, temporary env file, pre-commit rollback, subprocess env isolation, strict Telegram result, redaction, and post-commit `getWebhookInfo`/health/401 verification. Final `67381df` CI `32555376998` is green with Deno 111/111 and all gates. No token/secret was read or set; production remains fail-closed `503` pending secure local `TELEGRAM_BOT_TOKEN` access.
 > 2026-08-22: `36b9553` is on main and GitHub CI `32546561166` completed green in 1m12s; Netlify was skipped because frontend runtime did not change.
 
-## Current phase
+## Current delivery direction
 
-- Phase 0 Foundation: **done**.
-- Phase 1 Telegram MVP: **functionality done; operational secret verification remains**.
-- Phase 1.5 Company Auth & Management: **done**.
-- Phase 2 AI Document Assistant + Landing: **active**.
-- Phase 3 Sales Bot + Billing: **not started**.
-- Phase 4 Advanced Admin AI: **foundations exist; full phase not started**.
+- Design-only G0–G4; legacy Phase 1 Telegram no activation, R-031 retirement Planned.
+- Foundation/company management/document binary historical evidence; polishing partial, HR Candidate 501/provider verification pending as recorded.
+- Finance A/ERP B, workspaces, decisions and Landing UX 3.0 Planned.
 
 ## Last verified technical snapshot
 
@@ -104,7 +108,7 @@
 | Auth, multi-tenant, RBAC and core web modules | Done | Main product foundation works |
 | Realtime and task notifications | Done | Inbox, Tasks, Notifications, acknowledgement |
 | Admin platform | Partial | Core management/monitoring exists; tenant-profile/AI-stats authenticated smoke tests and Company Dashboard dark-contrast visual acceptance were confirmed in a user session |
-| Telegram | Partial / fail-closed operational block | Production v15 ACTIVE; health `200`, POST `503` while the secret is absent. The secret-safe transactional rollout helper is local/CI green; secure local `TELEGRAM_BOT_TOKEN` access, helper execution, and bot smoke remain |
+| Telegram legacy | Partial / retirement planned | Old rollout cancelled; R-031 |
 | Resend inbox | Partial | Code exists; receiving/delivery E2E is unverified |
 | AI Concierge/RAG and cost tracking | Partial | Foundation exists; polishing request quota is race-safe through PostgreSQL atomic reservation/release, and provider usage is accounted before output validation. Migration rollout, citation UX, billing dashboard, unified endpoint enforcement, and full smoke tests remain |
 | AI Document Assistant | Production binary + staged AI polish preview / provider blocked | 15 templates, 4 languages, and real PDF/DOCX/private Storage are live. The polishing frontend is in production and migration plus `bright-api` v11 are in staging; Auth/tenant/document boundaries and cleanup are green, but real-provider smoke returns `503 AI_UNAVAILABLE` because staging lacks `ANTHROPIC_API_KEY`. Production backend/migration rollout is intentionally pending |
@@ -113,8 +117,9 @@
 
 ## Immediate order
 
-1. After `ANTHROPIC_API_KEY` arrives, wire semantic CV structuring and Sonnet refinement over the deterministic scoring/report baselines; account for each response through the prepared RPC before output validation and retain `501` until full flow is ready.
-2. Once the key arrives, set it securely in staging Edge secrets, wire semantic CV/scoring/reporting, and make authenticated real-provider smoke green.
-3. After green staging smoke, wire the prepared quota lifecycle boundary into the canonical route and remove `501`; separately smoke the AI Document Assistant production `20260821000000` migration plus `bright-api` rollout.
+1. Owner review of docs PR / G0.
+2. G1 read-only permissions/KPI inventory, security test design; then G2/G3/G4.
+3. Legacy provider/HR/email work deferred in PLAN; no coding/deployment/Telegram activation without approval.
 
-Detailed tasks: [PLAN.md](PLAN.md). Canonical source: [Uzbek STATUS](../STATUS.md).
+[PLAN](PLAN.md).
+

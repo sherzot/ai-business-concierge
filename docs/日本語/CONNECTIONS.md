@@ -1,5 +1,7 @@
 # CONNECTIONS.md — 外部サービスとインテグレーション
 
+> 2026-12-28 JST: Telegram sunset is the target; no new bot provision or activation. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md); [STATUS](STATUS.md) records actual runtime. Other setup sections remain reference, verify environment and owner approval before any production operation.
+
 > AI Business Concierge — すべての外部接続設定ガイド
 > バージョン: 1.1 · 更新: 2026-07-24（production audit）
 > オーナー: Sher（PM/PL）
@@ -12,7 +14,7 @@
 2. [Supabase](#2-supabase)
 3. [Anthropic Claude](#3-anthropic-claude)
 4. [OpenAI](#4-openai)
-5. [Telegramボット](#5-telegramボット)
+5. [Telegram — retired target / legacy only](#5-telegram--retired-target--legacy-only)
 6. [Click & Payme](#6-click--payme)
 7. [Resend](#7-resend)
 8. [Sentry](#8-sentry)
@@ -28,7 +30,6 @@
 | Supabase | 0 | ✅ ACTIVE_HEALTHY | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` |
 | Anthropic Claude | 0 | ✅ Secretあり、smoke test未実施 | `ANTHROPIC_API_KEY` |
 | OpenAI (embedding) | 0 | ✅ Secretあり、KB smoke test未実施 | `OPENAI_API_KEY` |
-| Telegram bot | 1 | ⚠️ v15 ACTIVE、webhook secret不在時fail-closed `503` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` |
 | Sentry | 0 | ⚠️ 任意 | `SENTRY_DSN` |
 | Resend | 1 | ⚠️ Secretsあり、delivery未確認 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_WEBHOOK_SECRET` |
 | Click | 3 | ❌ 後で | `CLICK_MERCHANT_ID`, `CLICK_SERVICE_ID`, `CLICK_SECRET_KEY` |
@@ -61,7 +62,6 @@ supabase db remote sql --query "select * from phase0_rls_health;"
 
 ```bash
 supabase functions deploy server --project-ref <ref>
-supabase functions deploy telegram-bot --project-ref <ref>
 ```
 
 ### 2.4 シークレットの設定
@@ -121,39 +121,11 @@ supabase secrets set OPENAI_API_KEY=sk-... --project-ref <ref>
 
 ---
 
-## 5. Telegramボット
+## 5. Telegram — RETIRED TARGET / legacy only
 
-> Production 2026-08-21: `telegram-bot` v15 ACTIVE。`TELEGRAM_BOT_TOKEN`は存在し、`TELEGRAM_WEBHOOK_SECRET`は不在。GET `200`、POSTは意図的に`503`。Secret設定と`setWebhook`完了までupdatesを受け付けない。
+50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。
 
-### 5.1 ボットの作成
-
-1. [@BotFather](https://t.me/BotFather)にメッセージを送る
-2. `/newbot` → ボット名とユーザー名を指定
-3. BotFatherがトークン（`123456789:ABC-DEF...`）を提供
-
-### 5.2 Webhook secretと接続の安全なrollout
-
-`scripts/telegram-webhook-rollout.ts`はrandom secretを生成し、mode `0600`のtemporary env-file経由でSupabaseへ設定、Telegram `setWebhook`を呼び出し、exact URL・health・unauthorized POSTを検証する。Telegram commit前のfailureでは新secretを自動unsetする。既存secretの偶発rotationは拒否する。
-
-Bot tokenをshell historyへ残さず入力し、exact production project refを指定する:
-
-```bash
-read -rs "TELEGRAM_BOT_TOKEN?Bot token: " && echo
-export TELEGRAM_BOT_TOKEN
-export SUPABASE_PROJECT_REF="<production-project-ref>"
-export TELEGRAM_WEBHOOK_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/telegram-bot"
-
-npx -y deno@2.1.14 run \
-  --allow-env=TELEGRAM_BOT_TOKEN,SUPABASE_PROJECT_REF,TELEGRAM_WEBHOOK_URL,TELEGRAM_WEBHOOK_SECRET \
-  --allow-write \
-  --allow-run=npx \
-  --allow-net="api.telegram.org,${SUPABASE_PROJECT_REF}.supabase.co" \
-  scripts/telegram-webhook-rollout.ts
-
-unset TELEGRAM_BOT_TOKEN
-```
-
-Helperはtoken/secretをoutputしない。`TELEGRAM_WEBHOOK_SECRET`の手動指定は不要で、defaultは96文字random hex。
+> Do not provision keys, set webhook, deploy or activate this connector. Runtime is unchanged; future decommission only via R-031 and owner-approved transition. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
 
 ---
 

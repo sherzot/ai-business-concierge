@@ -1,185 +1,22 @@
 # SPEC.md — AI Business Concierge
 
-> Daily business management assistant for Uzbek entrepreneurs
-> Version: 3.0 | Date: 2026-05-06
+> 2026-12-28 JST · Business OS — target product · **target / planned**; [STATUS](STATUS.md) = runtime. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md); [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md).
 
----
+## 1. Business OS — target product
 
-## 1. ABOUT THE PRODUCT
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
 
-### 1.1 One Line
+Finance A: verified internal finance, receipts/disbursements, accounts, receivables/payables, budget/reconciliation and accounting integration. Finance B: ERP ledger, payroll and jurisdiction-specific tax. SaaS billing is separate. Verified source or not_available, never invented KPIs. AI COO/CFO propose evidence-based actions; sensitive changes need human approval.
 
-AI Business Concierge — a **daily operational management** assistant for **already operating** small business owners in Uzbekistan. Unlike bank tools that help start a business, we are by their side **RUNNING** it every day — taxes, HR, contracts, and sales.
+## 2. Roles & permissions
 
-> **Key difference:** Bank AI → helps START a business. We → help RUN a business.
+Super Admin fully controls platform metadata/operations, but confidential tenant access requires explicit approved, audited, time/scope-limited JIT grant and MFA (default read-only). Sub Admin is delegated, not equal. Company Owner: own company; HR: permitted employee/case; Accountant: finance/payroll; Department Head: own department; Employee: self/assigned/shared; optional Sales/Auditor and actor-delegated AI. Default-deny on action/object/field/tenant at API/DB/storage/realtime.
 
-### 1.2 Problem
+## 3. Native workplace / UX 3.0
 
-There are 403,800+ small businesses in Uzbekistan. After starting, they face daily operational problems:
-- **Tax/accounting:** Don't know reporting deadlines → fines.
-- **Contracts/documents:** 200-500K UZS per lawyer consultation → millions per month.
-- **Sales:** Manually answering customers in evenings/weekends → losing customers.
-- **HR:** Don't know hiring/firing procedures → labor code violations.
+Role-based workspaces with native docs/editor, safe spreadsheet, reports, collaboration/calendar/workflow/approvals, CRM and AI. Landing UX 3.0: interactive command center + synthetic role demo, truthful available/planned, native onboarding, UZ/RU/EN/JA, responsive/accessibility; no Telegram CTA. Not an Office clone. Target design only.
 
-### 1.3 Solution
-
-3 AI modules via Telegram bot + Web dashboard — **every day, every hour, every question:**
-1. **AI Advisor** — tax, accounting, HR, business questions
-2. **AI Document Maker** — contract, application, order generation (PDF/DOCX)
-3. **AI Sales Bot** — Telegram sales bot creation and management
-
-### 1.4 Audience
-
-| Segment | Size | Main Problem | Value from Us |
-|---|---|---|---|
-| Sole proprietors (IP) | 200,000+ | Tax reporting, contracts | Daily AI advice, documents |
-| Small shops/services | 150,000+ | Sales automation | Sales bot, 24/7 customer replies |
-| Medium business (10-50 employees) | 50,000+ | HR, documents | HR advice, employment contracts |
-| Accounting/legal firms | 5,000+ | Bulk client documents | Bulk document generation |
-
-### 1.5 Competitive Analysis
-
-| Competitor | Strength | Weakness | Our Advantage |
-|---|---|---|---|
-| **SQB "AI Advisor"** | State bank, trust | Only credit/startup stage | Daily ops, Telegram, 3 modules |
-| **My.soliq.uz** | Official, accurate | Poor UI, no AI | AI + natural language + all modules |
-| **ChatGPT** | Powerful AI | Doesn't know Uzbek law | Uzbekistan-specific KB |
-| **1C Accounting** | Full-featured | Expensive, complex | Telegram, simple, AI advice |
-
-**Competitive strategy:** Partnership opportunity with SQB — they give credit → client starts business → **comes to our bot** for daily questions. Not a competitor, but a funnel.
-
----
-
-## 2. ROLES AND PERMISSIONS
-
-### 2.1 Role Architecture
-
-```
-SYSTEM LEVEL
-  super_admin  ≡  sub_admin  (identical full permissions)
-      │
-COMPANY LEVEL
-      └── company_admin
-              ├── hr
-              ├── accountant
-              ├── manager
-              └── employee
-```
-
-> **Important:** `super_admin` and `sub_admin` have identical permissions. Both have full access to all companies, system, monitoring, and management.
-
-### 2.2 Role Responsibilities
-
-#### SUPER_ADMIN / SUB_ADMIN — System Level
-| Permission | Details |
-|---|---|
-| Manage companies | Register, approve, block, edit |
-| View contact forms | New company inquiries, status management |
-| Send invite URLs | One-time invite after agreement |
-| AI monitoring | All AI requests, errors, quality, cost |
-| Knowledge Base | Update tax rules, document templates |
-| Analytics | System-level stats, revenue, churn, NPS |
-| Billing | Payments, subscriptions, refunds, MRR |
-| Health monitoring | System status, API statuses, errors |
-
-**Admin Dashboard:**
-- `/admin` — Overview metrics
-- `/admin/companies` — Company list + approval
-- `/admin/contacts` — New inquiries
-- `/admin/ai` — AI monitoring
-- `/admin/health` — System health
-- `/admin/ai-chat` — Admin AI assistant
-
-#### COMPANY_ADMIN
-| Permission | Details |
-|---|---|
-| Company profile | Full company data management |
-| Manage employees | Add, remove, assign roles, block |
-| All modules | AI Advisor, Document Maker, Sales Bot — full access |
-| Subscription | Change plan, payment history |
-
-#### HR
-| Permission | Details |
-|---|---|
-| Create employee accounts | Full employee data entry |
-| Approve employee accounts | Approve after password is set |
-| AI Advisor | HR questions (unlimited) |
-| Documents | Employment contracts, hiring/termination orders |
-
-#### ACCOUNTANT
-| Permission | Details |
-|---|---|
-| AI Advisor | Tax and accounting questions |
-| Documents | Financial documents |
-| Finance module | Income/expense, tax reports |
-
-#### MANAGER
-| Permission | Details |
-|---|---|
-| AI Advisor | Full (in context of own department) |
-| Tasks | Assign to department employees |
-| Reports | Department reports |
-
-#### EMPLOYEE
-| Permission | Details |
-|---|---|
-| AI Advisor | Limited (10 queries/day) |
-| Tasks | View and complete assigned tasks |
-| Documents | View own documents |
-
----
-
-## 3. UI/UX SPECIFICATION
-
-### 3.1 Design Principle
-
-**"A system any ordinary person understands in 30 seconds"**
-- **One main action** per page
-- **Clear words** in local language
-- **Large buttons** — comfortable on mobile
-- **Error messages** in understandable language
-
-### 3.2 Page Structure
-
-**Public pages:**
-```
-/ (Landing Page) — Hero, 3 modules, Pricing, FAQ, CTA
-/login, /register, /contact, /pricing, /about
-```
-
-**Dashboard (after auth):**
-```
-/app/dashboard → /app/ai-assistant → /app/documents → /app/sales-bots
-/app/inbox → /app/tasks → /app/hr → /app/reports → /app/billing
-/admin/* (super_admin only)
-```
-
-### 3.3 Landing Page Hero
-
-```
-"Is your business already running?"
-
-Tax questions. Contracts. Sales bots.
-All in one Telegram bot. Every day.
-
-[Start free on Telegram]  [See Demo]
-
-✓ Not a loan — daily help
-✓ Not a lawyer — AI contracts
-✓ Not manual — automated sales
-```
-
-### 3.4 Telegram Bot UX
-
-```
-/start → Choose language: [Uzbek] [Russian] [English] [日本語]
-       → [💼 Get Advice] [📄 Create Document] [🛒 Sales Bot]
-
-Advice: User types → AI response + [👍] [👎] [📋 Save]
-Document: Template → Questions → PDF/DOCX → Send to Telegram
-```
-
----
+> Remaining sections are previous onboarding and technical reference; the decisions above and canonical design override conflicts. Pricing, API/schema, provider and quality values below are previous proposals, not verified runtime or approved new contracts.
 
 ## 4. TECHNICAL ARCHITECTURE
 
@@ -194,7 +31,6 @@ Document: Template → Questions → PDF/DOCX → Send to Telegram
 | Auth | Supabase Auth (multi-tenant) |
 | AI (80%) | Claude Haiku 3.5 |
 | AI (20%) | Claude Sonnet 4 |
-| Telegram | grammY framework (Deno) |
 | Document gen | pdf-lib + docx |
 | Payments | Click API + Payme API |
 | Hosting | Netlify + Supabase |
@@ -226,25 +62,18 @@ function routeToLLM(query: string): LLMChoice {
 
 ---
 
-## 6. MONETIZATION
+## 6. SaaS billing / monetization
 
-| Plan | Price | AI | Documents | Sales Bots |
-|---|---|---|---|---|
-| **Free** | 0 UZS | 5/day | 2/month | none |
-| **Entrepreneur** | 49,000 UZS/mo | 50/day | 20/month | 1 |
-| **Business** | 149,000 UZS/mo | unlimited | unlimited | 5 |
-| **Company** | 499,000 UZS/mo | unlimited+ | unlimited | 20 |
-
-**Payment:** Click, Payme, Bank transfer (Company plan)
+SaaS billing R-003: Click/Payme and subscription lifecycle planned; new pricing/limits require owner review. No bot-based plans. Tenant finance separate R-026/R-027.
 
 ---
 
 ## 7. DATABASE SCHEMA
 
 ```sql
-subscriptions, payments, ai_conversations, ai_messages,
-ai_feedback, doc_templates, doc_generated, sales_bots,
-catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+subscriptions, payments, ai_conversations, ai_messages, ai_feedback,
+doc_templates, doc_generated, sales_bots, catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+-- Historical inventory/proposal: not an approved schema; sales_bots legacy retirement review, not target.
 ```
 
 ---
@@ -255,7 +84,6 @@ catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
 |---|---|
 | AI | POST /v1/ai/chat, GET /v1/ai/conversations, POST /v1/ai/feedback |
 | Documents | GET /v1/doc-templates, POST /v1/docs/generate |
-| Sales bot | POST/GET /v1/sales-bots |
 | Billing | GET/POST /v1/billing/subscription, POST /v1/billing/webhook/click |
 | Admin | GET /v1/admin/stats, GET /v1/admin/tenants |
 
@@ -263,7 +91,7 @@ catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
 
 ## 9. SECURITY
 
-Supabase Auth + JWT, RLS on all tables, Supabase Vault (API keys), Zod validation, Rate limiting, CORS, Audit log, HTTPS.
+Supabase Auth + JWT, RLS and per-resource policy must be verified, Supabase Vault (API keys), Zod validation, Rate limiting, CORS, Audit log, HTTPS.
 
 ---
 
@@ -274,7 +102,7 @@ Supabase Auth + JWT, RLS on all tables, Supabase Vault (API keys), Zod validatio
 | Uzbek (Latin) | `uz` | Primary language |
 | Russian | `ru` | Second language |
 | English | `en` | Dashboard, admin, docs |
-| Japanese | `ja` | Telegram bot, landing |
+| Japanese | `ja` | Native UI/Docs, verify actual coverage |
 
 ---
 
@@ -395,7 +223,6 @@ Page includes:
   1. Short explanation
   2. Contact form
   3. Wait time: "Response within 1 business day"
-  4. Direct contact: Telegram, Phone
 ```
 
 ---
@@ -423,7 +250,6 @@ Real-time checks:
   🟢/🔴 Supabase Auth (response time)
   🟢/🔴 Anthropic API (ping, quota)
   🟢/🔴 OpenAI API (embedding endpoint)
-  🟢/🔴 Telegram Bot (webhook status)
   🟢/🔴 Resend Email (delivery rate)
   🟢/🔴 Netlify (build status)
 

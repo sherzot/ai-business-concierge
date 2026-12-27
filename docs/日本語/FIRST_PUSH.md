@@ -1,5 +1,7 @@
 # FIRST_PUSH.md — Phase 0 完了デプロイガイド
 
+> **履歴のみ: Phase 0 (2026-04-29)。現行deploy/Telegram指示として使わない。** [STATUS](STATUS.md) · [PLAN](PLAN.md) · [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
+
 > **目的:** 2026-04-29 に作成した Phase 0 のファイルを GitHub → Supabase → Netlify にデプロイする。
 > **所要時間:** ~30-45分（CLIが準備済みの場合）。
 > **対象:** Sher（PM/PL）— コピーペーストで実行できる手順書。

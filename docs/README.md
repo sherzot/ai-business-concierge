@@ -1,5 +1,7 @@
 # AI Business Concierge hujjatlari
 
+> **2026-12-28 target:** Business OS + native Digital Workplace; Telegram to‘liq sunset, Finance A + ERP B va confidential tenant JIT/audit. [SPEC](SPEC.md), [REQUIREMENTS](REQUIREMENTS.md), [BUSINESS_OS_DESIGN](BUSINESS_OS_DESIGN.md) and accepted ADRs define future scope; STATUS/DEVLOG define recorded current state. Code/runtime evidence never implies permission to re-activate superseded work. Canonical target design/ADR Uzbek/English technical text is not duplicated in translations; EN/RU/JA SPEC, requirements, status and plans reflect the same decisions. No implementation without separate owner approval.
+
 Bu papkadagi o'zbekcha hujjatlar loyiha uchun canonical manba hisoblanadi. Tarjimalar `English/`, `Russian/` va `日本語/` papkalarida saqlanadi.
 
 > Repo darajasidagi majburiy agent qoidasi: [../AGENTS.md](../AGENTS.md). Har yangi agent sessiyasi startup va documentation closeout tartibiga amal qilishi shart.
@@ -15,6 +17,8 @@ Bu papkadagi o'zbekcha hujjatlar loyiha uchun canonical manba hisoblanadi. Tarji
 | [REQUIREMENTS.md](REQUIREMENTS.md) | `R-XXX` talablar va ularning `done/partial/planned` holati | Talab yoki holat o'zgarganda |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Joriy texnik chegaralar va kod yozish qoidalari | Arxitektura o'zgarganda |
 | [SPEC.md](SPEC.md) | Mahsulot, rol, UX va jarayon spetsifikatsiyasi | Mahsulot qarori o'zgarganda |
+| [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md) | Owner-confirmed target Business OS / Workspace / Finance / Security / Landing design (planned) | Target design review |
+| [adr/ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md) | Significant accepted decisions, not implementation | Qaror o‘zgarganda |
 | [CONNECTIONS.md](CONNECTIONS.md) | Tashqi servislar holati va operatsion setup | Integratsiya o'zgarganda |
 
 `R001_*`, `R002_*` va `R015_*` fayllari tegishli requirement uchun operatsion qo'llanmalardir. `FIRST_PUSH.md` tarixiy Phase 0 qo'llanmasi; kundalik deploy uchun canonical manba emas.
@@ -40,6 +44,10 @@ Bir-biriga zid ma'lumot uchrasa, quyidagi tartib ishlatiladi:
 5. Phase o'zgarsa `ROADMAP.md`ni yangilang.
 6. Canonical o'zbekcha matndan keyin uchta tarjimani sinxronlang.
 7. Secret, token, parol yoki raw connection stringni hujjatga yozmang.
+
+## Tarixiy hujjatlar
+
+FIRST_PUSH (UZ/EN/RU/JA) va archive tarixiy reference, active startup/indexdan chiqarilgan; hech qanday fayl o‘chirilmaydi. CLAUDE delegatsiya qiluvchi pointer; AGENTS yagona agent startup qoidasi.
 
 ## Arxiv
 

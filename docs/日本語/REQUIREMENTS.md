@@ -1,5 +1,25 @@
 # AI Business Concierge – 要件定義
 
+## 2026-12-28 — 承認済みの目標要件（planned）
+
+50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。
+
+| ID | Capability | Status | Acceptance / scope |
+|---|---|---|---|
+| R-023 | Role-Based Workspace | Planned | ロール別ワークスペース・サーバー権限検証 |
+| R-024 | Native collaboration | Planned | 内製メッセージ、告知、通知、承認・scope付きrealtime |
+| R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
+| R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
+| R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
+| R-028 | Verified reports & decisions | Planned | 指標根拠、意思決定台帳、AI COO/CFO人承認 |
+| R-029 | Security & permission design | Planned | 粒度別権限、JIT MFA/監査、テナント否定試験 |
+| R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
+| R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Existing new finance/security/workspace requirements remain Planned.
+
 このドキュメントはプロジェクトの要件と今後の方向性を定義します。新機能を追加する際はこのドキュメントを参照してください。
 
 > 2026-08-22更新。現在snapshot: [STATUS.md](STATUS.md)。Status: Done、Partial、Skeleton、Planned。
@@ -21,7 +41,7 @@
 - [x] Tasks – ボード/リスト、CRUD
 - [x] HR – ケース、アンケート
 - [x] Docs – リスト、検索、インデックス
-- [x] Integrations – Telegram、メール、AmoCRM基盤。Secure Telegram rollout実行とproduction smokeが残る
+- [x] Integrations – Email/AmoCRM/旧Telegramの既存基盤、rollout中止、R-031 planned
 - [x] AI Concierge – チャット、ツール
 - [x] Settings – プロフィール、言語
 

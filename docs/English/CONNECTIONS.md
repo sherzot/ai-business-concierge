@@ -1,5 +1,7 @@
 # CONNECTIONS.md — External Services and Integrations
 
+> 2026-12-28 JST: Telegram sunset is the target; no new bot provision or activation. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md); [STATUS](STATUS.md) records actual runtime. Other setup sections remain reference, verify environment and owner approval before any production operation.
+
 > AI Business Concierge — guide to setting up all external connections
 > Version: 1.1 · Updated: 2026-07-24 (production audit)
 > Owner: Sher (PM/PL)
@@ -12,7 +14,7 @@
 2. [Supabase](#2-supabase)
 3. [Anthropic Claude](#3-anthropic-claude)
 4. [OpenAI](#4-openai)
-5. [Telegram Bot](#5-telegram-bot)
+5. [Telegram — retired target / legacy only](#5-telegram--retired-target--legacy-only)
 6. [Click & Payme](#6-click--payme)
 7. [Resend](#7-resend)
 8. [Sentry](#8-sentry)
@@ -28,7 +30,6 @@
 | Supabase | 0 | ✅ ACTIVE_HEALTHY | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` |
 | Anthropic Claude | 0 | ✅ Secret present; smoke test pending | `ANTHROPIC_API_KEY` |
 | OpenAI (embedding) | 0 | ✅ Secret present; KB smoke test pending | `OPENAI_API_KEY` |
-| Telegram bot | 1 | ⚠️ v15 ACTIVE; fail-closed `503` while secret is missing | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` |
 | Sentry | 0 | ⚠️ optional | `SENTRY_DSN` |
 | Resend | 1 | ⚠️ Secrets present; delivery unverified | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_WEBHOOK_SECRET` |
 | Click | 3 | ❌ later | `CLICK_MERCHANT_ID`, `CLICK_SERVICE_ID`, `CLICK_SECRET_KEY` |
@@ -61,7 +62,6 @@ supabase db remote sql --query "select * from phase0_rls_health;"
 
 ```bash
 supabase functions deploy server --project-ref <ref>
-supabase functions deploy telegram-bot --project-ref <ref>
 ```
 
 ### 2.4 Set Secrets
@@ -123,39 +123,11 @@ supabase secrets set OPENAI_API_KEY=sk-... --project-ref <ref>
 
 ---
 
-## 5. Telegram Bot
+## 5. Telegram — RETIRED TARGET / legacy only
 
-> Production 2026-08-21: `telegram-bot` v15 is ACTIVE. `TELEGRAM_BOT_TOKEN` exists, `TELEGRAM_WEBHOOK_SECRET` is absent; GET is `200`, POST intentionally `503`. No updates are accepted until secret setup and `setWebhook` are complete.
+AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.
 
-### 5.1 Create Bot
-
-1. Write to [@BotFather](https://t.me/BotFather)
-2. `/newbot` → give the bot a name and username
-3. BotFather will give a token (`123456789:ABC-DEF...`)
-
-### 5.2 Safely roll out the webhook secret and connection
-
-`scripts/telegram-webhook-rollout.ts` creates a random secret, sets it in Supabase through a temporary `0600` env file, calls Telegram `setWebhook`, and verifies the exact URL, health, and unauthorized POST. A failure before Telegram commit automatically unsets the new secret. The helper refuses to rotate an existing secret accidentally.
-
-Enter the bot token without putting it in shell history and provide the exact production project ref:
-
-```bash
-read -rs "TELEGRAM_BOT_TOKEN?Bot token: " && echo
-export TELEGRAM_BOT_TOKEN
-export SUPABASE_PROJECT_REF="<production-project-ref>"
-export TELEGRAM_WEBHOOK_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/telegram-bot"
-
-npx -y deno@2.1.14 run \
-  --allow-env=TELEGRAM_BOT_TOKEN,SUPABASE_PROJECT_REF,TELEGRAM_WEBHOOK_URL,TELEGRAM_WEBHOOK_SECRET \
-  --allow-write \
-  --allow-run=npx \
-  --allow-net="api.telegram.org,${SUPABASE_PROJECT_REF}.supabase.co" \
-  scripts/telegram-webhook-rollout.ts
-
-unset TELEGRAM_BOT_TOKEN
-```
-
-The helper never prints the token or secret. Supplying `TELEGRAM_WEBHOOK_SECRET` manually is optional; the default is a random 96-character hexadecimal value.
+> Do not provision keys, set webhook, deploy or activate this connector. Runtime is unchanged; future decommission only via R-031 and owner-approved transition. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md).
 
 ---
 
@@ -275,7 +247,6 @@ curl -X POST https://<project>.supabase.co/functions/v1/server/v1/ai/chat \
 
 - **Never** put real secrets in `.env.example` — only placeholders
 - `.env` files must be in `.gitignore`
-- Production secret rotation: update Anthropic/OpenAI/Telegram tokens every 90 days
 
 ---
 

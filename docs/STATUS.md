@@ -1,6 +1,13 @@
 # AI Business Concierge — joriy holat
 
-> **2026-12-05 D2 security patch candidate (PR #13, NOT MERGED):** `react-router-dom/react-router` 7.18.2→7.18.5 va transitive `ws` 8.21.1→8.23.0 `fix/d2-react-router-ws-advisories` branchida yangilandi. Baseline: D1 PR #12 CI #47382904774 production dependency audit FAIL. **CI evidence:** GitHub Actions run `47383813101` on reviewed HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS: Deno 111/111, frontend Vitest 127/127, deploy-env 14/14, npm ci/typecheck, production audit 0 high/critical, build and bundle security checks PASS. Bu faqat PR CI; production deploy va live runtime smoke bajarilmadi. Documentation closeout commitlari yakuniy HEAD CI ni yana tekshiradi. Repo `main` o'zgarmagan.
+## 2026-12-28 — Product direction va design gates
+
+Owner target qarori — runtime o‘zgarmagan. Telegram rollout/secret setup va sales bot bekor; native replacement/decommission Planned (R-031). Yangi finance, payroll, workplace, JIT access va UX 3.0 Planned. Mavjud MVP imkoniyatlari va oxirgi runtime dalillari quyida tarixiy snapshot. PR #13 va #12 main'ga merge qilingan; CI run 47384709017 (D2 merge) success, PR #12 final CI 47385010795 success. Current base efa8c28d197b2628f0035a0efdda47f7d88ae136. Yangi build/deploy/live smoke yo‘q. Oldingi secret/provider va HR 501 holatlari qayta verifikatsiya qilinmagan. Eng yaqin ish: G1 permission/data-truth detailed design; faqat owner approvaldan keyin P0 coding.
+
+[BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md) · [ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md) · [PLAN](PLAN.md).
+
+> Historical baseline below is evidence, not active rollout instructions.
+
 
 > Kod/platforma bo'yicha oxirgi tasdiqlangan snapshot: **2026-08-22**
 > Hujjatlar tartiblangan sana: **2026-08-07**
@@ -59,14 +66,11 @@
 > 2026-08-22: Provider/config/accounting failure localized `AI_UNAVAILABLE` va HTTP `503`ga map qilindi; backend schema hamda frontend 4-locale copy sinxron. `f184434` CI `32554684769` green: Deno 105/105 va barcha gate'lar o'tdi; live smoke va `501` qolgan.
 > 2026-08-22: Telegram secret + `setWebhook` uchun secret-safe transactional rollout helper tayyorlandi: exact target preflight, accidental rotation denial, temp env-file, pre-commit rollback, subprocess env isolation, strict Telegram result, redaction va post-commit `getWebhookInfo`/health/401 verification. Final `67381df` CI `32555376998` green: Deno 111/111 va barcha gate'lar o'tdi. Secret/token o'qilmadi yoki o'rnatilmadi; production hali fail-closed `503`, secure local `TELEGRAM_BOT_TOKEN` access qolgan.
 
-## Hozir qayerdamiz
+## Hozirgi delivery yo‘nalishi
 
-- Phase 0 — Foundation: **yakunlangan**.
-- Phase 1 — Telegram MVP: **funksional qismi yakunlangan, operatsion secret tekshiruvi qolgan**.
-- Phase 1.5 — Company Auth & Management: **yakunlangan**.
-- Phase 2 — AI Hujjatchi + Landing: **faol bosqich**.
-- Phase 3 — Savdo bot + Billing: **boshlanmagan**.
-- Phase 4 — Advanced Admin AI: **asoslari bor, to'liq bosqich boshlanmagan**.
+- Design-only G0–G4; Telegram Phase 1 legacy, no activation; native retirement R-031 Planned.
+- Foundation/Company management va document binary oldingi evidence. AI polishing partial; HR Candidate 501 va provider verification historical pending.
+- Finance A, ERP B, role workspaces, decisions and Landing UX 3.0 Planned.
 
 ## Oxirgi tasdiqlangan texnik snapshot
 
@@ -108,7 +112,7 @@
 | Realtime | **Done** | Inbox, Tasks va Notifications subscriptionlari |
 | Task assignment notifications | **Done** | Biriktirish, read va acknowledge oqimi |
 | Admin platforma | **Partial** | Dashboard, companies, contacts, users, audit, KB, risk, health va AI stats mavjud; tenant profile/AI-stats authenticated smoke va Company Dashboard dark-contrast vizual acceptance user sessionida tasdiqlangan |
-| Telegram bot | **Partial / fail-closed operational block** | Production v15 ACTIVE; health `200`, secret yo'qligida POST `503`. Secret-safe transactional rollout helper local/CI green; secure local `TELEGRAM_BOT_TOKEN` access, helper execution va bot smoke qolgan |
+| Telegram legacy | Partial / retirement planned | Old rollout cancelled; native replacement + approved decommission R-031 |
 | Resend email inbox | **Partial** | Webhook va mapping kodi mavjud; real receiving/delivery smoke-test tasdiqlanmagan |
 | AI Concierge / RAG | **Partial** | Claude router, OpenAI embedding va RAG fundamenti bor; explicit document search/citation va to'liq smoke-test qarzi bor |
 | AI usage/cost tracking | **Partial** | Log wiring va DB tracking bor; polishing request quota'si PostgreSQL atomik reservation/release bilan race-safe qilingan, provider usage output validatsiyasidan oldin hisoblanadi. Migration rollout, tenant billing dashboard va barcha endpointlar uchun yagona enforcement hali qolgan |
@@ -122,17 +126,17 @@
 - Netlify: faqat React/Vite statik frontend va browser-delivery security.
 - Supabase: Auth, PostgreSQL, Edge Function API, Realtime, private Storage, RLS va authorization.
 - Browser Supabase bilan faqat Auth va Realtime uchun bevosita ishlaydi.
-- Barcha business/admin/AI/Telegram/email operatsiyalari `apiClient -> bright-api` orqali o'tadi.
+- Barcha business/admin/AI va approved connector operatsiyalari (legacy Telegram inventory only) `apiClient -> bright-api` orqali o'tadi.
 - AI Hujjatchi binarylari faqat private `generated-documents` bucketida immutable `<tenant>/<user>/documents/<document-id>/document-<storage-version>.<pdf|docx>` yo'lida saqlanadi; browser direct Storage CRUD qila olmaydi va faqat `bright-api` bergan 60 soniyali signed URLdan foydalanadi.
 - Server secretlari hech qachon `VITE_*`, browser bundle, Git yoki public logga chiqmaydi.
 
-## Eng yaqin bajariladigan ishlar
+## Eng yaqin ishlar
 
-1. `ANTHROPIC_API_KEY` kelgach HR semantic CV structuring va mavjud deterministik scoring/report baseline'lari ustidagi Sonnet refinementni LLM Routerdan tayyor account-before-validation/strict-output contractiga ulash; `501`ni full-flow tayyor bo'lguncha saqlash.
-2. Key kelgach uni staging Edge secrets'ga xavfsiz o'rnatish, semantic CV/scoring/reportni ulash va authenticated real-provider smoke-testni green qilish.
-3. Green staging smoke'dan keyin tayyor quota lifecycle boundaryni canonical routega ulab `501`ni olib tashlash; AI Hujjatchi production `20260821000000` migration + `bright-api` rolloutini alohida smoke-test qilish.
+1. Owner review documentation PR va G0.
+2. G1 read-only permission/KPI source inventory, threat model, test plan → G2/G3/G4 design.
+3. Eski provider/HR/Email pending ishlar PLANda deferred; alohida ruxsatsiz kod/deploy yoki Telegram activation yo‘q.
 
-Batafsil tartib: [PLAN.md](PLAN.md).
+[PLAN](PLAN.md).
 
 ## Qo'lda yoki ehtiyotkor bajariladigan ishlar
 

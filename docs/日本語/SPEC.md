@@ -1,184 +1,22 @@
 # SPEC.md — AI Business Concierge
 
-> ウズベク起業家のための日常ビジネス管理アシスタント
-> バージョン: 3.0 | 日付: 2026-05-06
+> 2026-12-28 JST · Business OS — 目標製品 · **target / planned**; [STATUS](STATUS.md) = runtime. [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md); [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md).
 
----
+## 1. Business OS — 目標製品
 
-## 1. 製品について
+50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。
 
-### 1.1 一言で
+Finance A: 実データに基づく入出金、口座、債権債務、予算、照合、会計連携。Finance B: ERP仕訳、給与、国別税務。SaaS課金とは別。未取得データはnot_available、架空のKPIは禁止。AI COO/CFOは根拠付き提案のみ、機微な操作は人が承認する。
 
-AI Business Concierge — ウズベキスタンで**すでに営業中の**中小企業オーナーのための**日常的な業務管理**アシスタント。ビジネスの開始を助ける銀行ツールとは異なり、私たちは税務、人事、契約、販売において毎日**ビジネスを運営する**のをサポートします。
+## 2. Roles & permissions
 
-> **主な違い:** 銀行AI → ビジネスを「始める」のを助ける。私たち → ビジネスを「運営する」のを助ける。
+Super Adminはプラットフォーム全体を管理。ただし機密テナントデータへのアクセスは承認・監査・期限/範囲付きJIT grantとMFA（原則read-only）。Sub Adminは委任範囲のみで同等ではない。Ownerは自社、HRは許可された従業員/case、Accountantは財務/給与、Headは自部門、Employeeは本人/担当/共有、任意のSales/Auditorと委任されたAI。API/DB/storage/realtimeでaction/object/field/tenant単位default-deny。
 
-### 1.2 問題
+## 3. Native workplace / UX 3.0
 
-ウズベキスタンには403,800以上の中小企業があります。開業後、日常的な業務問題に直面します：
-- **税務/会計:** 申告期限を知らない → 罰金。
-- **契約/書類:** 弁護士に1回200-500K UZS → 月に数百万。
-- **販売:** 夜間/週末に手動で顧客対応 → 顧客を失う。
-- **人事:** 採用/解雇の手順を知らない → 労働法違反。
+ロール別ワークスペースに文書エディタ、安全な表計算、レポート、共同作業/予定/workflow/承認、CRM、AI。Landing UX 3.0はインタラクティブなcommand centerと合成データrole demo、available/plannedを明示、native onboarding、UZ/RU/EN/JA、レスポンシブ/アクセシビリティ。Telegram CTAなし。Officeの完全コピーではない。目標設計のみ。
 
-### 1.3 ソリューション
-
-Telegramボット + Webダッシュボード経由の3つのAIモジュール — **毎日、毎時間、あらゆる質問に:**
-1. **AIアドバイザー** — 税務、会計、人事、ビジネス質問
-2. **AIドキュメントメーカー** — 契約書、申請書、命令書の生成（PDF/DOCX）
-3. **AI販売ボット** — Telegram販売ボットの作成と管理
-
-### 1.4 ターゲット
-
-| セグメント | 規模 | 主な問題 | 私たちからの価値 |
-|---|---|---|---|
-| 個人事業主（IP） | 200,000+ | 税務申告、契約 | 毎日のAIアドバイス、書類 |
-| 小売店/サービス | 150,000+ | 販売自動化 | 販売ボット、24/7顧客対応 |
-| 中規模（10-50人）| 50,000+ | 人事、書類 | HRアドバイス、雇用契約 |
-| 会計/法務事務所 | 5,000+ | 大量クライアント書類 | 一括書類生成 |
-
-### 1.5 競合分析
-
-| 競合 | 強み | 弱み | 私たちの優位性 |
-|---|---|---|---|
-| **SQB "AI アドバイザー"** | 国家銀行、信頼性 | 信用/スタートアップ段階のみ | 日常業務、Telegram、3モジュール |
-| **My.soliq.uz** | 公式、正確 | 貧弱なUI、AIなし | AI + 自然言語 + 全モジュール |
-| **ChatGPT** | 強力なAI | ウズベク法を知らない | ウズベキスタン専用KB |
-| **1C会計** | フル機能 | 高価、複雑 | Telegram、シンプル、AIアドバイス |
-
-**競合戦略:** SQBとの提携機会 — 彼らが融資 → クライアントが開業 → **日常の質問で私たちのボットへ**。競合ではなく、ファネル。
-
----
-
-## 2. ロールと権限
-
-### 2.1 ロールアーキテクチャ
-
-```
-システムレベル
-  super_admin  ≡  sub_admin  (同一の完全権限)
-      │
-会社レベル
-      └── company_admin
-              ├── hr
-              ├── accountant
-              ├── manager
-              └── employee
-```
-
-> **重要:** `super_admin`と`sub_admin`は同一の権限を持ちます。両者とも全企業、システム、モニタリング、管理に完全アクセスできます。
-
-### 2.2 ロールの責任
-
-#### SUPER_ADMIN / SUB_ADMIN — システムレベル
-| 権限 | 詳細 |
-|---|---|
-| 企業管理 | 登録、承認、ブロック |
-| 問い合わせ表示 | 新規企業申請、ステータス管理 |
-| AIモニタリング | 全AIリクエスト、エラー、コスト |
-| ナレッジベース | 税務規則、書類テンプレート更新 |
-| アナリティクス | システム統計、売上、チャーン |
-| ビリング | 支払い、サブスクリプション、MRR |
-| ヘルスモニタリング | システム状態、APIステータス |
-
-**Admin Dashboard:**
-- `/admin` — 総合指標
-- `/admin/companies` — 企業一覧
-- `/admin/contacts` — 問い合わせ
-- `/admin/ai` — AIモニタリング
-- `/admin/health` — システム状態
-- `/admin/ai-chat` — Admin AIアシスタント
-
-#### COMPANY_ADMIN
-| 権限 | 詳細 |
-|---|---|
-| 会社プロフィール | 完全なデータ管理 |
-| 従業員管理 | 追加、削除、ロール割り当て |
-| 全モジュール | AIアドバイザー、ドキュメント、販売ボット |
-| サブスクリプション | プラン変更、支払い履歴 |
-
-#### HR
-| 権限 | 詳細 |
-|---|---|
-| 従業員アカウント作成 | 全従業員データ入力 |
-| 従業員アカウント承認 | パスワード設定後に承認 |
-| AIアドバイザー | HR質問（無制限）|
-| 書類 | 雇用契約、採用/解雇命令 |
-
-#### ACCOUNTANT
-| 権限 | 詳細 |
-|---|---|
-| AIアドバイザー | 税務・会計質問 |
-| 書類 | 財務書類 |
-| 財務モジュール | 収支、税務報告 |
-
-#### MANAGER
-| 権限 | 詳細 |
-|---|---|
-| AIアドバイザー | 完全（自部署のコンテキストで）|
-| タスク | 部署従業員への割り当て |
-| レポート | 部署レポート |
-
-#### EMPLOYEE
-| 権限 | 詳細 |
-|---|---|
-| AIアドバイザー | 制限あり（10クエリ/日）|
-| タスク | 割り当てられたタスクの確認と完了 |
-| 書類 | 自分の書類を閲覧 |
-
----
-
-## 3. UI/UX仕様
-
-### 3.1 デザイン原則
-
-**「一般の人が30秒で理解できるシステム」**
-- 各ページに**1つのメインアクション**
-- 現地語で**分かりやすい言葉**
-- **大きなボタン** — モバイルで使いやすい
-- **エラーメッセージ**は分かりやすい言語で
-
-### 3.2 ページ構造
-
-**公開ページ:**
-```
-/ (ランディングページ) — Hero、3モジュール、料金、FAQ、CTA
-/login、/register、/contact、/pricing、/about
-```
-
-**ダッシュボード（認証後）:**
-```
-/app/dashboard → /app/ai-assistant → /app/documents → /app/sales-bots
-/app/inbox → /app/tasks → /app/hr → /app/reports → /app/billing
-/admin/* (super_adminのみ)
-```
-
-### 3.3 ランディングページHero
-
-```
-「あなたのビジネスはすでに動いていますか？」
-
-税務の質問。契約書。販売ボット。
-すべて1つのTelegramボットで。毎日。
-
-[Telegramで無料スタート]  [デモを見る]
-
-✓ ローンではなく — 毎日のサポート
-✓ 弁護士ではなく — AI契約書
-✓ 手動ではなく — 自動販売
-```
-
-### 3.4 TelegramボットUX
-
-```
-/start → 言語を選択: [Uzbek] [Russian] [English] [日本語]
-       → [💼 アドバイスを得る] [📄 書類を作成] [🛒 販売ボット]
-
-アドバイス: ユーザーが入力 → AI回答 + [👍] [👎] [📋 保存]
-書類: テンプレート → 質問 → PDF/DOCX → Telegramに送信
-```
-
----
+> 以降は旧onboarding/技術参考。矛盾時は上記決定と正本設計を優先。価格、API/schema、provider、品質値は旧提案であり、稼働証拠でも新規承認契約でもない。
 
 ## 4. 技術アーキテクチャ
 
@@ -193,7 +31,6 @@ Telegramボット + Webダッシュボード経由の3つのAIモジュール �
 | 認証 | Supabase Auth（マルチテナント）|
 | AI（80%）| Claude Haiku 3.5 |
 | AI（20%）| Claude Sonnet 4 |
-| Telegram | grammY framework（Deno）|
 | 書類生成 | pdf-lib + docx |
 | 決済 | Click API + Payme API |
 | ホスティング | Netlify + Supabase |
@@ -225,25 +62,18 @@ function routeToLLM(query: string): LLMChoice {
 
 ---
 
-## 6. 収益化
+## 6. SaaS billing / monetization
 
-| プラン | 料金 | AI | 書類 | 販売ボット |
-|---|---|---|---|---|
-| **無料** | 0 UZS | 5/日 | 2/月 | なし |
-| **起業家** | 49,000 UZS/月 | 50/日 | 20/月 | 1 |
-| **ビジネス** | 149,000 UZS/月 | 無制限 | 無制限 | 5 |
-| **企業** | 499,000 UZS/月 | 無制限+ | 無制限 | 20 |
-
-**支払い:** Click、Payme、銀行振込（企業プラン）
+SaaS billing R-003: Click/Paymeとsubscription lifecycleは計画。新料金/制限はオーナー審査。bot課金なし。企業財務はR-026/R-027。
 
 ---
 
 ## 7. データベーススキーマ
 
 ```sql
-subscriptions, payments, ai_conversations, ai_messages,
-ai_feedback, doc_templates, doc_generated, sales_bots,
-catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+subscriptions, payments, ai_conversations, ai_messages, ai_feedback,
+doc_templates, doc_generated, sales_bots, catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
+-- Historical inventory/proposal: not an approved schema; sales_bots legacy retirement review, not target.
 ```
 
 ---
@@ -254,7 +84,6 @@ catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
 |---|---|
 | AI | POST /v1/ai/chat、GET /v1/ai/conversations、POST /v1/ai/feedback |
 | 書類 | GET /v1/doc-templates、POST /v1/docs/generate |
-| 販売ボット | POST/GET /v1/sales-bots |
 | ビリング | GET/POST /v1/billing/subscription、POST /v1/billing/webhook/click |
 | Admin | GET /v1/admin/stats、GET /v1/admin/tenants |
 
@@ -262,7 +91,7 @@ catalogs, orders, knowledge_base (pgvector), audit_log, usage_tracking
 
 ## 9. セキュリティ
 
-Supabase Auth + JWT、全テーブルにRLS、Supabase Vault（APIキー）、Zodバリデーション、レート制限、CORS、監査ログ、HTTPS。
+Supabase Auth + JWT、RLSとリソース単位policyの検証、Supabase Vault（APIキー）、Zodバリデーション、レート制限、CORS、監査ログ、HTTPS。
 
 ---
 
@@ -273,7 +102,7 @@ Supabase Auth + JWT、全テーブルにRLS、Supabase Vault（APIキー）、Zo
 | ウズベク語（ラテン文字）| `uz` | 主要言語 |
 | ロシア語 | `ru` | 第二言語 |
 | English | `en` | ダッシュボード、admin |
-| 日本語 | `ja` | Telegramボット、ランディング |
+| 日本語 | `ja` | Native UI/Docs、実対応を確認 |
 
 ---
 
@@ -394,7 +223,6 @@ password_pending → password_set → active → blocked
   1. 簡単な説明
   2. お問い合わせフォーム
   3. 待機時間: 「1営業日以内に回答」
-  4. 直接連絡: Telegram、電話
 ```
 
 ---
@@ -422,7 +250,6 @@ password_pending → password_set → active → blocked
   🟢/🔴 Supabase Auth（応答時間）
   🟢/🔴 Anthropic API（ping、クォータ）
   🟢/🔴 OpenAI API（埋め込みエンドポイント）
-  🟢/🔴 Telegramボット（webhookステータス）
   🟢/🔴 Resend Email（配信率）
   🟢/🔴 Netlify（ビルドステータス）
 

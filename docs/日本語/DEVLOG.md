@@ -5,6 +5,22 @@
 > **翻訳（同期更新）：** [ウズベク語（メイン）](../DEVLOG.md) · [English](../English/DEVLOG.md) · [Russian](../Russian/DEVLOG.md)
 
 
+## 2026-12-28 — Business OS documentation handoff
+
+オーナーの目標決定はruntimeを変更しない。Telegram rollout/secret setup及びsales botを中止、内製代替/廃止はPlanned (R-031)。Finance/payroll/workspaces/JIT/UX 3.0もPlanned。以下はMVPの過去の証跡。PR #13/#12はmerge済み、D2 merge CI 47384709017 success、PR #12 final CI 47385010795 success。Base efa8c28d197b2628f0035a0efdda47f7d88ae136。新規build/deploy/live smokeなし、provider/HR 501再検証なし。次はG1 permission/data-truth設計、P0実装は別途承認後。
+
+50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。
+
+Finance A: 実データに基づく入出金、口座、債権債務、予算、照合、会計連携。Finance B: ERP仕訳、給与、国別税務。SaaS課金とは別。未取得データはnot_available、架空のKPIは禁止。AI COO/CFOは根拠付き提案のみ、機微な操作は人が承認する。
+
+Super Adminはプラットフォーム全体を管理。ただし機密テナントデータへのアクセスは承認・監査・期限/範囲付きJIT grantとMFA（原則read-only）。Sub Adminは委任範囲のみで同等ではない。Ownerは自社、HRは許可された従業員/case、Accountantは財務/給与、Headは自部門、Employeeは本人/担当/共有、任意のSales/Auditorと委任されたAI。API/DB/storage/realtimeでaction/object/field/tenant単位default-deny。
+
+ロール別ワークスペースに文書エディタ、安全な表計算、レポート、共同作業/予定/workflow/承認、CRM、AI。Landing UX 3.0はインタラクティブなcommand centerと合成データrole demo、available/plannedを明示、native onboarding、UZ/RU/EN/JA、レスポンシブ/アクセシビリティ。Telegram CTAなし。Officeの完全コピーではない。目標設計のみ。
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
+
+- Documentation-only: README, AGENTS, docs index, UZ/EN/RU/JA SPEC, REQUIREMENTS, PLAN, ROADMAP, ARCHITECTURE, STATUS, DEVLOG, CONNECTIONS, CLAUDE, FIRST_PUSH (historical retained); canonical BUSINESS_OS_DESIGN and 3 ADRs. No file deletion; old DEVLOG entries append-only. No application tests, deployment or new runtime checks executed. GitHub doc diff/link checks and PR evidence are checked separately. First next action: owner reviews PR, then G1 design only.
+
 ## 2026-12-05 — D2 依存関係のセキュリティ修正候補（PR #13）
 
 - Owner承認済み。D1 PR #12のCI `47382904774` は `react-router` / `ws` のproduction dependency auditで失敗（Deno/frontendテストはPASS）。mainの基準SHA: `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`。

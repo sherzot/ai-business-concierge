@@ -1,6 +1,13 @@
 # AI Business Concierge — 現在の状態
 
-> **2026-12-05 D2 security patch candidate (PR #13、未マージ):** `fix/d2-react-router-ws-advisories` 上で `react-router-dom/react-router` 7.18.2→7.18.5、間接依存 `ws` 8.21.1→8.23.0 に更新。D1 PR #12 のCI #47382904774はproduction dependency auditで失敗。**CI証跡:** GitHub Actions `47383813101`、HEAD `e9e2dc127ba65ebe7e2e1b42f1fc87564e832b48` SUCCESS。Deno 111/111、frontend 127/127、deploy-env 14/14、npm ci/typecheck、production audit 0 high/critical、build・bundle security PASS。PR CI結果のみであり、本番deploy・live smokeは未実施。文書更新後のfinal HEAD CIは別途確認。`main`変更なし。
+## 2026-12-28 — 製品方針とdesign gates
+
+オーナーの目標決定はruntimeを変更しない。Telegram rollout/secret setup及びsales botを中止、内製代替/廃止はPlanned (R-031)。Finance/payroll/workspaces/JIT/UX 3.0もPlanned。以下はMVPの過去の証跡。PR #13/#12はmerge済み、D2 merge CI 47384709017 success、PR #12 final CI 47385010795 success。Base efa8c28d197b2628f0035a0efdda47f7d88ae136。新規build/deploy/live smokeなし、provider/HR 501再検証なし。次はG1 permission/data-truth設計、P0実装は別途承認後。
+
+[BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md) · [PLAN](PLAN.md).
+
+> Historical baseline below is evidence, not active rollout instructions.
+
 
 > 最終確認済みcode/platform snapshot: **2026-08-22**
 > ドキュメント整理日: **2026-08-07**
@@ -58,14 +65,11 @@
 > 2026-08-22: Telegram secret + `setWebhook`用secret-safe transactional rollout helperを実装。Exact-target preflight、accidental rotation拒否、temporary env-file、pre-commit rollback、subprocess env isolation、strict Telegram result、redaction、post-commit `getWebhookInfo`/health/401 verificationを行う。Final `67381df` CI `32555376998` green: Deno 111/111と全gateが通過。Token/secretのread/setはなく、productionはsecure local `TELEGRAM_BOT_TOKEN` access待ちでfail-closed `503`のまま。
 > 2026-08-22: `36b9553`はmain、GitHub CI `32546561166`は1m12sでgreen。Frontend runtime未変更のためNetlifyはskip。
 
-## 現在のPhase
+## 現在のdelivery方針
 
-- Phase 0 Foundation: **完了**。
-- Phase 1 Telegram MVP: **機能は完了、secret/webhookの運用確認が残る**。
-- Phase 1.5 Company Auth & Management: **完了**。
-- Phase 2 AI文書作成 + Landing: **進行中**。
-- Phase 3 Sales Bot + Billing: **未着手**。
-- Phase 4 Advanced Admin AI: **基盤のみ、完全なPhaseは未着手**。
+- G0–G4設計のみ。旧Telegram Phase 1は履歴・有効化禁止、R-031 Planned。
+- Foundation/company management/document binaryは過去の証跡。polishing partial、HR Candidate 501/provider受入保留。
+- Finance A/ERP B、workspaces、decision、Landing UX 3.0 Planned。
 
 ## 最終確認済み技術snapshot
 
@@ -104,7 +108,7 @@
 | Auth、multi-tenant、RBAC、主要web modules | Done | 基盤は動作 |
 | Realtimeとtask notifications | Done | Inbox、Tasks、Notifications、acknowledge |
 | Admin platform | Partial | 基本管理/monitoringあり。Tenant-profile/AI-stats authenticated smoke testsとCompany Dashboard dark-contrast visual acceptanceをuser sessionで確認済み |
-| Telegram | Partial / fail-closed operational block | Production v15 ACTIVE。Health `200`、secret不在時POST `503`。Secret-safe transactional rollout helperはlocal/CI green。Secure local `TELEGRAM_BOT_TOKEN` access、helper実行、bot smokeが残る |
+| Telegram legacy | Partial / retirement planned | 旧rollout中止、R-031 |
 | Resend inbox | Partial | Codeあり、receiving/delivery E2E未確認 |
 | AI Concierge/RAGとcost tracking | Partial | 基盤あり。Polishing request quotaはPostgreSQL atomic reservation/releaseでrace-safe、provider usageはoutput validation前に計上する。Migration rollout、citation UX、billing dashboard、unified endpoint enforcement、smoke testsが残る |
 | AI文書作成 | Production binary + staged AI polish preview / provider blocked | 15 templates、4言語、実PDF/DOCX/private Storageは稼働中。Polishing frontendはproduction、migrationと`bright-api` v11はstagingへdeploy済み。Auth/tenant/document boundariesとcleanupはgreenだが、stagingに`ANTHROPIC_API_KEY`がなくreal-provider smokeは`503 AI_UNAVAILABLE`。Production backend/migration rolloutは意図的に保留 |
@@ -113,8 +117,9 @@
 
 ## 直近の順序
 
-1. `ANTHROPIC_API_KEY`取得後、semantic CV structuringとdeterministic scoring/report baseline上のSonnet refinementを接続し、各responseをoutput validation前に準備済みRPCで計上する。Full flow readyまで`501`を維持。
-2. Key到着後、staging Edge secretsへ安全に設定し、semantic CV/scoring/reportを接続してauthenticated real-provider smokeをgreenにする。
-3. Green staging smoke後、準備済みquota lifecycle boundaryをcanonical routeへ接続し`501`を解除する。AI文書作成のproduction migration `20260821000000` + `bright-api` rolloutは別途smokeする。
+1. docs PR/G0のオーナーレビュー。
+2. G1 read-only権限/KPI根拠/セキュリティ試験設計、G2/G3/G4。
+3. 既存provider/HR/emailタスクはPLANで保留、承認なしの実装/deploy/Telegram有効化禁止。
 
-詳細: [PLAN.md](PLAN.md)。Canonical: [Uzbek STATUS](../STATUS.md)。
+[PLAN](PLAN.md)。
+

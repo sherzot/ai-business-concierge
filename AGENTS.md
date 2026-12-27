@@ -1,5 +1,7 @@
 # AI Business Concierge — repository agent rules
 
+> 2026-12-28 owner-confirmed target: native Business OS/Digital Workplace, complete Telegram sunset, Finance A then ERP B, confidential tenant access only approved JIT/audit. [Canonical design](docs/BUSINESS_OS_DESIGN.md). This is planning, not implementation authorization. No Telegram activation; no deletion/implementation/production changes without separate explicit approval. Product intent = current SPEC/REQUIREMENTS and accepted ADRs; evidence order below governs **actual runtime**, not superseded intent.
+
 These instructions apply to every agent session in this repository.
 
 ## Mandatory session startup
@@ -9,7 +11,7 @@ Before planning or changing code, database, configuration, infrastructure, or do
 1. Read `docs/README.md` for document ownership and source-of-truth order.
 2. Read `docs/STATUS.md` completely to learn the current verified state, blockers, and next actions.
 3. Read the newest entry at the top of `docs/DEVLOG.md`.
-4. Read `docs/PLAN.md` and identify the active P0/P1/P2 item in scope.
+4. Read `docs/PLAN.md`, `docs/SPEC.md`, `docs/REQUIREMENTS.md` and `docs/BUSINESS_OS_DESIGN.md`; read accepted ADRs linked from the docs index. Identify active item and distinguish target scope from verified implementation.
 5. Run `git status --short` and preserve all existing user changes.
 6. Do not treat an old runtime snapshot as current; re-verify any state needed for the task.
 

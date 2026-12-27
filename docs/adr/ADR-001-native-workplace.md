@@ -1,0 +1,5 @@
+# ADR-001 — Native workplace and complete Telegram sunset
+> Accepted owner product decision, 2026-12-28 JST; implementation pending.
+
+Context: Fragmented external chat/bots do not fit a single digital workplace. Decision: retire Telegram bot/channel/group/webhook/API/connector entirely. Native Messenger/Inbox, AI, Tasks, Approvals, Docs, Notifications, Reports replace the business needs; responsive web then optional PWA. Other approved data connectors are unaffected. Alternatives: Telegram primary, optional connector, native only (selected). Trade-off: consistent UX/security but native messaging and notifications require work; push is opt-in and not guaranteed. Migration/rollback: read-only inventory, verified native equivalence and staged transition, separate owner approval for callback/job disable, token revoke, file cleanup and data retention; preserve history and rollback strategy. No activation or deletion now.
+Refs: R-024/R-025/R-030/R-031; [design](../BUSINESS_OS_DESIGN.md), [plan](../PLAN.md).
