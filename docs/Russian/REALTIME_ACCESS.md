@@ -1,5 +1,7 @@
 # G1-06 — Локальный Realtime контракт
 
+> 2026-12-29 — G1 выпущен в production. Одобренные владельцем G1-01/02/03/04/05/06 и минимальные service_role grants развёрнуты. Прежние local-only/pending записи исторические; текущая запись приоритетна. PR #15 объединён с main: 607178fd671a06520e7f02206e5eb719898e1679. Production functional18/18 PASS; Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён. [STATUS](STATUS.md).
+
 VERIFIED local only, 2026-12-29. [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Код/тесты/docs разрешены локально, push/deploy нет.
 
 Browser получает Auth и coalesced public.realtime_invalidations hints. Raw tasks/inbox_items/notifications закрыты browser SELECT/publication. Пять полей marker: id, tenant_id, user_id, resource, created_at (время последнего обновления). Один marker на tenant/user/resource, без business content/source resource ID. INSERT/UPDATE вызывает API refetch, DELETE с пустым new игнорируется. Business DELETE old row не передаётся. Только SECDEF triggers пишут markers, не browser/service-role API.

@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; G1-06 lokal hardening: minimal scoped hints, reconnect, logout/session/membership revoke va stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership va rollout qolgan. |
+| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Keyingi ish: G1-07 actor/audit redaction va haqiqiy KPI manbalari uchun acceptance matritsasi. JIT/MFA UI, full browser acceptance va legacy Inbox/document ownership review qolgan; yangi coding alohida tasdiq bilan. R-029 Partial; butun G1 yakunlandi deyilmaydi. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 

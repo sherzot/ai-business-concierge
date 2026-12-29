@@ -1,9 +1,20 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-29 — G1 production release yakunlandi
 
+Owner tasdiqlagan G1-01/02/03/04/05/06 va minimal service_role grantlari productionga chiqarildi. Oldingi local-only/pending rollout qaydlari tarixiy; ushbu entry joriy holat. PR #15 main’ga 607178fd671a06520e7f02206e5eb719898e1679 bilan merge qilindi.
 
+VERIFIED: production migrations 36 -> 44 (8 applied; 4 backend prerequisites + 4 G1), bright-api v78 ACTIVE. Private schema/data backup and previous v77 source retained outside Git at /tmp/ai-concierge-release-20261229 (credentials/data never committed). Release CI [52564968212](https://github.com/sherzot/ai-business-concierge/actions/runs/52564968212) PASS; main CI [52566661840](https://github.com/sherzot/ai-business-concierge/actions/runs/52566661840) PASS. Deno197/197, frontend143/143 (31 files), typecheck/build/security PASS, production dependency audit0. Fresh local replay44/44, pgTAP136/136, local WS28/28, JIT40/40, Edge8/8, Storage6/6 scenarios retained evidence.
 
+Production Netlify deploy [6b33e3254456aa272319b79f](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b33e3254456aa272319b79f) ready/published, commit607178f, build29s. Live / and /dashboard/tasks HTTP200, /assets/index-cFstDyis.js HTTP200, production project ref/CSP/HSTS PASS; backend health200. Real production Auth/WS/MFA/JIT functional checks18/18 PASS: tenant/platform/HR denial, native scope, minimal hints, independent approval, projection, revoke. No full visual/browser UI E2E claim.
 
+Retained failures: fresh CI Hono JSON typing (6 errors) fixed with typed JSON boundary; locked SDK empty DELETE union fixed with runtime hint guard and regression tests. Final CI passed without gate bypass. Full server/index.ts retains15 pre-existing logging/risk type errors outside targeted CI; advisor104 WARN retained from local evidence. Production admin writes require MFA; JIT/MFA UI remains pending. Staging remains inactive; no Telegram activation/provider secret changes.
+
+Tozalash: birinchi WS run 8s timeout berdi, ikkinchi 15s oynada funksional 18/18 PASS; asl sabab tasdiqlanmagan. Ikkinchi run tenant cleanup 409 bilan tugadi: immutable JIT audit FK saqlandi. Alohida cleanup va SQL read-back: test Auth user 0, membership 0, task/document/Inbox/notification 0; bitta blocked synthetic tenant va revoked JIT audit ataylab saqlandi. Birinchi run’dan qolgan 2 task/1 document aniq fixture scope bilan olib tashlandi. Haqiqiy business count: tasks3/documents2/Inbox4/notifications15.
+
+Keyingi ish: G1-07 actor/audit redaction va haqiqiy KPI manbalari uchun acceptance matritsasi. JIT/MFA UI, full browser acceptance va legacy Inbox/document ownership review qolgan; yangi coding alohida tasdiq bilan. R-029 Partial; butun G1 yakunlandi deyilmaydi.
+
+Files: .github/workflows/ci.yml; supabase/functions/server/middleware/resource-authorization.ts; frontend/src/shared/hooks/useRealtimeResource{,.test}.ts/tsx; approved G1 files in PR #15; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,JIT_SUPPORT_ACCESS,REALTIME_ACCESS}.md and English/Russian/日本語 equivalents. Local main tracks origin/main; user-owned duplicate files and visual artifacts preserved. Evidence: /tmp/ai-concierge-release-20261229/{production-migrations,production-backend,production-smoke-diagnostic,production-cleanup}.log and frontend-production-smoke.json; cleanup SQL read-back verified independently. Next exact action: prepare G1-07 acceptance matrix; no additional implementation authorized.
 
 ## 2026-12-29 — G1 release: push/deploy owner ruxsati
 

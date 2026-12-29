@@ -1,5 +1,7 @@
 # G1-06 — Lokal Realtime kontrakti
 
+> 2026-12-29 — G1 production release yakunlandi. Owner tasdiqlagan G1-01/02/03/04/05/06 va minimal service_role grantlari productionga chiqarildi. Oldingi local-only/pending rollout qaydlari tarixiy; ushbu entry joriy holat. PR #15 main’ga 607178fd671a06520e7f02206e5eb719898e1679 bilan merge qilindi. Production functional18/18 PASS; Keyingi ish: G1-07 actor/audit redaction va haqiqiy KPI manbalari uchun acceptance matritsasi. JIT/MFA UI, full browser acceptance va legacy Inbox/document ownership review qolgan; yangi coding alohida tasdiq bilan. R-029 Partial; butun G1 yakunlandi deyilmaydi. [STATUS](STATUS.md).
+
 VERIFIED local only, 2026-12-29. [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). G1-06 coding/test/docs ruxsati bor, push/deploy yo‘q.
 
 Browser Auth va coalesced `public.realtime_invalidations` orqali faqat qayta yuklash signalini oladi. Raw tasks/inbox_items/notifications browser SELECT va publication’dan yopilgan. Markerning 5 maydoni: id, tenant_id, user_id, resource, created_at; created_at markerning oxirgi o‘zgarish vaqtiga yangilanadi. Bir tenant/user/resource uchun bitta marker, biznes kontenti va source resource ID yo‘q. Client INSERT/UPDATE signalini API refetchga aylantiradi; DELETE payloadidagi bo‘sh new row ishlanmaydi. Eski business DELETE satri wire’ga chiqmaydi. Marker yozish faqat SECDEF triggerda; browser va service-role API to‘g‘ridan yozolmaydi.

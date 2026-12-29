@@ -1,5 +1,7 @@
 # G1-06 — ローカルRealtime契約
 
+> 2026-12-29 — G1 production リリース完了. 所有者が承認した G1-01/02/03/04/05/06 と最小限の service_role grants を production に反映。以前の local-only/pending 記録は履歴であり、本記録が最新。PR #15 を main に統合: 607178fd671a06520e7f02206e5eb719898e1679。 Production functional18/18 PASS; 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。 [STATUS](STATUS.md).
+
 VERIFIED local only, 2026-12-29。[STATUS](STATUS.md)、[ARCHITECTURE](ARCHITECTURE.md)。Local実装/テスト/docs承認、push/deploy禁止。
 
 BrowserはAuthとcoalesced public.realtime_invalidationsのrefresh hintsだけを使用。Raw tasks/inbox_items/notificationsはbrowser SELECT/publicationから除外。Markerはid, tenant_id, user_id, resource, created_atの5 fields（created_atは最終更新時刻）。Tenant/user/resource当たり1 marker、本文/source resource IDなし。INSERT/UPDATEでAPI refetch、DELETEの空new rowは無視。Business DELETE old rowはwireに送らない。Marker書込みはSECDEF triggerのみ、browser/service-role API不可。

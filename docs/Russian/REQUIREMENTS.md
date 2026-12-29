@@ -12,7 +12,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
 | R-028 | Verified reports & decisions | Planned | Происхождение KPI, реестр решений, human approval AI COO/CFO |
-| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership, rollout остаются. |
+| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён. |
 | R-030 | Landing UX 3.0 | Planned | Честное интерактивное role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Внутренняя замена и отдельно согласованный полный вывод активных зависимостей |
 

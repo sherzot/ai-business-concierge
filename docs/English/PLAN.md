@@ -1,6 +1,6 @@
 # AI Business Concierge — Active Plan
 
-> 2026-12-29: G1-01/02/03/04/05/06 local-only implementation/test/docs authorized and locally verified; real Auth/JIT verified; Storage and G1-06 Realtime acceptance passed locally; owner-authorized release in progress.
+> 2026-12-29 — G1 production release completed. [STATUS](STATUS.md).
 
 
 > 2026-12-28 JST · [STATUS](STATUS.md) · [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [REQUIREMENTS](REQUIREMENTS.md). Completed work remains in DEVLOG/Git, not active checkboxes.
@@ -8,7 +8,7 @@
 ## P0 — Local acceptance and next design gates
 
 - [ ] G0: owner review of canonical target/ADRs and docs PR. No code/production changes.
-- [ ] G1-07: canonical actor/audit redaction, privileged read audit and verified KPI sources; further coding requires approval. G1-06 locally verified: replay 44/44, pgTAP 136/136, WS 28/28, Deno 197/197, frontend 143/143. JIT/MFA UI, browser/full UI acceptance, legacy Inbox/document ownership review and rollout remain separate; owner-authorized release in progress.
+- [ ] G1-07: Next: G1-07 actor/audit redaction and verified KPI-source acceptance matrix. JIT/MFA UI, full browser acceptance and legacy Inbox/document ownership review remain; further coding needs separate approval. R-029 is Partial; the whole G1 gate is not complete.
 - [ ] G2: Finance A and ERP B design, accountant-approved examples/reconciliation and country/payroll rules.
 - [ ] G3: role workspace/native messenger/editors/decisions/landing design; legacy Telegram inventory and replacement acceptance.
 - [ ] G4: API/DB/invariants/migration/rollback/test plan, explicit owner coding approval.

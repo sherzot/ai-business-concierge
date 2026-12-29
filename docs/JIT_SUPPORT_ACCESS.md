@@ -1,5 +1,7 @@
 # G1-04 — Lokal JIT support API
 
+> 2026-12-29 — G1 production release yakunlandi. Owner tasdiqlagan G1-01/02/03/04/05/06 va minimal service_role grantlari productionga chiqarildi. Oldingi local-only/pending rollout qaydlari tarixiy; ushbu entry joriy holat. PR #15 main’ga 607178fd671a06520e7f02206e5eb719898e1679 bilan merge qilindi. Production functional18/18 PASS; Keyingi ish: G1-07 actor/audit redaction va haqiqiy KPI manbalari uchun acceptance matritsasi. JIT/MFA UI, full browser acceptance va legacy Inbox/document ownership review qolgan; yangi coding alohida tasdiq bilan. R-029 Partial; butun G1 yakunlandi deyilmaydi. [STATUS](STATUS.md).
+
 > 2026-12-29 yangi tekshiruv: minimal service_role grant migration lokalda qo‘llandi; Storage bloki yopildi (6/6 ssenariy), pgTAP 105/105 va real JIT 40/40 PASS. Quyidagi eski blocker/pending qaydlaridan [eng yangi STATUS](STATUS.md) ustun. Browser/local signed URL acceptance va rollout alohida.
 
 

@@ -1,5 +1,7 @@
 # G1-04 — Local JIT support API
 
+> 2026-12-29 — G1 production release completed. The owner-approved G1-01/02/03/04/05/06 and minimal service_role grants are deployed. Earlier local-only/pending rollout notes are historical; this entry is current. PR #15 merged to main as 607178fd671a06520e7f02206e5eb719898e1679. Production functional18/18 PASS; Next: G1-07 actor/audit redaction and verified KPI-source acceptance matrix. JIT/MFA UI, full browser acceptance and legacy Inbox/document ownership review remain; further coding needs separate approval. R-029 is Partial; the whole G1 gate is not complete. [STATUS](STATUS.md).
+
 > 2026-12-29 latest verification: minimal service_role grant migration applied locally; Storage blocker resolved (six/six scenarios), pgTAP 105/105 and real JIT 40/40 PASS. [Latest STATUS](STATUS.md) supersedes older blocker/pending notes below. Browser/local signed URL acceptance and rollout remain separate.
 
 

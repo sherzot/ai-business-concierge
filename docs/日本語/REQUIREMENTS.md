@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Planned | 指標根拠、意思決定台帳、AI COO/CFO人承認 |
-| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard。136/136 pgTAP、28/28 WS、197/197 Deno、143/143 frontend PASS。G1-07 audit/KPI、UI/browser/ownership、rolloutは残件。 |
+| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。 |
 | R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
 | R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
 

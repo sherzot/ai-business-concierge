@@ -1,5 +1,7 @@
 # G1-06 — Local Realtime contract
 
+> 2026-12-29 — G1 production release completed. The owner-approved G1-01/02/03/04/05/06 and minimal service_role grants are deployed. Earlier local-only/pending rollout notes are historical; this entry is current. PR #15 merged to main as 607178fd671a06520e7f02206e5eb719898e1679. Production functional18/18 PASS; Next: G1-07 actor/audit redaction and verified KPI-source acceptance matrix. JIT/MFA UI, full browser acceptance and legacy Inbox/document ownership review remain; further coding needs separate approval. R-029 is Partial; the whole G1 gate is not complete. [STATUS](STATUS.md).
+
 VERIFIED local only, 2026-12-29. [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Local implementation/tests/docs authorized; no push/deploy.
 
 Browser uses Auth and coalesced public.realtime_invalidations refresh hints only. Raw tasks/inbox_items/notifications are not browser-readable or published. Five marker fields: id, tenant_id, user_id, resource, created_at; created_at tracks the last marker update. One marker per tenant/user/resource, no business content/source resource ID. Client INSERT/UPDATE signals cause API refetch; empty new rows on DELETE are ignored. Business DELETE old rows never reach the wire. Only SECDEF triggers write markers, not browser/service-role API clients.

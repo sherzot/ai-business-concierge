@@ -1,6 +1,6 @@
 # AI Business Concierge — Active Plan
 
-> 2026-12-29: G1-01/02/03/04/05/06 local-only implementation/test/docs authorized and locally verified; real Auth/JIT verified; Storage and G1-06 Realtime acceptance passed locally; owner-authorized release in progress.
+> 2026-12-29 — G1 выпущен в production. [STATUS](STATUS.md).
 
 
 > 2026-12-28 JST · [STATUS](STATUS.md) · [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [REQUIREMENTS](REQUIREMENTS.md). Completed work remains in DEVLOG/Git, not active checkboxes.
@@ -8,7 +8,7 @@
 ## P0 — Локальная приёмка и следующие design gates
 
 - [ ] G0: review владельцем целевого scope, ADR и docs PR; без кода/production изменений.
-- [ ] G1-07: canonical actor/audit redaction, privileged read audit и verified KPI sources; следующий код отдельно. G1-06 local: replay 44/44, pgTAP 136/136, WS 28/28, Deno 197/197, frontend 143/143. JIT/MFA UI, browser/full UI acceptance, legacy Inbox/document ownership review, rollout отдельно; Owner release authorized.
+- [ ] G1-07: Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён.
 - [ ] G2: дизайн Finance A и ERP B, примеры и сверка с бухгалтером, правила страны/зарплаты.
 - [ ] G3: дизайн workspaces, Messenger, редакторов, решений, landing; инвентаризация Telegram и приёмка замены.
 - [ ] G4: API/DB/invariants/migrations/rollback/test plan, явное разрешение на код.

@@ -12,7 +12,7 @@ AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Da
 | R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
 | R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
 | R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06 hardening: minimal scoped hints, reconnect, logout/session/membership revoke and stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership and rollout remain. |
+| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Next: G1-07 actor/audit redaction and verified KPI-source acceptance matrix. JIT/MFA UI, full browser acceptance and legacy Inbox/document ownership review remain; further coding needs separate approval. R-029 is Partial; the whole G1 gate is not complete. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
 

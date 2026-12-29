@@ -1,5 +1,7 @@
 # G1-04 — Локальный JIT support API
 
+> 2026-12-29 — G1 выпущен в production. Одобренные владельцем G1-01/02/03/04/05/06 и минимальные service_role grants развёрнуты. Прежние local-only/pending записи исторические; текущая запись приоритетна. PR #15 объединён с main: 607178fd671a06520e7f02206e5eb719898e1679. Production functional18/18 PASS; Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён. [STATUS](STATUS.md).
+
 > 2026-12-29 последнее: minimal service_role grant migration локально; Storage blocker закрыт (6/6 scenarios), pgTAP 105/105 и real JIT 40/40 PASS. [Последний STATUS](STATUS.md) заменяет старые blocker/pending примечания ниже. Browser/local signed URL acceptance и rollout отдельно.
 
 

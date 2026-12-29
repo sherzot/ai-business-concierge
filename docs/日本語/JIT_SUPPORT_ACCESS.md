@@ -1,5 +1,7 @@
 # G1-04 — ローカルJIT support API
 
+> 2026-12-29 — G1 production リリース完了. 所有者が承認した G1-01/02/03/04/05/06 と最小限の service_role grants を production に反映。以前の local-only/pending 記録は履歴であり、本記録が最新。PR #15 を main に統合: 607178fd671a06520e7f02206e5eb719898e1679。 Production functional18/18 PASS; 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。 [STATUS](STATUS.md).
+
 > 2026-12-29最新検証: minimal service_role grant migrationをlocal適用、Storage blocker解消（6/6 scenarios）、pgTAP 105/105、実JIT 40/40 PASS。[最新STATUS](STATUS.md)が以下の旧blocker/pending記述に優先。Browser/local signed URL acceptanceとrolloutは別。
 
 
