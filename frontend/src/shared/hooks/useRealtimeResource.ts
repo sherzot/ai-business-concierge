@@ -66,10 +66,13 @@ export function useRealtimeResource(
             table: "realtime_invalidations",
             filter: `user_id=eq.${userId}`,
           }, (payload) => {
+            const hint: Record<string, unknown> | null =
+              payload.new && typeof payload.new === "object"
+                ? payload.new as Record<string, unknown>
+                : null;
             if (
-              !stopped && payload.new.tenant_id === tenantId &&
-              payload.new.user_id === userId &&
-              payload.new.resource === resource
+              !stopped && hint && hint.tenant_id === tenantId &&
+              hint.user_id === userId && hint.resource === resource
             ) void check();
           }).subscribe((status) => {
             if (stopped) return;

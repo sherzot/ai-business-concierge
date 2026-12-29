@@ -98,6 +98,8 @@ it("ignores foreign tenant, recipient and resource payloads", async () => {
       { tenant_id: "tenant", user_id: "user", resource: "inbox" },
     ]
   ) f.event?.({ new: fields });
+  f.event?.({ new: {} });
+  f.event?.({ new: null });
   await settle();
   expect(update).not.toHaveBeenCalled();
 });
