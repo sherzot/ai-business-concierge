@@ -12,7 +12,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
 | R-028 | Verified reports & decisions | Planned | Происхождение KPI, реестр решений, human approval AI COO/CFO |
-| R-029 | Security & permission design | Planned | Гранулярный доступ, JIT MFA/audit, отрицательные tenant-тесты |
+| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership, rollout остаются. |
 | R-030 | Landing UX 3.0 | Planned | Честное интерактивное role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Внутренняя замена и отдельно согласованный полный вывод активных зависимостей |
 
@@ -59,8 +59,8 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | ID | Требование | Описание | Модуль |
 |----|------------|----------|--------|
 | R-001 | Интеграция реального inbox | Email (Resend) webhook – частично ✅ | Inbox |
-| R-002 | Обновления в реальном времени | Supabase Realtime – inbox, tasks ✅ | Inbox, Tasks |
-| R-015 | Уведомления о назначении задач | Уведомление ответственному при назначении, подтверждение, прозрачность статусов ✅ | Tasks |
+| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership, rollout остаются. |
+| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
 | R-016 | HR Candidate Analysis | Partial; provider-independent и mocked-provider boundaries, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting и frontend готовы (backend HR 101/101; frontend 12/12). Остаются live smoke, active route и full flow | HR |
 | R-017 | AI rate limiting | Partial; polishing daily reservation и HR tenant minute/day/concurrency lease race-safe в service-role-only PostgreSQL; HR denial/success/error/cleanup lease lifecycle проверен с `finally`, staging HR pgTAP runner 22 cases success. Остаются production rollout, unified policy для остальных endpoints и `Retry-After` | Backend |
 | R-018 | AI cost tracking | Partial; logging есть, tenant dashboard/enforcement остаётся | Backend |

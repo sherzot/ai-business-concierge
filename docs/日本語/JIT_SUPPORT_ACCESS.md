@@ -1,0 +1,43 @@
+# G1-04 — ローカルJIT support API
+
+> 2026-12-29最新検証: minimal service_role grant migrationをlocal適用、Storage blocker解消（6/6 scenarios）、pgTAP 105/105、実JIT 40/40 PASS。[最新STATUS](STATUS.md)が以下の旧blocker/pending記述に優先。Browser/local signed URL acceptanceとrolloutは別。
+
+
+> 2026-12-29 VERIFIED: Docker復旧、実replay 42/42、pgTAP 67/67、Edge 8/8、Auth/MFA/JIT 40/40 PASS。[最新STATUS](STATUS.md)が以下の旧acceptance-pending記述に優先。Storageはdoc_templates service_role grant 42501で停止、UI/browser/production rollout未実施。再試験: `node supabase/tests/integration/jit_support_access.test.mjs /tmp/ai-concierge-real-auth-20261229`（repo root、Node 22、CLI/Docker、isolated project label必須）。
+
+
+VERIFIED: ローカルbackend/migration契約のみ。Production/実Auth acceptance未実施。[STATUS](STATUS.md)、[ADR-002](../adr/ADR-002-privileged-access.md)。
+
+
+| Method | Path (API prefix-relative) | Action |
+|---|---|---|
+| POST | /admin/support-access/requests | request |
+| GET | /admin/support-access/requests | requester list |
+| GET | /support-access/requests?tenant_id=… | tenant owner list |
+| POST | /support-access/requests/:id/decision | approve / reject |
+| POST | /support-access/requests/:id/revoke | revoke |
+| GET | /admin/support-access/requests/:id/resource | read |
+
+各actionはまずAuthorization: BearerをAuthで検証する。JWT metadataやx-mfa等のheaderに権限はない。AAL2と300秒以内のTOTPが必要で、grant有効中も再step-upが必要になり得る。JWT session_id/sub/expとauth.sessionsの存在・actor所属を確認する。Grantは申請時session固定で別sessionには移せない。
+
+申請はSuper Adminのみ、Sub Admin不可。同tenantの独立active leader/company_adminでplatform operatorでない人だけが判断する。自己承認不可。Native tenant APIにJIT IDを渡しても権限は増えない。Readは承認fieldsのみでrole/password、finance、AI、write、binary/download URL権限はない。Platform書込みはSuper Admin+step-up、Sub Adminはcompanies/health GETのみ。
+
+Request JSON: tenant_id, resource_kind, resource_id, fields, reason, optional ttl_seconds。Kindはdocument/task/employee_profile。Profile resource_idはemployee_profiles.user_idでありprofile行idではない。Reason 10–500文字、TTL 60–1800秒(default 900)、body最大8192 bytes、fields 1–16。TTLは承認時から、pendingは1時間、申請5件/分。Clientはactor/session/expiry/status/approverを設定できず、未知request fieldsは拒否。
+
+Decision bodyはdecision approve/reject。URL IDが正。別tenant list/approval不可。Reasonはrequesterと権限を持つtenant ownerのみ閲覧でき、機密内容を記入しない。Requesterまたは現ownerがrevokeできる。Read/actionごとにrole/tenant/sessionを再確認。延長・scope変更endpointなし、新規承認が必要。
+
+Read/revokeはgrant row lockで直列化。SQLで正確なtenant/resourceを選び、projectionとread auditを同一transactionで確定。Audit失敗時はdataなし。private.support_access_eventsはrequest/approve/reject/revoke/read/deniedの識別子のみ、reason/content/tokenなし。Audit UI/exportは未追加で、operator管理のDB evidenceを実acceptanceで確認する。
+
+MFA enrollment/JIT UI未追加。テストはsynthetic Authとfocused PGlite。実MFA/logout/full migrations/PostgREST/concurrent read-revokeはDocker復旧後。実SupabaseでSECDEF owner/private/auth.sessions privilegesを確認する。Rollout: backup/replay、20261229000000、20261229010000、backend、acceptance。Push/deployは別途owner承認。障害時はJITを閉じ、旧無制限grantsを戻さない。
+
+| resource_kind | Allowed fields |
+|---|---|
+| document | title, content |
+| task | title, description, status, priority, due_date, assignee, department |
+| employee_profile | first_name, last_name, position, department, hire_date, work_type, work_schedule, salary, salary_currency, passport_number, jshshir, birth_date, address, phone, email |
+
+Errors: 401 UNAUTHORIZED; 403 MFA_STEP_UP_REQUIRED / SUPPORT_ACCESS_DENIED / PLATFORM_SCOPE_DENIED; 409 SUPPORT_STATE_CONFLICT; 422 SUPPORT_INVALID_REQUEST; 429 SUPPORT_RATE_LIMITED; 503 AUTH_UNAVAILABLE / ACCESS_UNAVAILABLE / SUPPORT_ACCESS_UNAVAILABLE.
+
+API prefix: /make-server-6c2837d6/v1 (existing gateway/legacy aliases also registered). Response: {data: …} / {error: {code, message}}.
+
+Sources: [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa), [JWT fields](https://supabase.com/docs/guides/auth/jwt-fields), [Auth sessions](https://supabase.com/docs/guides/auth/sessions). Current code and verified tests take precedence over this contract.

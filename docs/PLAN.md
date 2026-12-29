@@ -1,11 +1,14 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-29: G1-01/02/03/04/05/06 local-only implementation/test/docs authorized and locally verified; real Auth/JIT verified; Storage and G1-06 Realtime acceptance passed locally; owner-authorized release in progress.
+
+
 > 2026-12-28 JST · [STATUS](STATUS.md) · [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md) · [REQUIREMENTS](REQUIREMENTS.md). Completed work remains in DEVLOG/Git, not active checkboxes.
 
-## P0 — Hozir: design-only
+## P0 — Lokal acceptance va keyingi design gates
 
 - [ ] G0: canonical target va ADR review; ushbu documentation PR owner review. No code/production changes.
-- [ ] G1: read-only endpoint/role/field/resource/RLS/Storage/Realtime/AI permission inventory, threat model, audit and financial KPI source; explicit security test plan. P0 unsafe access/fake KPI correction batchni faqat tasdiqdan keyin amalga oshirish.
+- [ ] G1-07: canonical actor/audit redaction, privileged read audit va haqiqiy KPI manbalari; keyingi coding alohida tasdiq bilan. G1-06 lokal tekshirildi: replay 44/44, pgTAP 136/136, WS 28/28, Deno 197/197, frontend 143/143. JIT/MFA UI, browser/full UI acceptance, legacy Inbox/document ownership review va rollout alohida; Owner release authorized.
 - [ ] G2: Finance A va ERP B basic/detailed design, accounting specialist reconciliation examples, country/payroll rules.
 - [ ] G3: role workspace/native messenger/editors/decisions/landing design; legacy Telegram inventory and native acceptance.
 - [ ] G4: API, DB, invariants, migrations/rollback, test plan, explicit owner coding approval.
@@ -19,3 +22,10 @@
 - [ ] Native Telegram retirement AFTER replacement and separately approved decommission (R-031); do not activate old bot/secret/webhook.
 
 Future implementation sequence (not authorized): security/data truth → Finance A → native workflow/editor/roles/realtime → verified reports/decisions/AI/landing → ERP B specialist scope and platform admin/rollout. [ROADMAP](ROADMAP.md).
+
+## 2026-12-29 — Lokal/GitHub sinxronlash va navbatdagi ishlar
+
+Birinchi keyingi ish G1: endpoint/rol/object/field/RLS/Storage/Realtime/AI permission hamda KPI manbalari inventari, threat model va negative-test rejasi. Keyin G2 Finance A/ERP B mutaxassis bilan design; G3 role workspace/native workflow/editor/landing; G4 API/DB/event/rollback va coding approval. Delivery ketma-ketligi: security/data truth → Finance A → native workplace → verified reports/decisions/landing → ERP B. Telegram activation bekor; retirement native replacement tasdiqlangach alohida ruxsat bilan.
+
+- [ ] Development-dependency audit triage: full install reported 26 vulnerabilities; production-only audit 0. Separate approved remediation batch; no automatic audit fix.
+- [ ] Review old local diagram against the target design and classify duplicate `* 2.*` files; preserve files until owner-approved cleanup.

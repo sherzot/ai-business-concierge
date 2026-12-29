@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useScopedData } from "../../../shared/hooks/useScopedData";
+import { useCallback, useEffect, useState } from "react";
 import { getInboxItems } from "../api/inboxApi";
 import { useRealtimeInbox } from "./useRealtimeInbox";
-import type { InboxItem, InboxFilter } from "../types";
+import type { InboxFilter, InboxItem } from "../types";
 
 export type UseInboxResult = {
   items: InboxItem[];
@@ -16,32 +17,36 @@ export type UseInboxResult = {
 };
 
 export function useInbox(tenantId: string): UseInboxResult {
-  const [items, setItems] = useState<InboxItem[]>([]);
-  const [filter, setFilter] = useState<InboxFilter>('all');
+  const [filter, setFilter] = useState<InboxFilter>("all");
   const [selectedItem, setSelectedItem] = useState<InboxItem | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const load = useCallback(() => getInboxItems(tenantId), [tenantId]);
+  const { data: items, loading, error, reload, clear } = useScopedData<
+    InboxItem[]
+  >(tenantId, [], load);
+  const invalidate = useCallback(() => {
+    clear();
+    setSelectedItem(null);
+  }, [clear]);
+  useRealtimeInbox(tenantId, reload, invalidate);
+  useEffect(() => {
+    setSelectedItem((prev) =>
+      items.find((item) => item.id === prev?.id) ?? items[0] ?? null
+    );
+  }, [items]);
 
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getInboxItems(tenantId);
-      setItems(data);
-      setSelectedItem((prev) => prev ?? data[0] ?? null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [tenantId]);
-
-  useEffect(() => { reload(); }, [reload]);
-  useRealtimeInbox(tenantId, reload);
-
-  const filteredItems = filter === 'all'
+  const filteredItems = filter === "all"
     ? items
     : items.filter((item) => item.category === filter);
 
-  return { items, filteredItems, filter, setFilter, selectedItem, setSelectedItem, loading, error, reload };
+  return {
+    items,
+    filteredItems,
+    filter,
+    setFilter,
+    selectedItem: items.find((item) => item.id === selectedItem?.id) ?? null,
+    setSelectedItem,
+    loading,
+    error,
+    reload,
+  };
 }

@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Planned | Granular RBAC/ABAC, JIT MFA, audit, negative tenant tests |
+| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; G1-06 lokal hardening: minimal scoped hints, reconnect, logout/session/membership revoke va stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership va rollout qolgan. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 
@@ -47,8 +47,8 @@
 | ID | Talab | Holat | Keyingi aniq ish |
 |---|---|---|---|
 | R-001 | Real email inbox | Partial | Resend receiving, signature, mapping va real delivery smoke-test |
-| R-002 | Supabase Realtime | Done | Regressiya testlari bilan saqlash |
-| R-015 | Task assignment notifications | Done | Regressiya testlari bilan saqlash |
+| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | G1-06 lokal hardening: minimal scoped hints, reconnect, logout/session/membership revoke va stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership va rollout qolgan. |
+| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
 | R-016 | HR Candidate Analysis | Partial | Provider-independent va mocked-provider boundarylar, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting va frontend tayyor (backend HR 101/101; frontend 12/12); live smoke, active route va full-flow qolgan |
 | R-017 | AI rate limiting | Partial | Polishing daily reservation va HR tenant minute/day/concurrency lease service-role-only PostgreSQLda race-safe; HR lease denial/success/error/cleanup lifecycle'i `finally` bilan testlangan, staging pgTAP 22-case success. Production rollout, qolgan endpointlar uchun yagona quota siyosati va `Retry-After` qolgan |
 | R-018 | AI cost tracking | Partial | Log wiring mavjud; usage API, tenant dashboard va plan enforcement |

@@ -219,9 +219,10 @@ try {
     "TENANT_REQUIRED",
   );
   expectStatus(
-    "super-admin cross-tenant allowed",
+    "super-admin cross-tenant data requires JIT",
     await edgeRequest(superToken, tenantB, "/tasks"),
-    200,
+    401,
+    "TENANT_REQUIRED",
   );
   expectStatus(
     "active super-admin admin route",

@@ -1,5 +1,52 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-29 — G1-06 local Realtime境界
+
+Raw business tablesはbrowser/publicationに非公開。BrowserはAuthとrecipient/session RLS付きcoalesced realtime_invalidationsのみ。Business payloadはAPI snapshotで再承認。Inbox ACL/current task-document-HR notification scope/native session必須。Poll 15s/access timeout 5s/reconnect snapshot/token-tenant-scope cache isolation。Source RLS保持、production rollout未実施。[契約](REALTIME_ACCESS.md)。
+
+
+## 2026-12-29 — Active backendのexplicit service_role grants（local）
+
+現コードoperation用の追加grantでdefault/all-table権限ではない。Browser/private JIT/RLS変更なし。Template maintenanceはmigration、local fixtureはpostgres。Legacy Telegram/sales_botsとRPC-only tablesにdirect grantなし。既存service_role権限revokeなし。
+
+| Table | Added service_role operations | Code |
+|---|---|---|
+| doc_templates | SELECT | server/index.ts: doc-templates, docs/generate |
+| subscriptions | SELECT | services/usage-tracking.ts, services/hr-candidate/quota.ts |
+| usage_tracking | SELECT | services/usage-tracking.ts |
+| ai_usage_logs | INSERT | server/index.ts: insertAiUsageLog |
+| ai_feedback | INSERT | server/index.ts: ai/feedback |
+| contact_requests | SELECT, INSERT, UPDATE | server/index.ts: contact, onboarding, admin contacts/health |
+| knowledge_base | SELECT, INSERT, UPDATE, DELETE | server/index.ts: global admin KB; services/knowledge-base.ts |
+
+Migration: `20261229114419_restore_active_backend_service_grants.sql`. PostgreSQL grant regression: `supabase/tests/database/active_backend_service_grants.test.sql` (38 checks). Runtime evidence: [STATUS](STATUS.md).
+
+
+## 2026-12-29 — G1-04 ローカルsecurity境界
+
+Platform membershipはtenant業務権限ではなく、active platform/native混在identityもbusiness API/Realtime dataから除外。Platformはmetadata allowlistとadmin permissionのみ。JITは専用read RPC: 一つのtenant/resource/fields、独立tenant owner承認、AAL2/recent TOTP、元のAuth session、最大30分TTL、revoke/current-role確認。Grant行lockのもとprojectionとauditを原子的に処理。Private grant/eventはbrowser/service client直接アクセス禁止。Admin AI/riskとtenant KBも迂回経路にしない。[契約とローカル制限](JIT_SUPPORT_ACCESS.md)。Runtime/production acceptanceは未実施。
+
+
+## 2026-12-29 — G1-02/G1-03 — HR・リソースのローカル権限制御
+
+承認範囲はローカル修正・テスト・文書のみでpush/deployなし。従来はtenant membershipのみで他人の機密HR情報やtenant全体の資源に到達できた。resource-access policyとresource-authorization middlewareで実際のactive DB membership/role/departmentを検証し、global platform contextを権限にしない。HR/leader/company_adminと本人はfull profile、department managerは自部署の業務項目のみ。salary/passport/IDs/contact/notes/emergencyは部署表示から除外。他employee/accountingは本人のみ。profile writeはHR/ownerに限定しself/protected leadership/platform対象は禁止。authorization department変更はleader/company_adminのみ。
+
+Task：owner/tenant ownerと自部署department managerが管理、assigneeはread/status/acknowledgeのみ。active同一tenant担当者を検証し名前・部署はserver由来。Document：owner/tenant owner、明示的department-visibleならdepartment managerが管理。assigned/shared/department readerはread/exportのみ。list/detail/search/export/polish/update/deleteとtask/document dashboard/analyticsをDB query内でscope化。ACL変更はowner/tenant owner。metadata.ownerは表示labelで権限ではなく、owner/ACL/binary metadata偽装を拒否。recipient grantはdelegation制限、HR/accountingに自動的tenant-wide権限なし。
+
+20261229000000_resource_ownership_authorization.sqlでtask owner_id/department/row_version、document owner_id/department/assignee_id/shared_with/visibilityを追加。doc_generated.user_idはexportで変わるため作成者の根拠ではなく、legacy ownerはすべてNULLを保持。推測backfillなし、legacy documentはowner reviewまで一般user非公開。restrictive task SELECT RLSでowner/assignee/department manager制限。browser HR/doc/chunk/generated権限を閉鎖しserviceアクセス維持。triggerでprofile departmentとcanonical membershipを同一transactionで同期。task due_date/dueDate整合、以前のmember-management修正を保持。
+
+未完了：real Supabase replay、21-case pgTAP/Auth acceptance（Docker daemon停止）、PostgREST embedded search/browser acceptance、legacy owner review。G1-04 JIT、残G1-06 Inbox/reconnect/revoke/payload、G1-07 audit/redactionとreal KPIは別。rolloutはmigration→backend、backupとowner承認が必要。remote schema/secrets/env変更なし。次はlocal Supabase復旧とintegration acceptance、不可ならG1-04 design。
+
+
+## 2026-12-29 — G1-01/G1-05 ローカル権限制御の修正
+
+今回の承認範囲はG1-01/G1-05のローカル修正、テスト、文書のみ。従来はresetで対象tenant所属を確認せず、HRがleaderを付与できた。member-management.tsは呼出者の実際のactive tenant assignmentをDBで確認し、global super-admin contextを権限とみなさない。HRはemployeeのみ、leader/company_adminはHR/accounting/accountant/department_head/manager/employeeのみ管理可能。自己、owner/platform/unknown role、blocked/terminated対象は拒否。role updateは確認したrole/statusのCASと競合409を使用。作成/inviteもAuth呼出し前に同じ上限を適用。
+
+link/set両方で対象の同一tenant所属と管理権限を要求。他tenant assignmentがあればblocked状態でもglobal credential変更を拒否。redirectはserver APP_URLのみでrequest Originを使用しない。setは12文字以上のstring、raw DB/Authエラーは非公開。秘密情報や個人情報は記録していない。
+
+残作業：G1-02/03 HR/document/task object/field scope、G1-04 JIT/platform、G1-06 Realtime、G1-07 actor/redaction/privileged audit。次はG1-02/03 acceptance matrix設計。実non-production Auth/DB integration、credentialとmembership/grant/revocationの並行変更に対するtransactional policy、rolloutは別途。R-029 Partialは今回のlocal sliceのみで、JIT/権限全体の完成ではない。
+
+
 ## 2026-12-28 — 製品方針とdesign gates
 
 50–200名のSMB向けAI-native Business OS / Digital Workplace。日常業務はロール別の自社ワークスペース内で実施。Telegramのbot/channel/group/webhook/API/connectorをすべて対象外にし、内製Messenger、Inbox、通知、AI Concierge、Tasks、Approvals、Docs、Reportsに置換する。他の業務データ連携は個別審査で残せる。

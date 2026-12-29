@@ -1,5 +1,52 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-29 — G1-06 lokal Realtime chegarasi
+
+Raw business tables browserga ham, Realtime publicationga ham ochiq emas. Browser faqat Auth va recipient/session RLS bilan coalesced realtime_invalidations markerlarini oladi; biznes payload API’da qayta authorize qilinadi. Inbox ACL, current task/document/HR notification scope va native session liveness umumiy qoida. Client poll 15s/access timeout 5s, reconnect snapshot, token/tenant/scope cache isolation. Eski source RLS defense-in-depth saqlangan; production rollout hali yo‘q. [Kontrakt](REALTIME_ACCESS.md).
+
+
+## 2026-12-29 — Faol backend uchun explicit service_role grantlari (lokal)
+
+Quyidagilar koddagi amaldagi operatsiyalar uchun additive grant; default yoki barcha jadval huquqi emas. Browser/private JIT/RLS o‘zgarmaydi; template maintenance migration orqali, lokal test fixture postgres orqali. Legacy Telegram/sales_bots va faqat SECDEF RPC ishlatadigan jadvallarga direct grant yo‘q. Ilgari mavjud service_role huquqlarini revoke qilmaydi.
+
+| Table | Added service_role operations | Code |
+|---|---|---|
+| doc_templates | SELECT | server/index.ts: doc-templates, docs/generate |
+| subscriptions | SELECT | services/usage-tracking.ts, services/hr-candidate/quota.ts |
+| usage_tracking | SELECT | services/usage-tracking.ts |
+| ai_usage_logs | INSERT | server/index.ts: insertAiUsageLog |
+| ai_feedback | INSERT | server/index.ts: ai/feedback |
+| contact_requests | SELECT, INSERT, UPDATE | server/index.ts: contact, onboarding, admin contacts/health |
+| knowledge_base | SELECT, INSERT, UPDATE, DELETE | server/index.ts: global admin KB; services/knowledge-base.ts |
+
+Migration: `20261229114419_restore_active_backend_service_grants.sql`. PostgreSQL grant regression: `supabase/tests/database/active_backend_service_grants.test.sql` (38 checks). Runtime evidence: [STATUS](STATUS.md).
+
+
+## 2026-12-29 — G1-04 lokal xavfsizlik chegarasi
+
+Platform membership tenant biznes vakolati emas; faol platform/native aralash identity ham native business API yoki Realtime orqali data olmaydi. Platforma metadata allowlist va admin-only permission ishlatadi. JIT faqat alohida read RPC: bitta tenant/resource/fields, mustaqil tenant owner tasdig‘i, AAL2/recent TOTP, original Auth session, 30 daqiqagacha TTL, revoke/current-role tekshiruvi. Grant row lock ostidagi data projection va audit atomik. Private grant/event jadvallari direct browser/service clientga yopiq. Umumiy admin AI/risk va tenant KB yo‘llari data aylanma yo‘li emas. [Kontrakt va lokal cheklovlar](JIT_SUPPORT_ACCESS.md); runtime/production acceptance hali yo‘q.
+
+
+## 2026-12-29 — G1-02/G1-03 — HR va resurslar uchun lokal scope
+
+Owner HR profili, hujjatlar va tasklar uchun lokal permission tuzatish/test/docsni tasdiqladi; push/deploy tasdiqlanmadi. Oldin faol tenant a’zosi boshqa xodimning maxfiy profilini, barcha task/documentlarni o‘qishi yoki o‘zgartirishi mumkin edi. Yangi resource-access policy va resource-authorization middleware haqiqiy faol DB membership/rol/bo‘limni ishlatadi; global platform admin context grant emas. HR/leader/company_admin va self profilni o‘qiydi; manager/department_head faqat shu bo‘limning ish maydonlarini oladi, salary/passport/JSHSHIR/contact/notes/emergency maydonlari chiqarilmaydi. Boshqa employee/accounting faqat self. Profil yozish HR/owner uchun, self yoki protected leadership/platform targetiga emas; authorization departmentini faqat leader/company_admin o‘zgartiradi.
+
+Task: owner yoki tenant owner boshqaradi, department manager o‘z bo‘limini boshqaradi; assignee faqat o‘qish/status/acknowledge, boshqa maydon yoki delete yo‘q. Assignee faol shu-tenant membershipdan tekshiriladi; nom/bo‘lim serverdan olinadi. Hujjat: owner/tenant owner boshqaradi; explicit department visibility bo‘lsa department manager boshqarishi mumkin; assigned/shared yoki shu bo‘lim a’zosi faqat read/export. Barcha list/detail/search/export/polish/update/delete, task/document dashboard/analytics queries DB ichida scope oladi. ACL o‘zgarishi owner/tenant ownerga cheklangan; metadata.owner faqat label, binary/owner/ACL metadata injection rad etiladi. Shared recipient grantlari ham delegation bilan tekshiriladi; HR/accountingga avtomatik tenant-wide task/doc permission berilmaydi.
+
+20261229000000_resource_ownership_authorization.sql: tasks owner_id/department/row_version; documents owner_id/department/assignee_id/shared_with/visibility. Legacy ownerlar NULL qoladi: doc_generated.user_id exportda almashgani sabab creation provenance emas. Taxminiy owner backfill yo‘q; legacy documentlar owner reviewgacha oddiy userga yopiq. Task SELECT restrictive RLS owner/assignee/department manager scope bilan, browser HR/doc/chunk/generated direct privileges yopiq, service access saqlangan. Profile department va user_tenants.department trigger orqali bitta tranzaksiyada sinxron. Metadata label hech qachon ACL manbasi emas. Task date transporti due_date/dueDate bilan moslashtirildi; role/status CAS bilan oldingi member-management slice saqlandi.
+
+Qolgan: real local Supabase fresh replay va 21-case pgTAP/real Auth acceptance (Docker daemon ishlamayapti), PostgREST embedded search va browser acceptance; legacy ownershipni owner bilan review qilish. G1-04 JIT, G1-06 qolgan Inbox/reconnect/revoke/payload, G1-07 audit/redaction va real KPI correction alohida. Rolloutdan oldin migration -> backend tartibi, backup va owner tasdig‘i zarur; hozir remote migration/secret/env o‘zgarmadi. Birinchi keyingi action: lokal Supabase imkonini tiklab integration acceptance qilish; bu bo‘lmasa G1-04 design bilan davom etish.
+
+
+## 2026-12-29 — G1-01/G1-05 lokal permission hardening
+
+Owner faqat G1-01/G1-05 lokal tuzatish, test va hujjatlarni tasdiqladi. Oldin reset target tenant a’zoligini tekshirmasdi, HR esa leader rolini bera olardi. `member-management.ts` endi callerning haqiqiy faol tenant assignmentini DBdan o‘qiydi; global super-admin context vakolat bermaydi. HR faqat employee; leader/company_admin faqat HR/accounting/accountant/department_head/manager/employee rollarini boshqaradi. Self, owner/platform/unknown role va blocked/terminated targetlar rad etiladi. Role update targetning tekshirilgan role/statusiga CAS qo‘llaydi va parallel o‘zgarishda 409 qaytaradi. Xodim yaratish/invite ham shu grant ceiling bilan Auth chaqiruvidan oldin cheklanadi.
+
+Resetning link/set rejimlari targetning shu tenantga a’zoligini va boshqarish vakolatini talab qiladi. Boshqa tenant assignmenti bor akkaunt (hatto blocked assignment) global credential ta’siri sabab rad etiladi. Reset redirect faqat server APP_URLdan olinadi; request Origin ishlatilmaydi. Set rejimida 12+ belgili string talab qilinadi; raw DB/Auth xatolari clientga qaytmaydi. Parol, token yoki email qiymatlari hujjatga yozilmagan.
+
+G1-02/03 maxfiy HR/document/task action va field scope, G1-04 JIT/platform ajratilishi, G1-06 Realtime hamda G1-07 actor/redaction/privileged audit qoladi. Birinchi keyingi ish — G1-02/03 acceptance matritsasini tayyorlash. Real non-production Auth/DB integration, credential o‘zgarishiga parallel membership/grant/revocation uchun transactional policy va rollout alohida qoladi. R-029 faqat lokal hardening slice sifatida Partial; to‘liq permission/JIT capability yakunlanmagan.
+
+
 ## 2026-12-28 — Product direction va design gates
 
 50–200 xodimli SMB uchun AI-native Business OS va Digital Workplace. Barcha xodimlar kundalik ishini role-based workspace ichida bajaradi. Telegram bot/kanal/guruh/webhook/API/connector to‘liq targetdan chiqarilgan. Native Messenger, Inbox, bildirishnoma, AI Concierge, Tasks, Approvals, Docs va Reports uning biznes vazifalarini qoplaydi. Boshqa zarur business data connectorlar alohida review bilan qolishi mumkin.

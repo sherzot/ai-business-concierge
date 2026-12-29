@@ -1,3 +1,4 @@
+import { useScopedData } from "../../../shared/hooks/useScopedData";
 import React, { useCallback, useEffect, useState } from "react";
 import { Bell, Check, CheckCheck, RefreshCw, Filter } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -30,22 +31,14 @@ type Props = { tenantId: string; userId?: string };
 
 export function NotificationsPage({ tenantId, userId }: Props) {
   const { locale, translate } = useI18n();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+
+
   const [filter, setFilter] = useState<FilterType>("all");
   const [markingAll, setMarkingAll] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const data = await getNotifications(tenantId);
-      setNotifications(data);
-    } catch { /* silent */ } finally {
-      setLoading(false);
-    }
-  }, [tenantId]);
-
-  useEffect(() => { load(); }, [load]);
-  useRealtimeNotifications(userId, tenantId, load);
+  const loader = useCallback(() => getNotifications(tenantId), [tenantId]);
+  const {data: notifications,setData:setNotifications,loading,reload:load,clear} = useScopedData<Notification[]>(tenantId,[],loader);
+  useRealtimeNotifications(userId,tenantId,load,clear);
 
   async function handleMarkRead(n: Notification) {
     if (n.read_at) return;
@@ -100,7 +93,7 @@ export function NotificationsPage({ tenantId, userId }: Props) {
             </button>
           )}
           <button
-            onClick={() => { setLoading(true); load(); }}
+            onClick={() => { load(); }}
             disabled={loading}
             className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors disabled:opacity-50"
             aria-label={translate("common.retry")}

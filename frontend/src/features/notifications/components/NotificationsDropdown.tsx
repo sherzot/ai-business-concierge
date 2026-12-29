@@ -1,3 +1,4 @@
+import { useScopedData } from "../../../shared/hooks/useScopedData";
 import React, { useCallback, useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { Bell, BellOff, CheckCheck, CreditCard, ListTodo, UserRound, Wrench } from "lucide-react";
@@ -29,20 +30,14 @@ type Props = {
 
 export function NotificationsDropdown({ tenantId, userId, onViewAll }: Props) {
   const { locale, translate } = useI18n();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+
   const [open, setOpen] = useState(false);
 
-  const refresh = useCallback(() => {
-    if (tenantId) {
-      getNotifications(tenantId).then(setNotifications).catch(() => setNotifications([]));
-    }
-  }, [tenantId]);
+  const loader = useCallback(() => getNotifications(tenantId), [tenantId]);
+  const {data: notifications,setData:setNotifications,loading,reload:refresh,clear} = useScopedData<Notification[]>(tenantId,[],loader);
+  useRealtimeNotifications(userId,tenantId,refresh,clear);
 
-  useEffect(() => { refresh(); }, [refresh, open]);
-
-  useRealtimeNotifications(userId, tenantId, refresh);
-
-  const unreadCount = notifications.filter((n) => !n.read_at).length;
+  const unreadCount = notifications.filter(n => !n.read_at).length;
 
   async function handleMarkRead(n: Notification) {
     if (n.read_at) return;

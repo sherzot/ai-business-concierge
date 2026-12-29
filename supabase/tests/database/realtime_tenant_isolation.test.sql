@@ -4,6 +4,10 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
 select plan(21);
+insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222') on conflict(id) do nothing;
+-- Exercise defense-in-depth source RLS in a rolled-back test grant. Production
+-- browser grants are revoked; only invalidations are published in G1-06.
+grant select on public.tasks,public.inbox_items,public.notifications to authenticated;
 
 insert into public.tenants (id, name)
 values
@@ -27,17 +31,19 @@ values
     'terminated'
   );
 
-insert into public.tasks (id, tenant_id, title)
+insert into public.tasks (id, tenant_id, title, assignee)
 values
   (
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
     'rls_fixture_tenant_a_20260808',
-    'RLS fixture task A'
+    'RLS fixture task A',
+    '{"id":"11111111-1111-4111-8111-111111111111"}'::jsonb
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2',
     'rls_fixture_tenant_b_20260808',
-    'RLS fixture task B'
+    'RLS fixture task B',
+    '{"id":"22222222-2222-4222-8222-222222222222"}'::jsonb
   );
 
 insert into public.inbox_items (
@@ -50,7 +56,7 @@ insert into public.inbox_items (
   timestamp,
   category,
   priority,
-  source_message_id
+  source_message_id, owner_id
 )
 values
   (
@@ -63,7 +69,7 @@ values
     now(),
     'test',
     'low',
-    'rls-fixture-a-20260808'
+    'rls-fixture-a-20260808', '11111111-1111-4111-8111-111111111111'::uuid
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb4',
@@ -75,7 +81,7 @@ values
     now(),
     'test',
     'low',
-    'rls-fixture-b-20260808'
+    'rls-fixture-b-20260808', '22222222-2222-4222-8222-222222222222'::uuid
   );
 
 insert into public.notifications (id, tenant_id, user_id, title)

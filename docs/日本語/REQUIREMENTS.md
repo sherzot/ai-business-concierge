@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Planned | 指標根拠、意思決定台帳、AI COO/CFO人承認 |
-| R-029 | Security & permission design | Planned | 粒度別権限、JIT MFA/監査、テナント否定試験 |
+| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard。136/136 pgTAP、28/28 WS、197/197 Deno、143/143 frontend PASS。G1-07 audit/KPI、UI/browser/ownership、rolloutは残件。 |
 | R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
 | R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
 
@@ -59,8 +59,8 @@
 | ID | 要件 | 説明 | モジュール |
 |----|------|------|----------|
 | R-001 | リアル受信ボックス統合 | Email（Resend）webhook – 部分実装済み ✅ | Inbox |
-| R-002 | リアルタイム更新 | Supabase Realtime – inbox、tasks ✅ | Inbox、Tasks |
-| R-015 | タスク割り当て通知 | リーダーが割り当てた際の担当者への通知、確認、ステータスの透明性 ✅ | Tasks |
+| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard。136/136 pgTAP、28/28 WS、197/197 Deno、143/143 frontend PASS。G1-07 audit/KPI、UI/browser/ownership、rolloutは残件。 |
+| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
 | R-016 | HR Candidate Analysis | Partial。Provider-independent/mock-provider boundaries、typed `AI_UNAVAILABLE`、30s deadline、quota/accounting、frontendはready（backend HR 101/101、frontend 12/12）。Live smoke、active route、full flowが残る | HR |
 | R-017 | AI rate limiting | Partial。Polishing daily reservationとHR tenant minute/day/concurrency leaseはservice-role-only PostgreSQLでrace-safe。HR denial/success/error/cleanup lease lifecycleを`finally`で検証し、staging HR pgTAP 22-case runner success。Production rollout、他endpointのunified policy、`Retry-After`が残る | Backend |
 | R-018 | AI cost tracking | Partial; loggingあり、tenant dashboard/enforcementが残る | Backend |

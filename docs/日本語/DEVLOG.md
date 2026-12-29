@@ -5,6 +5,119 @@
 > **翻訳（同期更新）：** [ウズベク語（メイン）](../DEVLOG.md) · [English](../English/DEVLOG.md) · [Russian](../Russian/DEVLOG.md)
 
 
+
+
+
+
+
+## 2026-12-29 — G1 release push/deploy承認
+
+Ownerが本sessionのG1-01/02/03/04/05/06、active service_role grants、tests/docsのGitHub/production公開を承認。従来local-only制約を本releaseのみ解除。Backup/preflight -> pending migrations 8件（旧backend prerequisites 4+G1 4）-> bright-api -> main/Netlify -> smoke。まずrelease-branch CI、raw browser grants/bypassを戻さない。* 2.*、旧visual artifacts、supabase/.branchesはlocal保持。G1-07/new finance/Telegram activationは対象外。
+
+VERIFIED preflight: main 36eb487、production ACTIVE_HEALTHY/36 migrations、旧Netlify deploy 6b3167261f56acca0061e7bc ready。Local fresh44/pgTAP136/WS28/Deno197/frontend143/build/securityは前entry参照。既存full-index 15 errorsあり。Production rollout/new CI結果はPENDING、実行後に新entryを追加。
+
+Files: existing approved G1 source/tests/migrations/docs; branch release/g1-security-20261229.
+
+## 2026-12-29 — G1-06 ローカルRealtime scope/reconnect/revoke
+
+VERIFIED: ownerがInbox/task/notification Realtime、reconnect/revoke、テスト/docsのlocal変更を承認、push/deploy禁止。従来はbusiness row全体を公開し、logoutでRealtime authが残り、reconnect snapshotがなく、古い/error応答でprivate cacheが残り得た。DELETE row-filter/RLSに依存しないためraw tasks/inbox_items/notificationsをpublicationから除外しbrowser grantsを閉鎖。20261229115358_realtime_invalidation_authorization.sqlはtenant/recipient/resource当たり一つのcoalesced realtime_invalidations markerを保持。id, tenant_id, user_id, resource, created_atのみ、本文/source resource ID/old-rowなし。Deliveryごとにnative membership/tenant、platform除外、実auth.sessions/JWT expiry/not_after、recipientをRLS確認。Triggerはold/new許可readerへrevoke/delete再読込みを通知しbrowser/service APIはmarkerを書けない。増え続けるevent logではない。
+
+Inbox API/source RLSにowner/assignee/shared/department visibility。Legacy ownerはNULLでreview待ち。Ingest owner/departmentは検証caller由来、empty Inboxはmockなし、dashboard/analytics Inbox countsもscope適用。Notifications read/mark-readはservice-only scoped_notificationsでown/current task/document ACLを確認。Document_idを追加し未リンクlegacy doc/taskは閉鎖、HR role喪失時はHR setup historyも非表示。Native APIはMFA不要でAuth subject/session/expiryとDB sessionを確認、JITの独立MFA境界は維持。[契約](REALTIME_ACCESS.md)。
+
+Frontend共通hookはscope確認後に購読しpayload mergeではなくAPI snapshotを再取得。SUBSCRIBED/reconnect/online/visibilityでresync、logout/tenant/user/token/channel error/access failureでprivate cacheを消去。Poll 15秒+access HTTP timeout 5秒、active tabのsilent revoke検出は概ね最大20秒で即時client push-revoke保証ではない。古いrequest/mutationは新tenant/session/scope cacheに入らない。Hintはrecipient/tenant/resource一致時のみ処理、notification updateもresync。
+
+VERIFIED: 独立DB-only scratchでfinal fresh replay 44/44、6 files/pgTAP 136/136 PASS（新G1-06 31件）。実local WebSocket/Auth/Edge/PostgreSQL 28/28 PASS: minimal payload、foreign recipient/private Inbox拒否、ACL revoke/DELETE/reconnect/refresh/department、live membership/tenant/platform revoke/logout。Edge 8/8、JIT 40/40、Storage 6/6 named scenarios PASS。Deno backend 197/197とtargeted CI fmt/check/lint PASS。Frontend typecheck、31 files/143/143 tests PASS（新hook/cache/AuthSync 16件）。Synthetic valid 20-character project refのVite 6.4.3 build/bundle security PASS: index-BlWByami.js、index-D89KpE6v.css、deployなし。Full index checkは既存logging/risk 15件でFAILED、diagnostic headers不変。Advisors 104 WARN（performance 103、public vector security 1）、ERRORなし、別triage。Browser visual/full UI E2EはNOT RUN、hooksと実transportを別層で検証。
+
+Failure evidence保持: SQL fixtureにauth.users/category/priority/content追加。SDK Auth setSessionなしのWS harnessはhintを受信せず実session設定で修正。長さ不正synthetic project refはbuild securityが拒否し、valid 20文字placeholderでPASS。Resetは新規空scratch DBのみ、full-stack synthetic環境と元user/linked DBを保持（test marker重複のみ統合）。Secrets/provider/email/production操作、commit/push/deployなし。次はG1-07 actor/audit redactionとverified KPI source。JIT/MFA UI、browser acceptance、legacy Inbox/document ownership review、rollout承認は残件。R-029はPartial — local only、G1/production-ready完了ではない。
+
+検証後scratch DBを停止して資源節約、volume保持、main local full stackは稼働継続。
+
+Files: supabase/migrations/20261229115358_realtime_invalidation_authorization.sql; supabase/functions/server/{index.ts,middleware/resource-authorization.ts,services/platform-access{,.test}.ts}; supabase/tests/database/{realtime_invalidation_contract,realtime_tenant_isolation}.test.sql; supabase/tests/integration/{realtime_authorization,jit_support_access}.test.mjs; frontend/src/shared/hooks/{useRealtimeResource,useScopedData}{,.test}.tsx/ts; frontend auth context/RealtimeAuthSync{,.test}, Inbox/Tasks hooks, notifications hooks/page/dropdown; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,REALTIME_ACCESS}.md + English/Russian/日本語.
+Main@36eb487; previous dirty changes preserved. Evidence: /tmp/ai-concierge-real-auth-20261229/realtime-*; /tmp/ai-concierge-realtime-replay-20261229/{replay-verified,pgtap-verified}.log.
+
+
+## 2026-12-29 — Active backend service_role grantsとStorage acceptance
+
+VERIFIED: ownerがdoc_templates/active tablesの最小local migration、Storage再試験、docsを承認。Push/deployは禁止。従来doc_templates fixture INSERTは42501で停止。CLI作成20261229114419_restore_active_backend_service_grants.sqlは7 active bright-api tablesに必要な12 operation grantsだけ追加。SELECT doc_templates/subscriptions/usage_tracking、INSERT ai_usage_logs/ai_feedback、SELECT/INSERT/UPDATE contact_requests、SELECT/INSERT/UPDATE/DELETE knowledge_base。services/usage-tracking.ts、services/hr-candidate/quota.ts、services/knowledge-base.ts、server/index.tsの消費箇所を確認。Usage/rate-limit書込みは既存SECDEF RPCのまま。Telegram/legacy/unusedのai_conversations、ai_messages、catalogs、employee_invites、job_logs、orders、payments、rate_limit_logs、sales_botsには追加なし。ALL TABLES/default/browser/sequence/Storage/RLS/private JIT変更なし、既存service_role権限revokeなし。[行列](ARCHITECTURE.md)。
+
+DECISION/VERIFIED: migrationはdoc_templatesにSELECTのみ追加。Fresh local Data API CRUDではINSERT/UPDATE/DELETEなし。その他の既存service_role grantsを保持。Fixture create/deleteをapplication権限にしない。任意SUPABASE_TEST_DB_CONTAINERはloopback APIとg1-auth-acceptance-20261229 Docker label確認後だけpostgresでsynthetic template provision/cleanup。実read/generation/metadata/signed token/download/lease/deleteはEdge/PostgREST/Storage経由。Local harnessだけCLI内部http://kong:8000をpublished localhost originに変換しtenant bucket path/tokenを維持。Raw browser URL acceptanceは主張しない。Export assertはmeta.errors[0].codeと旧error.codeに対応。Application TypeScript/frontend動作変更なし。
+
+VERIFIED: isolated local DBのみに--local適用、schema_migrations 43（以前fresh 42+新1、新規full resetなし）。新grant pgTAP 38/38 PASS: server operation 12、browser deny 24、private JIT bypass deny 2。全local pgTAPは5 files/105/105 PASS。実Auth/MFA/JIT regression 40/40 PASS。最終Storage exit 0、6/6 named scenarios PASS: DOCX生成/download 3,894,449 bytes、direct browser Storage 400、cross-tenant export 404、編集後PDF再生成/download 3,961,630 bytes、active download lease中の重複export 409、document/generated metadata/private object削除。Browser/JIT境界保持。Node syntax、Deno fmt/lint、git diff --check PASS。SQL/test-only変更のため既存Deno 196/196/frontend buildは再実行せず。既存full-index logging/risk 15件は別残件。
+
+保持したfailure evidence: grant後の初回downloadはENOTFOUND kong、local bridge後は旧body.error.code assertが現envelopeでTypeError。Harness transport/assert adapterを修正し最終全run PASS。storage-grants.log、storage-grants-final.log、最終storage-grants-verified.logを保持。Fixtureのための追加grantなし。テスト環境/既存作業を保持、元linked project/remote DB/env/secrets変更なし。Commit/push/deploy、新production build/live smokeなし。
+
+残件: grant/Storage blockerは解消。JIT/MFA UI、実browser local download URL acceptance、legacy ownership review、G1-06 Realtime、G1-07全体audit/redaction/verified KPI。次はG1-06 acceptance matrix、rolloutは別途owner承認。R-029はPartial — local onlyでG1/production readiness完了ではない。既存advisor 104 WARNは本batch未triage。
+
+Files: supabase/migrations/20261229114419_restore_active_backend_service_grants.sql; supabase/tests/database/active_backend_service_grants.test.sql; supabase/tests/integration/document_binary_storage.test.mjs; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+Branch main@36eb487; existing dirty work preserved. Evidence: /tmp/ai-concierge-real-auth-20261229/{grants-migration,pgtap-grants,jit-grants,storage-grants-verified}.log; no credentials included.
+
+
+## 2026-12-29 — Docker復旧後の実Supabase/Auth acceptance
+
+VERIFIED: ownerがDocker起動後の実ローカル試験を依頼。Docker 29.10.2を確認。既存DB/volumeを保持し、/tmp/ai-concierge-real-auth-20261229に独立g1-auth-acceptance-20261229 projectを作成、source/config/testsをコピーしproduction secretsなしのsynthetic fixturesを使用。Supabase CLI 2.112.0 fresh startで42/42 migrations適用、schema_migrations数でも確認。PostgreSQL 17.6、GoTrue v2.195.0、PostgREST v14.16、Edge Runtime v1.74.3。Container/fixturesはreview用に保持。元のlinked project/config変更なし。
+
+VERIFIED: supabase test db --local --workdir /tmp/ai-concierge-real-auth-20261229は4 files、67/67 pgTAP PASS（Realtime 21件含む）。既存real Auth Edge tenant acceptance 8/8 PASS、2 tenants/5 synthetic users cleanup PASS。新規node supabase/tests/integration/jit_support_access.test.mjs /tmp/ai-concierge-real-auth-20261229は40/40 PASS。実Auth create/login/TOTP enrollment/challenge/verify/AAL2、独立MFA approval、pending/self/foreign-owner拒否、限定resource/fields、session binding/expiry/approver revoke/revokeを確認。並行read/audit lock中はrevokeが待機。Audit障害は503/no data、実logout後の旧tokenは401/403で拒否。Browser RPC spoof/direct tables、mixed platform/native Realtime SELECTも拒否。実PostgREST embedded searchは同tenantの他人の文書を除外、非許可doc detail/HR profileは404。SECDEF support_access owner postgresのBYPASSRLS/auth.sessions SELECTを確認。新テストはloopback URL/Docker project labelを強制しremote credentialsを受け付けずpassword/token/TOTPを出力しない。Node syntax、Deno fmt/lint、git diff --check PASS。Application code変更なし、既存backend 196/196は再実行していない。
+
+初期harness不具合を修正: bulk tenant fixtureのキー不一致でPGRST102/400、実Auth logout後は想定403ではなく401、非許可HR profileはpolicyの404。Fail-closed契約に期待値を合わせた。初期Deno lintのNode-global/require-await 8件はnode:process/node:buffer明示importと不要async削除で解消、final fmt/lint/syntax PASS。新規test harnessのみ変更、application code変更なし。
+
+BLOCKER/FAILED: 追加document_binary_storageはdoc_templates fixture insertの42501 permission deniedで停止、PDF/DOCX/Storageは未到達。Fresh DBのservice_roleは16 public tablesでSELECTなし: ai_conversations, ai_feedback, ai_messages, ai_usage_logs, catalogs, contact_requests, doc_templates, employee_invites, job_logs, knowledge_base, orders, payments, rate_limit_logs, sales_bots, subscriptions, usage_tracking。Grant patchやPUBLIC/browser再開は行わない。Legacy sales_botsは対象外で再有効化しない。次はactive backend table操作を棚卸し、最小service_role grant migration scopeを承認しStorage再試験。Local CLI db advisorsは104 WARN（103 PERFORMANCE、1 SECURITY: publicのvector extension）、ERRORなし。別triageが必要でsecurity gate完了ではない。
+
+VERIFIED read-only remote: GitHub main 36eb487654f0bac2ba2d96f904e113c7188d9fb1、CI 52159930432 success。Netlify production deploy 6b3167261f56acca0061e7bc ready、同commit、HTTP 200/CSPあり。Supabase production ACTIVE_HEALTHY、bright-api v77 ACTIVE、remote migrations 36件。Staging INACTIVEのまま。Public Edge health 200、tokenなし/tasks 401。Local 42/remote 36で、G1と以前の4 backend migrationは未公開。Remote Auth/MFA/business-data test、commit/push/deploy/remote migration/env/secrets変更なし。
+
+残件: service_role grant/Storage blocker、JIT/MFA UI/browser、G1-06 Realtime、G1-07全体audit/redaction/verified KPI、legacy ownership review。R-029はPartial — local only、production G1 readiness完了ではない。Docker/fresh replay/実Auth/JIT/PostgREST/concurrency blockerは検証scope内で解消。Rolloutはowner承認が必要。
+
+Files: supabase/tests/integration/jit_support_access.test.mjs; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語. Baseline main@36eb487; previous local changes preserved. Evidence: /tmp/ai-concierge-real-auth-20261229/{start,pgtap,edge,jit-final,storage,advisors}.log (credentials omitted).
+
+
+## 2026-12-29 — G1-04 — Platform/tenant 分離とローカルJIT API
+
+VERIFIED: ownerが承認したのはローカルG1-04実装・テスト・文書のみ。従来getTenantContextは非所属tenantにもSuper Adminを昇格し、/auth/meは架空の所属を作り、admin APIは機密フィールドを返していた。nativeTenantRoleは他tenantでemployee所属があっても、active platform identityを業務APIから除外する。/auth/meは実際のplatform所属とadmin permissionだけを返す。Companiesはmetadata allowlist、usersはHR PIIなし、auditはpayloadなし、admin KBはtenant_id IS NULLのみ。tenant dataを扱う旧admin AI/risk/statisticsは拒否。Sub Adminはcompanies/health GETのみ。Super Adminのplatform書込みはMFA step-up必須。Platform onboarding連絡先はplatform control対象として維持。
+
+DECISION/VERIFIED: 独立したread-only JIT API。active Super Adminが理由、一つのactive tenant、一つのdocument/task/employee_profile UUID、明示的fieldsを申請する。同tenantの独立したactive leader/company_adminが承認・拒否し、自己承認とplatform operatorによる承認は禁止。TTL 60–1800秒、default 900、pendingは1時間、申請者5件/分。各JIT actionはAuth検証済aal2、300秒以内のTOTP、検証済sub/session/expが必須。Grantは申請時sessionに固定し、DBでauth.sessionsと現在のrequester/approver/tenant状態を再確認。Read/revokeはgrant行lockで直列化し、projectionとread auditは同一transaction。Audit失敗時はデータを返さない。Native role昇格、write、role/password、finance、AI、binary export/download権限は付与しない。Auditはrequest/approve/reject/revoke/read/denied識別子だけでcontent/reason/tokenなし。Private tableへのbrowser/service client直接アクセスは禁止、RPCはservice_roleのみ。Browserのpublic table/view grantsはscoped tasks/inbox/notifications以外閉鎖。Restrictive Realtime policyもplatform/native混在identityを拒否。[API契約](JIT_SUPPORT_ACCESS.md)。
+
+VERIFIED: Deno 2.1.14新規policy/HTTP 26/26 PASS、全CI backend 196/196 PASS、CI fmt/check/lint PASS。Node 22.18.0 + PGlite 0.3.14/PostgreSQL 17 focused migrations/RLS/JIT 64/64 PASS（既存18+新規46）。MFA/identity偽装、独立承認、projection、session/role/tenant/expiry/revoke、audit障害、browser/RPC bypass、rate limitを検証。Full index checkは既存logging/risk 15件のまま、diagnostic headersも旧snapshotと一致。Docker info FAILED: daemon socketなし。Full Supabase replay/pgTAP/PostgREST/real Auth MFA/logout/concurrency/browser acceptanceはNOT RUN。Frontend MFA enrollment/JIT approval UIは未追加で、制限された既存admin actionsは403/MFA errorを返す。Build/deploy version/live smokeなし。Commit/push/deploy、remote DB/Auth/env/secrets変更なし。
+
+残件/BLOCKER: Dockerを復旧しfresh Supabase replay、既存pgTAP/Edge acceptance、実Auth MFA/JIT lifecycle/concurrencyを実行し、SECDEF owner/auth.sessions privilegesを確認する。JIT/MFA UIとlegacy ownership reviewは承認された後続scope。G1-06残Realtime、G1-07全体audit/redaction/KPIは別。R-029はPartial — local onlyのまま、G1 gate/production readiness完了を主張しない。Rolloutは別途owner承認: backup/replay -> ownership migration -> JIT migration -> backend -> smoke。Rollbackで旧機密data grantsを再開しない。次の一手はlocal Docker/Supabase復旧と実integration acceptance。Main@36eb487、既存ローカル変更を保持。
+
+Files: supabase/functions/server/{index.ts,services/platform-access{,.test}.ts,routes/support-access.ts}; supabase/migrations/20261229010000_platform_jit_support_access.sql; scripts/test-resource-authorization.mjs; supabase/tests/integration/edge_tenant_authorization.test.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+
+
+## 2026-12-29 — G1-02/G1-03 — HR・リソースのローカル権限制御
+
+承認範囲はローカル修正・テスト・文書のみでpush/deployなし。従来はtenant membershipのみで他人の機密HR情報やtenant全体の資源に到達できた。resource-access policyとresource-authorization middlewareで実際のactive DB membership/role/departmentを検証し、global platform contextを権限にしない。HR/leader/company_adminと本人はfull profile、department managerは自部署の業務項目のみ。salary/passport/IDs/contact/notes/emergencyは部署表示から除外。他employee/accountingは本人のみ。profile writeはHR/ownerに限定しself/protected leadership/platform対象は禁止。authorization department変更はleader/company_adminのみ。
+
+Task：owner/tenant ownerと自部署department managerが管理、assigneeはread/status/acknowledgeのみ。active同一tenant担当者を検証し名前・部署はserver由来。Document：owner/tenant owner、明示的department-visibleならdepartment managerが管理。assigned/shared/department readerはread/exportのみ。list/detail/search/export/polish/update/deleteとtask/document dashboard/analyticsをDB query内でscope化。ACL変更はowner/tenant owner。metadata.ownerは表示labelで権限ではなく、owner/ACL/binary metadata偽装を拒否。recipient grantはdelegation制限、HR/accountingに自動的tenant-wide権限なし。
+
+20261229000000_resource_ownership_authorization.sqlでtask owner_id/department/row_version、document owner_id/department/assignee_id/shared_with/visibilityを追加。doc_generated.user_idはexportで変わるため作成者の根拠ではなく、legacy ownerはすべてNULLを保持。推測backfillなし、legacy documentはowner reviewまで一般user非公開。restrictive task SELECT RLSでowner/assignee/department manager制限。browser HR/doc/chunk/generated権限を閉鎖しserviceアクセス維持。triggerでprofile departmentとcanonical membershipを同一transactionで同期。task due_date/dueDate整合、以前のmember-management修正を保持。
+
+Verification: Deno 2.1.14 new policy/HTTP tests 34/34 PASS; full CI backend list 170/170 PASS; targeted CI fmt/check/lint PASS. Node 22.18.0 + pinned temporary PGlite 0.3.14/PostgreSQL 17.5: focused schema/migration/RLS 18/18 PASS (pgcrypto extension declaration omitted only in fixture; built-in UUID used). Full index deno check FAILED: 15 pre-existing logging/risk errors remain; pre-change snapshot had 21, diagnostic comparison found no new error groups. Docker info failed (daemon socket unavailable); full Supabase replay/pgTAP/PostgREST/browser/live checks NOT RUN. No real user/Auth/email/provider operations; no commit/push/deploy.
+
+未完了：real Supabase replay、21-case pgTAP/Auth acceptance（Docker daemon停止）、PostgREST embedded search/browser acceptance、legacy owner review。G1-04 JIT、残G1-06 Inbox/reconnect/revoke/payload、G1-07 audit/redactionとreal KPIは別。rolloutはmigration→backend、backupとowner承認が必要。remote schema/secrets/env変更なし。次はlocal Supabase復旧とintegration acceptance、不可ならG1-04 design。
+
+Files: supabase/functions/server/{index.ts,middleware/resource-authorization.ts,services/resource-access{,.test}.ts}; supabase/migrations/20261229000000_resource_ownership_authorization.sql; supabase/tests/database/realtime_tenant_isolation.test.sql; scripts/test-resource-authorization.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md and EN/RU/JA equivalents. Branch main@36eb487; existing local changes preserved. No frontend/product phase/production capability change claimed.
+
+## 2026-12-29 — G1-01/G1-05 ローカル権限制御の修正
+
+今回の承認範囲はG1-01/G1-05のローカル修正、テスト、文書のみ。従来はresetで対象tenant所属を確認せず、HRがleaderを付与できた。member-management.tsは呼出者の実際のactive tenant assignmentをDBで確認し、global super-admin contextを権限とみなさない。HRはemployeeのみ、leader/company_adminはHR/accounting/accountant/department_head/manager/employeeのみ管理可能。自己、owner/platform/unknown role、blocked/terminated対象は拒否。role updateは確認したrole/statusのCASと競合409を使用。作成/inviteもAuth呼出し前に同じ上限を適用。
+
+link/set両方で対象の同一tenant所属と管理権限を要求。他tenant assignmentがあればblocked状態でもglobal credential変更を拒否。redirectはserver APP_URLのみでrequest Originを使用しない。setは12文字以上のstring、raw DB/Authエラーは非公開。秘密情報や個人情報は記録していない。
+
+Verification (local, Deno 2.1.14): member-management 25/25 PASS; complete CI backend list 136/136 PASS; CI backend fmt/check/lint PASS; server/index.ts TypeScript syntax PASS; git diff --check PASS. Adapters were synthetic/in-memory: no real Auth/DB/email operation. Initial conflict test failed due to shared fixture references; corrected snapshot-copy fixture and final targeted/full runs passed. No frontend/dependency/schema migration changes; frontend build/browser/live smoke not run. No commit, push, remote CI or deployment.
+
+残作業：G1-02/03 HR/document/task object/field scope、G1-04 JIT/platform、G1-06 Realtime、G1-07 actor/redaction/privileged audit。次はG1-02/03 acceptance matrix設計。実non-production Auth/DB integration、credentialとmembership/grant/revocationの並行変更に対するtransactional policy、rolloutは別途。R-029 Partialは今回のlocal sliceのみで、JIT/権限全体の完成ではない。
+
+Files: supabase/functions/server/index.ts; supabase/functions/server/services/member-management{,.test}.ts; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md and English/Russian/日本語 equivalents. Branch main, baseline 36eb487; pre-existing local changes retained.
+
+## 2026-12-29 — ローカルとGitHubの同期・次の作業
+
+ローカル`main`を`e166f8f`からGitHubの`36eb487`へfast-forward。3コミット、49ファイル（PR #13依存関係、#12 README、#14 Business OS）。コミット差分0/0。既存の8文書変更をリポジトリ外にバックアップして統合し、15のuntrackedパスを保持。9月の図は旧コードの記録であり、新しい目標設計ではない。
+
+Node 22.18.0: typecheck PASS; frontend 28/28 files, 127/127 tests PASS with CI synthetic environment. Initial run without VITE variables: 12 suites blocked, 63 tests passed; CI placeholders resolved this. DocEditModal ref warning remains. npm ci --ignore-scripts: 704 packages; installer used Node 21.4.0 and warned about engines; verification explicitly used Node 22. Full install audit: 26 (1 low/11 moderate/10 high/4 critical); separate production-only audit: 0 total. Dev dependency triage remains separate scope. Exact remote HEAD CI 52159930432 success. No new build/deploy/live smoke or DB changes.
+
+次はG1：endpoint/role/object/field/RLS/Storage/Realtime/AI権限とKPI出典のread-only棚卸し、脅威モデル、negative-test計画。続いてG2専門家確認付きFinance A/ERP B設計、G3 role workspace/native workflow/editor/landing設計、G4 API/DB/event/rollbackと実装承認。実装順序：security/data truth → Finance A → native workplace → verified reports/decisions/landing → ERP B。Telegram再稼働は禁止。廃止はnative代替検証後に別途承認。
+
+Files: docs/DEVLOG.md, docs/STATUS.md, docs/PLAN.md and English/Russian/日本語 equivalents. Local baseline: main@36eb487; closeout remains uncommitted. Backup path retained in local .git/sync-backup-path.
+
 ## 2026-12-28 — Business OS documentation handoff
 
 オーナーの目標決定はruntimeを変更しない。Telegram rollout/secret setup及びsales botを中止、内製代替/廃止はPlanned (R-031)。Finance/payroll/workspaces/JIT/UX 3.0もPlanned。以下はMVPの過去の証跡。PR #13/#12はmerge済み、D2 merge CI 47384709017 success、PR #12 final CI 47385010795 success。Base efa8c28d197b2628f0035a0efdda47f7d88ae136。新規build/deploy/live smokeなし、provider/HR 501再検証なし。次はG1 permission/data-truth設計、P0実装は別途承認後。
@@ -34,6 +147,16 @@ Super Adminはプラットフォーム全体を管理。ただし機密テナン
 - UZ/RU/EN/JAで説明を同期し、公開リポジトリとproprietaryライセンスを区別。ローカル起動とリモートdeployを分離。
 - 変更は`README.md`と4言語DEVLOG追記のみ。コード・DB・CI・secrets・deployment・製品機能は変更なし。STATUS/PLAN/REQUIREMENTS/ROADMAP/ARCHITECTUREは維持。
 - 静的Markdown・リンク・diff検証のみ。ビルドとlive smokeは未実施。次はPR review、CI/preview、ownerによるmerge判断。
+
+## 2026-09-07 — Code evidenceに基づくinteractive architecture diagramを作成
+
+- 以前はrepositoryにverified standalone architecture artifactがなかった。Revision `e166f8fc639f7ef4e57baeac4e95d0cc49b13766`のentrypoint、deployment config、auth/tenant middleware、migrations、Storage、cache、external-provider adaptersを確認し、未確認の関係は追加していない。
+- Archify architecture specificationとinteractive standalone HTMLを作成。Diagramはfrontend/Netlify delivery、Supabase Edge Functions、Auth/Realtime、PostgreSQL、private Storage、process-local caches、Anthropic/OpenAI/GitHub/Resend/Telegram integrations、CI、主要data flowsを含む。Queue evidenceも明示し、Redis、pgmq、SQS、BullMQ、deployed worker queue設定は見つからず、PostgreSQL quota leasesをmessage queueとして表現していない。
+- Showcase validation 9/9 PASS、composition 0 errors/0 warnings。Final specification SHA-256は`e1369b8b049172e6a5ec601b01a9a6e2a2a8f28f06cf38d7220ed6d50e6d72bc`、HTML SHA-256は`2f6e95181668979e01c0b428cf810e234f7c64210c32b842bf344c68ce1452c0`、repository evidenceは34 references。Chrome visual-checkは1440×900、1600×1000、1920×1080、2048×1320でcontainment/readability PASS、lightおよびendpoint dark capturesも完了。Correction round 1後、light/dark screenshotsのperceptual reviewもPASS。
+
+残作業/blockers: runtimeとproduct capabilityは変更なし。既存P1/P2 backlogを維持する。次sessionのfirst actionは`docs/PLAN.md`のstaging `ANTHROPIC_API_KEY` smoke blockerから再開する。
+
+Files: `docs/ai-business-concierge-architecture.{architecture.json,html}`, `docs/ai-business-concierge-architecture.visual-check.{json,html,1440x900.light.png,1440x900.dark.png,2048x1320.light.png,2048x1320.dark.png}`, 4言語`DEVLOG/STATUS`。
 
 ## 2026-08-22 — Telegram webhook rolloutをsecret-safeかつtransactional化
 
