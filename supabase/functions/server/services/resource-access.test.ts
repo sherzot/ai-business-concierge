@@ -85,6 +85,10 @@ function database(
       const filters: Record<string, unknown> = {};
       const query = {
         select: (_columns: string) => query,
+        insert: (_row: unknown) =>
+          Promise.resolve({
+            error: options.error ? { message: "private error" } : null,
+          }),
         eq: (key: string, value: unknown) => {
           filters[key] = value;
           return query;

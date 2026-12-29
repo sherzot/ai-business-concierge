@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Activity, Building2, Users, Bell, MessageSquare, Clock, RefreshCw, CheckCircle2, AlertCircle,
 } from "lucide-react";
+import { useI18n } from "../../../app/providers/I18nProvider";
 import { getAdminHealth, type HealthStats } from "../api/adminApi";
 
 function StatCard({ label, value, sub, icon: Icon, accent }: {
@@ -23,6 +24,7 @@ function StatCard({ label, value, sub, icon: Icon, accent }: {
 }
 
 export function AdminHealthPage() {
+  const {translate} = useI18n();
   const [data, setData] = useState<HealthStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function AdminHealthPage() {
       const res = await getAdminHealth();
       setData(res);
     } catch (e) {
+      setData(null);
       setError(e instanceof Error ? e.message : "Xatolik");
     } finally {
       setLoading(false);
@@ -76,7 +79,7 @@ export function AdminHealthPage() {
             <Activity size={18} className="text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Tizim holati</h1>
+            <h1 className="text-xl font-bold text-slate-900">{translate("reports.databaseStatus")}</h1>
             {data && (
               <p className="text-xs text-slate-400">
                 Tekshirildi: {new Date(data.checked_at).toLocaleTimeString()}
@@ -112,7 +115,7 @@ export function AdminHealthPage() {
             <CheckCircle2 size={20} className={data.db_latency_ms < 500 ? "text-emerald-600" : "text-amber-600"} />
             <div>
               <p className={`font-semibold text-sm ${data.db_latency_ms < 500 ? "text-emerald-700" : "text-amber-700"}`}>
-                {data.db_latency_ms < 500 ? "Tizim normal ishlayapti" : "Kechikish sezilmoqda"}
+                {translate("reports.databaseStatus")}
               </p>
               <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                 <Clock size={11} /> DB javob vaqti: <strong className="text-slate-700">{data.db_latency_ms} ms</strong>
@@ -137,7 +140,7 @@ export function AdminHealthPage() {
               accent={data.tenants.pending_approval > 0 ? "bg-amber-500" : "bg-slate-400"}
             />
             <StatCard
-              label="Jami foydalanuvchilar"
+              label={translate("reports.memberships")}
               value={data.users.total}
               sub={`${data.users.active} active · ${data.users.pending_setup} parol kutmoqda`}
               icon={Users}
@@ -152,15 +155,15 @@ export function AdminHealthPage() {
             />
             <StatCard
               label="Bildirishnomalar"
-              value={data.notifications.total}
-              sub={`${data.notifications.unread} o'qilmagan`}
+              value={data.notifications.total ?? translate("reports.unavailable")}
+              sub={data.notifications.unread == null ? undefined : `${data.notifications.unread} o'qilmagan`}
               icon={Bell}
               accent="bg-rose-500"
             />
             <StatCard
-              label="DB Latency"
+              label={translate("reports.queryDuration")}
               value={`${data.db_latency_ms} ms`}
-              sub={data.db_latency_ms < 200 ? "Juda yaxshi" : data.db_latency_ms < 500 ? "Normal" : "Sekin"}
+              sub={translate("reports.queryDuration")}
               icon={Clock}
               accent={data.db_latency_ms < 500 ? "bg-emerald-500" : "bg-amber-500"}
             />

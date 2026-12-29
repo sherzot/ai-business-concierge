@@ -126,7 +126,16 @@ async function open(u, filterId = u.id) {
   assert.equal(signed.error, null, "SDK session initialization failed");
   await client.realtime.setAuth(u.session.access_token);
   const events = [];
+  let postgresReady = false;
   const channel = client.channel("acceptance-" + crypto.randomUUID()).on(
+    "system",
+    {},
+    (payload) => {
+      if (
+        payload.extension === "postgres_changes" && payload.status === "ok"
+      ) postgresReady = true;
+    },
+  ).on(
     "postgres_changes",
     {
       event: "*",
@@ -152,10 +161,12 @@ async function open(u, filterId = u.id) {
       }
     });
   });
+  // Channel join acknowledgement is earlier than the Postgres subscription.
+  await until(() => postgresReady, "Postgres subscription ready");
   return { client, channel, events };
 }
 async function until(test, label) {
-  for (let n = 0; n < 60; n++) {
+  for (let n = 0; n < 150; n++) {
     if (test()) return;
     await delay(100);
   }

@@ -48,6 +48,10 @@ jobs:
         working-directory: .
         run: |
           deno test \
+            supabase/functions/server/services/api-response.test.ts \
+            supabase/functions/server/services/risk-probe.test.ts \
+            supabase/functions/server/services/audit.test.ts \
+            supabase/functions/server/services/reporting.test.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/services/resource-access.test.ts \
             supabase/functions/server/services/member-management.test.ts \
@@ -69,10 +73,23 @@ jobs:
             supabase/functions/server/services/hr-candidate/index.test.ts \
             supabase/functions/server/services/hr-candidate/schema.test.ts
 
+      - name: Full backend type check
+        working-directory: .
+        run: deno check supabase/functions/server/index.ts supabase/functions/bright-api/index.ts
+
       - name: Deno backend quality checks
         working-directory: .
         run: |
           deno fmt --check \
+            supabase/functions/server/services/api-response.ts \
+            supabase/functions/server/services/api-response.test.ts \
+            supabase/functions/server/services/risk-probe.ts \
+            supabase/functions/server/services/risk-probe.test.ts \
+            supabase/functions/_shared/logging.ts \
+            supabase/functions/server/services/audit.ts \
+            supabase/functions/server/services/audit.test.ts \
+            supabase/functions/server/services/reporting.ts \
+            supabase/functions/server/services/reporting.test.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -117,6 +134,15 @@ jobs:
             supabase/functions/server/services/hr-candidate/schema.test.ts \
             supabase/functions/server/routes/hr-candidate.ts
           deno check \
+            supabase/functions/server/services/api-response.ts \
+            supabase/functions/server/services/api-response.test.ts \
+            supabase/functions/server/services/risk-probe.ts \
+            supabase/functions/server/services/risk-probe.test.ts \
+            supabase/functions/_shared/logging.ts \
+            supabase/functions/server/services/audit.ts \
+            supabase/functions/server/services/audit.test.ts \
+            supabase/functions/server/services/reporting.ts \
+            supabase/functions/server/services/reporting.test.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -144,6 +170,15 @@ jobs:
             supabase/functions/server/services/hr-candidate/index.test.ts \
             supabase/functions/server/services/hr-candidate/schema.test.ts
           deno lint \
+            supabase/functions/server/services/api-response.ts \
+            supabase/functions/server/services/api-response.test.ts \
+            supabase/functions/server/services/risk-probe.ts \
+            supabase/functions/server/services/risk-probe.test.ts \
+            supabase/functions/_shared/logging.ts \
+            supabase/functions/server/services/audit.ts \
+            supabase/functions/server/services/audit.test.ts \
+            supabase/functions/server/services/reporting.ts \
+            supabase/functions/server/services/reporting.test.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \

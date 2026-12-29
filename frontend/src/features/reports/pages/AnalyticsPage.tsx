@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { CheckSquare, Inbox, Users, AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { getAnalytics, type AnalyticsData } from "../api/analyticsApi";
+import { useScopedData } from "../../../shared/hooks/useScopedData";
 import { staggerContainer, staggerItem } from "../../../shared/lib/motionVariants";
 import { useI18n } from "../../../app/providers/I18nProvider";
 
@@ -67,24 +68,8 @@ interface Props {
 
 export function AnalyticsPage({ tenant }: Props) {
   const { locale, translate } = useI18n();
-  const [data, setData]     = useState<AnalyticsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState("");
-
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await getAnalytics(tenant.id);
-      setData(res);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : translate("common.error"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => { load(); }, [tenant.id]);
+  const load = React.useCallback(() => getAnalytics(tenant.id), [tenant.id]);
+  const {data, loading, error, reload} = useScopedData<AnalyticsData | null>(tenant.id, null, load);
 
   if (loading) {
     return (
@@ -98,8 +83,8 @@ export function AnalyticsPage({ tenant }: Props) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
         <AlertTriangle size={28} className="text-amber-500" />
-        <p className="text-slate-500 text-sm">{error || translate("analytics.loadError")}</p>
-        <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-indigo-600 hover:bg-indigo-50 transition-colors">
+        <p className="text-slate-500 text-sm">{error ? translate("analytics.loadError") : translate("analytics.loadError")}</p>
+        <button onClick={reload} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-indigo-600 hover:bg-indigo-50 transition-colors">
           <RefreshCw size={14} /> {translate("common.retry")}
         </button>
       </div>
@@ -127,7 +112,7 @@ export function AnalyticsPage({ tenant }: Props) {
           </p>
         </div>
         <button
-          onClick={load}
+          onClick={reload}
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-700"
         >
           <RefreshCw size={14} /> {translate("analytics.refresh")}
@@ -164,9 +149,9 @@ export function AnalyticsPage({ tenant }: Props) {
         />
         <StatCard
           icon={<Users size={18} />}
-          label={translate("analytics.employees")}
+          label={translate("reports.memberships")}
           value={employeeStats.active}
-          sub={translate("analytics.newEmployees", { count: String(employeeStats.recent_joins) })}
+          sub={translate("reports.recentMemberships", { count: String(employeeStats.recent_joins) })}
           color="emerald"
         />
       </motion.div>
@@ -199,7 +184,7 @@ export function AnalyticsPage({ tenant }: Props) {
                 itemStyle={{ color: "#e2e8f0" }}
               />
               <Area type="monotone" dataKey="created" name={translate("analytics.created")} stroke="#6366f1" strokeWidth={2} fill="url(#gradCreated)" dot={false} />
-              <Area type="monotone" dataKey="done" name={translate("analytics.completed")} stroke="#10b981" strokeWidth={2} fill="url(#gradDone)" dot={false} />
+
               <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
             </AreaChart>
           </ResponsiveContainer>
@@ -268,7 +253,7 @@ export function AnalyticsPage({ tenant }: Props) {
 
       {/* Employee stats */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">{translate("analytics.employeeStatus")}</h3>
+        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">{translate("reports.memberships")}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
             { label: translate("analytics.total"), value: employeeStats.total, color: "text-indigo-600" },

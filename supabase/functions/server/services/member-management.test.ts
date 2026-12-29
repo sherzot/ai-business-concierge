@@ -377,3 +377,42 @@ Deno.test("password reset defaults to trusted application link", async () => {
   );
   equal(f.calls, ["get-user", "https://app.example.test/reset-password"]);
 });
+
+Deno.test("role audit outage prevents membership mutation after authorization", async () => {
+  const f = fixture([row("actor", "leader"), row("target", "employee")]);
+  let caught = false;
+  try {
+    await updateManagedMember(
+      f.db,
+      actor,
+      "target",
+      { role: "hr" },
+      () => Promise.reject(new Error("AUDIT_UNAVAILABLE")),
+    );
+  } catch (e) {
+    caught = e instanceof Error && e.message === "AUDIT_UNAVAILABLE";
+  }
+  equal(caught, true);
+  equal(f.calls, []);
+  equal(f.saved, []);
+});
+Deno.test("password audit outage prevents credential/email side effects", async () => {
+  for (const mode of ["set", "link"]) {
+    const f = fixture([row("actor", "leader"), row("target", "employee")]);
+    let caught = false;
+    try {
+      await resetManagedMemberPassword(
+        f.db,
+        actor,
+        "target",
+        { mode, new_password: "Synthetic-password-123!" },
+        "https://example.test",
+        () => Promise.reject(new Error("AUDIT_UNAVAILABLE")),
+      );
+    } catch (e) {
+      caught = e instanceof Error && e.message === "AUDIT_UNAVAILABLE";
+    }
+    equal(caught, true);
+    equal(f.calls.filter((c) => c !== "get-user"), []);
+  }
+});

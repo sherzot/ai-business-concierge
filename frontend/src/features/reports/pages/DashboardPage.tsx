@@ -16,7 +16,9 @@ interface DashboardPageProps {
 
 export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
   const { translate } = useI18n();
-  const { data, loading } = useDashboard(tenant.id);
+  const { data, loading, error } = useDashboard(tenant.id);
+
+  if (error) return <div role="alert">{translate("reports.loadError")}</div>;
 
   if (loading || !data) {
     return (
@@ -28,14 +30,11 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
 
   const { stats, inboxCount, unreadInbox, activeTasks, overdueTasks, docsReviewCount, aiHandledCount, recentInbox, recentTasks } = data;
 
-  const healthScore = stats?.healthScore ?? 78;
-  const deptScores = stats?.deptScores ?? { hr: 72, tasks: 85, docs: 90, sales: 68 };
-  const scoreColor = healthScoreColor(healthScore);
-  const insights: Insight[] = stats?.insights ?? [
-    { type: 'danger', title: translate("reports.insight.hrBurnout"), desc: translate("reports.insight.hrBurnoutDesc") },
-    { type: 'info', title: translate("reports.insight.cashRisk"), desc: translate("reports.insight.cashRiskDesc") },
-    { type: 'info', title: translate("reports.insight.contract"), desc: translate("reports.insight.contractDesc") },
-  ];
+  const healthScore = stats?.healthScore ?? null;
+  const deptScores = stats?.deptScores ?? null;
+  const scoreColor = healthScoreColor(healthScore ?? 0);
+  const insights: Insight[] = stats?.insights ?? [];
+  const unavailable = translate("reports.unavailable");
 
   return (
     <div className="space-y-10">
@@ -44,7 +43,7 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Operational overview</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-4xl">{tenant.name}</h2>
         </div>
-        <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">Live tenant data</p>
+        <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">{translate("reports.authorizedScope")}</p>
       </header>
 
       <motion.div
@@ -57,16 +56,12 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
           icon={<Mail size={20} className="text-status-info" />}
           title={translate("dashboard.kpi.inbox")}
           value={inboxCount}
-          trend="↑ 12% kecha nisbatan"
-          trendUp
           onClick={() => onNavigate?.("inbox")}
         />
         <KpiCard
           icon={<CheckSquare size={20} className="text-primary" />}
           title={translate("dashboard.kpi.activeTasks")}
           value={activeTasks}
-          trend="↓ 5% kecha nisbatan"
-          trendUp={false}
           onClick={() => onNavigate?.("tasks")}
         />
         <KpiCard
@@ -78,9 +73,7 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
         <KpiCard
           icon={<Zap size={20} className="text-status-success" />}
           title={translate("dashboard.kpi.aiTasks")}
-          value={aiHandledCount}
-          trend="↑ 25% kecha nisbatan"
-          trendUp
+          value={aiHandledCount ?? unavailable}
           onClick={() => onNavigate?.("reports")}
         />
       </motion.div>
@@ -118,6 +111,7 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
             </button>
           </div>
           <div className="max-h-[360px] divide-y divide-border overflow-y-auto">
+            {!insights.length && <p className="p-4 text-sm text-muted-foreground">{unavailable}</p>}
             {insights.slice(0, 3).map((ins, i) => (
               <InsightCard key={i} type={ins.type} title={ins.title} desc={ins.desc} />
             ))}
@@ -152,29 +146,29 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
         {/* Biznes holati */}
         <section className="editorial-inverse p-6 lg:col-span-4 lg:p-8">
           <h3 className="font-semibold text-[var(--editorial-inverse-fg)]">{translate("dashboard.businessStatus")}</h3>
-          <p className="editorial-inverse-muted mb-4 mt-2 text-xs">{translate("dashboard.updated", { time: "2 soat" })}</p>
+          <p className="editorial-inverse-muted mb-4 mt-2 text-xs">{stats?.generatedAt ? new Date(stats.generatedAt).toLocaleString() : unavailable}</p>
           <div className="flex flex-col items-center mb-6">
             <div className="relative w-28 h-28">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="color-mix(in srgb, var(--editorial-inverse-fg) 20%, transparent)" strokeWidth="2.5" />
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={healthScoreStroke(scoreColor)} strokeWidth="2.5" strokeDasharray={`${healthScore}, 100`} strokeLinecap="round" className="transition-all duration-500" />
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={healthScoreStroke(scoreColor)} strokeWidth="2.5" strokeDasharray={`${healthScore ?? 0}, 100`} strokeLinecap="round" className="transition-all duration-500" />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className={`text-2xl font-bold ${healthScoreTextClass(scoreColor)}`}>{healthScore}</span>
-                <span className="editorial-inverse-muted text-xs">{translate("dashboard.good")}</span>
+                <span className={`text-2xl font-bold ${healthScore === null ? "editorial-inverse-muted" : healthScoreTextClass(scoreColor)}`}>{healthScore ?? "—"}</span>
+                <span className="editorial-inverse-muted text-xs">{healthScore === null ? unavailable : translate("dashboard.businessStatus")}</span>
               </div>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: "HR", value: deptScores.hr },
-              { label: translate("nav.tasksTitle"), value: deptScores.tasks },
-              { label: translate("nav.docsTitle"), value: deptScores.docs },
-              { label: "Sotuv", value: deptScores.sales },
+              { label: "HR", value: deptScores?.hr },
+              { label: translate("nav.tasksTitle"), value: deptScores?.tasks },
+              { label: translate("nav.docsTitle"), value: deptScores?.docs },
+              { label: "Sotuv", value: deptScores?.sales },
             ].map((d) => (
               <div key={d.label} className="border-t border-white/20 py-3">
                 <p className="editorial-inverse-muted text-[10px] font-bold uppercase tracking-[0.1em]">{d.label}</p>
-                <p className="mt-1 text-sm font-semibold text-[var(--editorial-inverse-fg)]">{d.value}%</p>
+                <p className="mt-1 text-sm font-semibold text-[var(--editorial-inverse-fg)]">{d.value == null ? unavailable : `${d.value}%`}</p>
               </div>
             ))}
           </div>
@@ -185,7 +179,7 @@ export function DashboardPage({ tenant, onNavigate }: DashboardPageProps) {
 }
 
 function KpiCard({ icon, title, value, trend, trendUp, onClick }: {
-  icon: React.ReactNode; title: string; value: number;
+  icon: React.ReactNode; title: string; value: number | string;
   trend?: string; trendUp?: boolean; onClick?: () => void;
 }) {
   return (

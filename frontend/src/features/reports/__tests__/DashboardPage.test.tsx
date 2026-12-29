@@ -7,8 +7,8 @@ vi.mock("../hooks/useDashboard", () => ({
   useDashboard: () => ({
     data: {
       stats: {
-        healthScore: 78,
-        deptScores: { hr: 72, tasks: 85, docs: 90, sales: 68 },
+        healthScore: null,
+        deptScores: null,
         insights: [],
       },
       inboxCount: 0,
@@ -16,7 +16,7 @@ vi.mock("../hooks/useDashboard", () => ({
       activeTasks: 0,
       overdueTasks: 0,
       docsReviewCount: 0,
-      aiHandledCount: 0,
+      aiHandledCount: null,
       recentInbox: [],
       recentTasks: [],
     },
@@ -42,4 +42,11 @@ describe("DashboardPage", () => {
     expect(panel?.querySelector('[class*="text-background"]')).toBeNull();
     expect(panel?.querySelector("svg path")?.getAttribute("stroke")).toContain("--editorial-inverse-fg");
   });
+});
+
+it("does not render invented scores, comparisons or AI counts when sources are missing", () => {
+  const {container} = render(<DashboardPage tenant={{id:"a",name:"Synthetic"}}/>);
+  expect(screen.getAllByText("reports.unavailable").length).toBeGreaterThan(0);
+  expect(container.textContent).not.toMatch(/78|72%|85%|90%|68%|12%|25%|5%|2 soat/);
+  expect(screen.queryByText("reports.insight.cashRisk")).toBeNull();
 });

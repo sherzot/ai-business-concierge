@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-29 — Full backend typecheck — 既存8件のエラーを解消. Full check PASS; local only, no push/deploy. [STATUS](STATUS.md).
+> 2026-12-29 — G1-07 — ローカル audit/redaction と KPI データ源. Local only; no push/deploy. [STATUS](STATUS.md).
 > 2026-12-29 — G1 production リリース完了. [STATUS](STATUS.md).
 
 
@@ -9,7 +11,7 @@
 
 - [ ] G0: 正本方針/ADR/docs PRのオーナーレビュー。コード・本番変更なし。
 - [ ] G1-07：canonical actor/audit redaction、privileged read audit、verified KPI source。追加実装は別承認。G1-06 local: replay 44/44、pgTAP 136/136、WS 28/28、Deno 197/197、frontend 143/143。JIT/MFA UI、browser/full UI acceptance、legacy Inbox/document ownership review、rolloutは別。Owner release authorized.
-- [ ] G1-07: 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。
+- [ ] G1 follow-up: G1-07 ローカル fixes/tests/docs 完了、rollout は未承認。JIT/MFA UI、browser acceptance、legacy ownership、historical retention、atomic actor/outcome audit は次の別 scope。
 - [ ] G2: Finance A/ERP B設計、会計専門家の照合例と国別給与/税ルール。
 - [ ] G3: workspace/Messenger/editor/decision/landing設計、Telegram棚卸と内製代替の受入条件。
 - [ ] G4: API/DB/不変条件/移行/rollback/test計画、実装の明示承認。

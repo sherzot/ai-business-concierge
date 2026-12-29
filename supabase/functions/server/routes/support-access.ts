@@ -17,6 +17,7 @@ export function supportAccessRoutes(db: SupabaseClient) {
           db,
           c.req.header("authorization"),
         );
+        c.set("verified_user_id", session.userId);
         if (
           c.req.header("content-length") &&
           Number(c.req.header("content-length")) > 8192

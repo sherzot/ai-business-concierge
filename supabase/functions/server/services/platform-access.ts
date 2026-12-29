@@ -266,6 +266,8 @@ export function platformAudit(row: Record<string, unknown>) {
         "id",
         "tenant_id",
         "user_id",
+        "actor_kind",
+        "source",
         "action",
         "event_type",
         "entity_type",

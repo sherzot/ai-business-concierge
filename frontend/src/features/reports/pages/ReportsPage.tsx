@@ -1,24 +1,24 @@
 import React from 'react';
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  AlertTriangle, 
-  CheckCircle2, 
+import {
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  CheckCircle2,
   Clock,
   ArrowRight,
   Download,
   Loader2
 } from 'lucide-react';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area
 } from 'recharts';
 import { getDashboardStats } from "../api/reportsApi";
 import { useI18n } from "../../../app/providers/I18nProvider";
@@ -42,26 +42,20 @@ interface ReportsPageProps {
   tenant: Tenant;
 }
 
-type DashboardStats = {
-  healthScore: number;
-  monthlyRevenue: number;
-  tasksOverdue: number;
-  pendingApprovals: number;
-  chartData: { day: string; score: number }[];
-  insights?: { type: "danger" | "warning" | "info"; title: string; desc: string }[];
-  trendHealth?: string;
-  trendRevenue?: string;
-  trendOverdue?: string;
-  trendApprovals?: string;
-};
+import type { DashboardStats } from "../types";
+import { useScopedData } from "../../../shared/hooks/useScopedData";
 
 export function ReportsPage({ tenant }: ReportsPageProps) {
   const { translate } = useI18n();
   const { profile, currentTenant } = useAuthContext();
   const userName = currentTenant?.fullName?.split(" ")[0] ?? profile?.tenants?.[0]?.fullName?.split(" ")[0] ?? profile?.user?.email?.split("@")[0] ?? "User";
-  const [stats, setStats] = React.useState<DashboardStats | null>(null);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState<unknown>(null);
+  const load = React.useCallback(() => getDashboardStats(tenant.id), [tenant.id]);
+  const {data: stats, loading, error} = useScopedData<DashboardStats | null>(tenant.id, null, load);
+  const unavailable = translate("reports.unavailable");
+  const auditScope = `${tenant.id}:${useAuthContext().session?.access_token ?? ""}`;
+  const activeScope = React.useRef(auditScope);
+  activeScope.current = auditScope;
+  React.useEffect(() => { setAuditOpen(false); setAuditResult(null); setAuditError(null); setAuditLoading(false); }, [auditScope]);
   const [auditOpen, setAuditOpen] = React.useState(false);
   const [auditLoading, setAuditLoading] = React.useState(false);
   const [auditResult, setAuditResult] = React.useState<string | null>(null);
@@ -70,10 +64,13 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
   function downloadReport() {
     if (!stats) return;
     const rows: string[][] = [
-      [translate("reports.health"), `${stats.healthScore ?? 0}/100`],
-      [translate("reports.revenue"), `$${(stats.monthlyRevenue ?? 0).toLocaleString()}`],
+      ["as_of", stats.generatedAt],
+      ["scope", "authorized_resources"],
+      ["provenance", JSON.stringify(stats.provenance)],
+      [translate("reports.health"), stats.healthScore == null ? unavailable : `${stats.healthScore}/100`],
+      [translate("reports.revenue"), stats.monthlyRevenue == null ? unavailable : stats.monthlyRevenue.toLocaleString()],
       [translate("reports.tasksOverdue"), String(stats.tasksOverdue ?? 0)],
-      [translate("reports.pendingApprovals"), String(stats.pendingApprovals ?? 0)],
+      [translate("reports.pendingApprovals"), stats.pendingApprovals == null ? unavailable : String(stats.pendingApprovals)],
       [translate("reports.trend") + " (7 days)", stats.chartData?.map((d) => `${d.day}: ${d.score}`).join("; ") ?? ""],
     ];
     if (stats.insights?.length) {
@@ -94,11 +91,14 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
   }
 
   async function runAIAudit() {
+    const scope = auditScope;
     setAuditOpen(true);
     setAuditLoading(true);
     setAuditResult(null);
     setAuditError(null);
     const context = stats ? {
+      provenance: stats.provenance,
+      as_of: stats.generatedAt,
       healthScore: stats.healthScore,
       monthlyRevenue: stats.monthlyRevenue,
       tasksOverdue: stats.tasksOverdue,
@@ -107,40 +107,21 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
     } : {};
     const prompt = stats
       ? translate("reports.auditPrompt", {
-          health: String(stats.healthScore),
-          revenue: stats.monthlyRevenue?.toLocaleString() ?? "0",
+          health: stats.healthScore == null ? unavailable : String(stats.healthScore),
+          revenue: stats.monthlyRevenue?.toLocaleString() ?? unavailable,
           overdue: String(stats.tasksOverdue ?? 0),
-          approvals: String(stats.pendingApprovals ?? 0),
+          approvals: stats.pendingApprovals == null ? unavailable : String(stats.pendingApprovals),
           insights: stats.insights?.map((i) => i.title).join(", ") ?? "",
         })
       : translate("reports.auditPromptGeneric");
     try {
       const res = await sendAIChatMessage(tenant.id, prompt, context);
-      setAuditResult(res.reply ?? "");
+      if (activeScope.current === scope) setAuditResult(res.reply ?? "");
     } catch (err) {
       console.error("AI Audit failed", err);
-      setAuditError(translate("reports.auditError"));
+      if (activeScope.current === scope) setAuditError(translate("reports.auditError"));
     } finally {
-      setAuditLoading(false);
-    }
-  }
-
-  React.useEffect(() => {
-    loadStats();
-  }, [tenant.id]);
-
-  async function loadStats() {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getDashboardStats(tenant.id);
-      setStats(data);
-    } catch (err) {
-      console.error("Failed to load dashboard stats", err);
-      setError(err ?? translate("reports.loadError"));
-      setStats(null);
-    } finally {
-      setLoading(false);
+      if (activeScope.current === scope) setAuditLoading(false);
     }
   }
 
@@ -152,12 +133,11 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
           <h1 className="text-2xl font-bold text-slate-900">
             {translate("reports.greeting", { name: userName })}
           </h1>
-          <p className="text-slate-500">{translate("reports.subtitle")}</p>
+          <p className="text-slate-500">{translate("reports.authorizedScope")} {stats?.generatedAt ? new Date(stats.generatedAt).toLocaleString() : ""}</p>
         </div>
         <div className="flex gap-3">
           <button
-            onClick={downloadReport}
-            disabled={!stats || loading}
+            disabled={!stats || loading || Boolean(error)} onClick={downloadReport}
             className="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             <Download size={18} />
@@ -175,40 +155,40 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard 
-          title={translate("reports.health")} 
-          value={loading ? "..." : `${stats?.healthScore ?? 0}/100`} 
-          trend={stats?.trendHealth ?? "—"} 
+        <StatCard
+          title={translate("reports.health")}
+          value={loading ? "..." : stats?.healthScore == null ? unavailable : `${stats.healthScore}/100`}
+          trend={stats?.trendHealth ?? "—"}
           trendUp={true}
-          icon={<HeartBeatIcon />} 
+          icon={<HeartBeatIcon />}
           color="indigo"
           compareLabel={translate("reports.compare")}
         />
-        <StatCard 
-          title={translate("reports.revenue")} 
-          value={loading ? "..." : `$${stats?.monthlyRevenue?.toLocaleString() ?? 0}`} 
-          trend={stats?.trendRevenue ?? "—"} 
+        <StatCard
+          title={translate("reports.revenue")}
+          value={loading ? "..." : stats?.monthlyRevenue == null ? unavailable : stats.monthlyRevenue.toLocaleString()}
+          trend={stats?.trendRevenue ?? "—"}
           trendUp={true}
-          icon={<TrendingUp size={20} className="text-emerald-600" />} 
+          icon={<TrendingUp size={20} className="text-emerald-600" />}
           color="emerald"
           compareLabel={translate("reports.compare")}
         />
-        <StatCard 
-          title={translate("reports.tasksOverdue")} 
-          value={loading ? "..." : `${stats?.tasksOverdue ?? 0}`} 
-          trend={stats?.trendOverdue ?? "0"} 
+        <StatCard
+          title={translate("reports.tasksOverdue")}
+          value={loading ? "..." : stats?.tasksOverdue == null ? unavailable : String(stats.tasksOverdue)}
+          trend={stats?.trendOverdue ?? "—"}
           trendUp={(stats?.tasksOverdue ?? 0) <= 0}
           inverseTrend
-          icon={<Clock size={20} className="text-amber-600" />} 
+          icon={<Clock size={20} className="text-amber-600" />}
           color="amber"
           compareLabel={translate("reports.compare")}
         />
-        <StatCard 
-          title={translate("reports.pendingApprovals")} 
-          value={loading ? "..." : `${stats?.pendingApprovals ?? 0}`} 
-          trend={stats?.trendApprovals ?? "0"} 
+        <StatCard
+          title={translate("reports.pendingApprovals")}
+          value={loading ? "..." : stats?.pendingApprovals == null ? unavailable : String(stats.pendingApprovals)}
+          trend={stats?.trendApprovals ?? "—"}
           trendUp={(stats?.pendingApprovals ?? 0) === 0}
-          icon={<CheckCircle2 size={20} className="text-blue-600" />} 
+          icon={<CheckCircle2 size={20} className="text-blue-600" />}
           color="blue"
           compareLabel={translate("reports.compare")}
         />
@@ -226,7 +206,8 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
           </div>
           {Boolean(error) && <ErrorState message={normalizeError(error)} traceId={getTraceIdFromError(error)} />}
           <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            {!stats?.chartData.length && <p>{unavailable}</p>}
+            {Boolean(stats?.chartData.length) && <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={stats?.chartData ?? []}>
                 <defs>
                   <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
@@ -235,32 +216,32 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="day" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 12}} 
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{fill: '#94a3b8', fontSize: 12}}
                   dy={10}
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 12}} 
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{fill: '#94a3b8', fontSize: 12}}
                   domain={[60, 100]}
                 />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="score" 
-                  stroke="#4f46e5" 
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#4f46e5"
                   strokeWidth={2}
-                  fillOpacity={1} 
-                  fill="url(#colorScore)" 
+                  fillOpacity={1}
+                  fill="url(#colorScore)"
                 />
               </AreaChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer>}
           </div>
         </div>
 
@@ -271,11 +252,7 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
             {translate("reports.insights")}
           </h3>
           <div className="flex-1 space-y-4 overflow-y-auto pr-2">
-            {(stats?.insights ?? [
-              { type: "info" as const, title: translate("reports.insight.cashRisk"), desc: translate("reports.insight.cashRiskDesc") },
-              { type: "warning" as const, title: translate("reports.insight.hrBurnout"), desc: translate("reports.insight.hrBurnoutDesc") },
-              { type: "info" as const, title: translate("reports.insight.contract"), desc: translate("reports.insight.contractDesc") },
-            ]).map((insight, i) => (
+            {(stats?.insights ?? []).map((insight, i) => (
               <InsightItem
                 key={i}
                 type={insight.type}
@@ -319,7 +296,7 @@ export function ReportsPage({ tenant }: ReportsPageProps) {
 // Components
 function StatCard({ title, value, trend, trendUp, inverseTrend, icon, color, compareLabel }: any) {
   const isPositive = inverseTrend ? !trendUp : trendUp;
-  
+
   const colorMap: any = {
     indigo: "bg-indigo-50 text-indigo-600",
     emerald: "bg-emerald-50 text-emerald-600",
@@ -338,13 +315,13 @@ function StatCard({ title, value, trend, trendUp, inverseTrend, icon, color, com
           {icon}
         </div>
       </div>
-      <div className="mt-4 flex items-center text-sm">
+      {trend !== "—" && <div className="mt-4 flex items-center text-sm">
         <span className={`flex items-center font-medium ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
           {isPositive ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
           {trend}
         </span>
-        <span className="text-slate-400 ml-2">{compareLabel}</span>
-      </div>
+        {trend !== "—" && <span className="text-slate-400 ml-2">{compareLabel}</span>}
+      </div>}
     </div>
   );
 }
@@ -375,16 +352,16 @@ function InsightItem({ type, title, desc }: { type: 'danger' | 'warning' | 'info
 
 function HeartBeatIcon() {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="20" 
-      height="20" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="text-indigo-600"
     >
       <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />

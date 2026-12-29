@@ -100,6 +100,7 @@ export async function updateManagedMember(
   actor: MemberActor,
   targetId: string,
   input: unknown,
+  beforeWrite?: () => Promise<void>,
 ) {
   const caller = await callerRole(db, actor);
   const { target } = await targetMember(db, actor, targetId, caller);
@@ -131,6 +132,7 @@ export async function updateManagedMember(
   }
   // Do not overwrite a concurrent promotion or lifecycle change after checking
   // the target's permissions. The database update must still match our snapshot.
+  await beforeWrite?.();
   const { data, error } = await db.from("user_tenants").update(updates)
     .eq("tenant_id", actor.tenantId).eq("user_id", targetId)
     .eq("role", target.role).eq("status", target.status)
@@ -154,6 +156,7 @@ export async function resetManagedMemberPassword(
   targetId: string,
   input: unknown,
   appUrl: string,
+  beforeWrite?: () => Promise<void>,
 ) {
   const caller = await callerRole(db, actor);
   const { rows } = await targetMember(db, actor, targetId, caller);
@@ -179,6 +182,7 @@ export async function resetManagedMemberPassword(
         "Yangi parol kamida 12 belgi.",
       );
     }
+    await beforeWrite?.();
     const { error } = await db.auth.admin.updateUserById(targetId, {
       password: new_password,
     });
@@ -199,6 +203,7 @@ export async function resetManagedMemberPassword(
       "Xodim akkaunti yuklanmadi.",
     );
   }
+  await beforeWrite?.();
   const { error: linkError } = await db.auth.resetPasswordForEmail(
     data.user.email,
     {
