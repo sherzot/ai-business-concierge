@@ -1,5 +1,52 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-29 — G1-06 local Realtime boundary
+
+Raw business tables закрыты browser/publication. Browser получает только Auth и coalesced realtime_invalidations с recipient/session RLS; business payload переавторизуется API snapshot. Inbox ACL/current task/document/HR notification scope/native session обязательны. Poll 15s/access timeout 5s/reconnect snapshot/token-tenant-scope cache isolation. Source RLS сохранён, production rollout не выполнен. [Контракт](REALTIME_ACCESS.md).
+
+
+## 2026-12-29 — Explicit service_role grants active backend (local)
+
+Добавочные grants только для операций текущего кода, не default/all-table права. Browser/private JIT/RLS не изменены; templates управляются migration, local fixtures через postgres. Legacy Telegram/sales_bots и RPC-only tables не получают direct grants. Прежние service_role права не отозваны.
+
+| Table | Added service_role operations | Code |
+|---|---|---|
+| doc_templates | SELECT | server/index.ts: doc-templates, docs/generate |
+| subscriptions | SELECT | services/usage-tracking.ts, services/hr-candidate/quota.ts |
+| usage_tracking | SELECT | services/usage-tracking.ts |
+| ai_usage_logs | INSERT | server/index.ts: insertAiUsageLog |
+| ai_feedback | INSERT | server/index.ts: ai/feedback |
+| contact_requests | SELECT, INSERT, UPDATE | server/index.ts: contact, onboarding, admin contacts/health |
+| knowledge_base | SELECT, INSERT, UPDATE, DELETE | server/index.ts: global admin KB; services/knowledge-base.ts |
+
+Migration: `20261229114419_restore_active_backend_service_grants.sql`. PostgreSQL grant regression: `supabase/tests/database/active_backend_service_grants.test.sql` (38 checks). Runtime evidence: [STATUS](STATUS.md).
+
+
+## 2026-12-29 — G1-04 локальная граница безопасности
+
+Platform membership не даёт tenant business authority; смешанные active platform/native identity исключены из business API и Realtime data. Platform использует metadata allowlist и permission admin. JIT — отдельный read RPC: один tenant/resource/fields, независимое одобрение tenant owner, AAL2/recent TOTP, исходная Auth session, TTL до 30 минут, revoke/current-role проверки. Projection и audit атомарны под grant row lock. Private grant/event таблицы закрыты прямым browser/service clients. Admin AI/risk и tenant KB не обходят разделение. [Контракт и локальные ограничения](JIT_SUPPORT_ACCESS.md); runtime/production acceptance ещё не выполнен.
+
+
+## 2026-12-29 — G1-02/G1-03 — локальные права HR и ресурсов
+
+Разрешены только локальные исправления, тесты и документация; push/deploy не разрешены. Ранее tenant membership открывал чужие конфиденциальные профили и все ресурсы tenant. Новые resource-access policy и resource-authorization middleware проверяют реальные active DB membership/role/department; глобальный platform context не даёт прав. HR/leader/company_admin и сам сотрудник читают полный профиль; руководитель отдела получает только рабочие поля своего отдела без salary/passport/IDs/contact/notes/emergency. Остальные employee/accounting видят только себя. Запись профиля — HR/owner, без self и protected leadership/platform targets; department меняет только leader/company_admin.
+
+Task: owner/tenant owner управляют, department manager — своим отделом; assignee только read/status/acknowledge. Проверяются active same-tenant assignee и серверные имя/отдел. Document: owner/tenant owner управляют; department manager управляет только явно department-visible документом; assigned/shared/department reader — read/export. List/detail/search/export/polish/update/delete и task/document dashboard/analytics фильтруются внутри DB query. ACL меняет owner/tenant owner; metadata.owner — только label. Подмена owner/ACL/binary metadata запрещена; recipient grants ограничены delegation. HR/accounting не получают tenant-wide task/doc доступ автоматически.
+
+Миграция 20261229000000_resource_ownership_authorization.sql добавляет task owner_id/department/row_version и document owner_id/department/assignee_id/shared_with/visibility. Legacy owner остаётся NULL: doc_generated.user_id меняется при export и не доказывает автора. Нет guessed backfill; legacy документы требуют owner review. Restrictive task SELECT RLS проверяет owner/assignee/department manager; browser HR/doc/chunk/generated grants закрыты, service access сохранён. Trigger атомарно синхронизирует profile department и canonical membership. Task due_date/dueDate согласованы; прежний member-management slice сохранён.
+
+Остаются real Supabase replay, 21-case pgTAP/Auth acceptance (Docker daemon недоступен), PostgREST embedded search/browser acceptance и legacy owner review. G1-04 JIT, оставшиеся G1-06 Inbox/reconnect/revoke/payload, G1-07 audit/redaction и real KPI — отдельно. Rollout: migration до backend, backup и разрешение владельца; remote schema/secrets/env не изменены. Далее восстановить local Supabase и integration acceptance, иначе G1-04 design.
+
+
+## 2026-12-29 — G1-01/G1-05: локальное усиление прав
+
+Владелец разрешил только локальные исправления G1-01/G1-05, тесты и документацию. Ранее reset не проверял tenant целевого пользователя, HR мог назначить leader. member-management.ts проверяет реальное активное назначение вызывающего в tenant; глобальный super-admin context прав не даёт. HR управляет только employee; leader/company_admin — HR/accounting/accountant/department_head/manager/employee. Self, owner/platform/unknown роли и blocked/terminated цели запрещены. Role update использует CAS проверенных role/status, конфликт возвращает 409. Создание/invite ограничены той же матрицей до вызова Auth.
+
+Оба reset режима link/set требуют membership и права управления целью. Любое назначение в другом tenant, даже blocked, запрещает изменение глобальных credentials. Redirect берётся из server APP_URL, не Origin запроса. Set требует строку минимум 12 символов; raw DB/Auth ошибки скрыты. Секреты и личные данные не записаны.
+
+Остаются G1-02/03 HR/document/task object/field scope, G1-04 JIT/platform, G1-06 Realtime и G1-07 actor/redaction/privileged audit. Далее — acceptance матрица G1-02/03. Реальная non-production Auth/DB integration, transactional policy для параллельных membership/grant/revocation и credential операций, rollout — отдельные работы. R-029 Partial только для локального slice; JIT/permission capability не завершена.
+
+
 ## 2026-12-28 — Направление продукта и design gates
 
 AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудниками. Ежедневная работа — в собственных role-based рабочих пространствах. Telegram: бот, канал, группа, webhook, API и connector полностью исключены из цели; функции заменят внутренние Messenger, Inbox, уведомления, AI Concierge, Tasks, Approvals, Docs и Reports. Другие согласованные data connectors возможны.

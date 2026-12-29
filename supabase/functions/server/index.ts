@@ -51,7 +51,35 @@ import {
   HrMultipartBodyError,
 } from "./services/hr-candidate/http-adapter.ts";
 
-const app = new Hono();
+import {
+  authorizeMemberCreation,
+  MemberManagementError,
+  resetManagedMemberPassword,
+  updateManagedMember,
+} from "./services/member-management.ts";
+
+import {
+  requireAuthenticatedSession,
+  PlatformAccessError,
+  nativeTenantRole,
+  authorizePlatformRequest,
+  platformCompany,
+  platformUser,
+  platformAudit,
+} from "./services/platform-access.ts";
+import { supportAccessRoutes } from "./routes/support-access.ts";
+import { resourceAuthorization } from "./middleware/resource-authorization.ts";
+import { resolveResourceActor, ResourceAccessError, resourceReadFilter, projectEmployeeProfile, employeeProfileColumns, isTenantManager, type ResourceActor, type WorkResource } from "./services/resource-access.ts";
+
+const app = new Hono<{ Variables: {
+  [key: string]: unknown;
+  trace_id: string;
+  resource_actor: ResourceActor;
+  resource_access: Record<string, unknown> & { assignee?: { id?: string; name?: string } | null };
+  resource_member: { user_id: string; tenant_id: string; department?: string | null };
+  authorized_resource: WorkResource & { row_version: number };
+  safe_doc_metadata: Record<string, unknown>;
+} }>();
 const BASE_PATH = "/make-server-6c2837d6";
 const V1_PATH = `${BASE_PATH}/v1`;
 const GATEWAY_PREFIX = "/bright-api";
@@ -393,16 +421,13 @@ const getTenantContext = async (c: any): Promise<TenantContext | null> => {
 
   const auth = c.req.header("authorization");
   if (auth?.startsWith("Bearer ")) {
-    const token = auth.replace("Bearer ", "").trim();
-    let payload = await verifyJwtHS256(token);
-    if (!payload) {
-      const supabaseUser = await verifyTokenViaSupabaseAuth(token);
-      if (supabaseUser) payload = { sub: supabaseUser.sub };
-    }
-    if (payload) {
-      const userId = payload.sub ?? payload.user_id;
-      if (!userId) return null;
-
+    const session = await requireAuthenticatedSession(supabase, auth);
+    const { data: live, error: sessionError } = await supabase.rpc("native_session_active", {p_actor: session.userId, p_session: session.sessionId});
+    if (sessionError) throw new PlatformAccessError(503,"ACCESS_UNAVAILABLE");
+    if (!live) return null;
+    const userId = session.userId;
+    {
+      const payload = JSON.parse(atob(auth.slice(7).trim().split('.')[1].replaceAll('-', '+').replaceAll('_', '/')));
       // Header foydalanuvchining joriy tenant tanlovidir. JWT claim faqat
       // backward-compatible fallback; ikkala holatda ham DB canonical manba.
       const headerTenantId = c.req.header("x-tenant-id")?.trim();
@@ -411,61 +436,8 @@ const getTenantContext = async (c: any): Promise<TenantContext | null> => {
       const targetTenantId = headerTenantId || jwtTenantId;
       if (!targetTenantId) return null;
 
-      const [tenantResult, membershipResult, superAdminResult] =
-        await Promise.all([
-          supabase
-            .from("tenants")
-            .select("id")
-            .eq("id", targetTenantId)
-            .eq("status", "active")
-            .maybeSingle(),
-          supabase
-            .from("user_tenants")
-            .select("tenant_id, role")
-            .eq("user_id", userId)
-            .eq("tenant_id", targetTenantId)
-            .eq("status", "active")
-            .maybeSingle(),
-          supabase
-            .from("user_tenants")
-            .select("tenant_id")
-            .eq("user_id", userId)
-            .eq("role", "super_admin")
-            .eq("status", "active"),
-        ]);
-
-      if (
-        tenantResult.error ||
-        membershipResult.error ||
-        superAdminResult.error ||
-        !tenantResult.data
-      ) {
-        return null;
-      }
-
-      // super_admin faqat o'zining kamida bitta faol tenant assignment'i
-      // mavjud bo'lsa global tenant switcher huquqini saqlab qoladi.
-      const superAdminTenantIds = (superAdminResult.data ?? []).map(
-        (membership) => membership.tenant_id,
-      );
-      let isActiveSuperAdmin = false;
-      if (superAdminTenantIds.length > 0) {
-        const { data: activeAdminTenant, error: activeAdminTenantError } =
-          await supabase
-            .from("tenants")
-            .select("id")
-            .in("id", superAdminTenantIds)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle();
-        if (activeAdminTenantError) return null;
-        isActiveSuperAdmin = Boolean(activeAdminTenant);
-      }
-
-      const membership = membershipResult.data;
-      if (!membership && !isActiveSuperAdmin) return null;
-
-      const role = isActiveSuperAdmin ? "super_admin" : membership!.role;
+      const role = await nativeTenantRole(supabase, userId, targetTenantId);
+      if (!role) return null;
       const ctx: TenantContext = {
         tenantId: targetTenantId,
         userId,
@@ -636,6 +608,7 @@ const createDocAssignmentNotification = async (
       tenant_id: tenantId,
       user_id: assigneeId,
       type: "doc_assigned",
+      document_id: docId,
       title: "Yangi hujjat biriktirildi",
       message: `"${docTitle}" hujjati sizga biriktirildi. Iltimos ko'rib chiqing.`,
     });
@@ -801,7 +774,8 @@ app.use("*", async (c, next) => {
   try {
     await next();
   } finally {
-    const ctx = await getTenantContext(c);
+    // Logging must not replace an already committed JIT result on DB outage.
+    const ctx = await getTenantContext(c).catch(() => null);
     const durationMs = Date.now() - startedAt;
     const statusCode = c.res?.status ?? 200;
     const logEntry = {
@@ -836,6 +810,8 @@ app.use("*", async (c, next) => {
 });
 
 app.onError((err, c) => {
+  if (err instanceof PlatformAccessError) return failure(c, err.status, err.code, err.code);
+  if (err instanceof ResourceAccessError) return failure(c, err.status, err.code, err.message);
   console.error(err);
   return failure(c, 500, "INTERNAL_ERROR", "Kutilmagan xatolik yuz berdi.");
 });
@@ -983,12 +959,11 @@ const computeDashboardStats = (
   };
 };
 
-const ADMIN_MODULES = ["admin", "reports", "inbox", "tasks", "hr", "docs", "integrations", "settings", "billing", "ai", "knowledge_base"];
 
 const ROLE_ACCESS: Record<string, string[]> = {
-  // Tizim darajasi — barcha modullar + admin panel
-  super_admin:   ADMIN_MODULES,
-  sub_admin:     ADMIN_MODULES,
+  // Platforma darajasi — faqat platforma paneli
+  super_admin:   ["admin"],
+  sub_admin:     ["admin"],
   // Kompaniya darajasi
   company_admin: ["reports", "inbox", "tasks", "hr", "docs", "integrations", "settings", "billing", "ai", "knowledge_base"],
   leader:        ["reports", "inbox", "tasks", "hr", "docs", "integrations", "settings"],
@@ -1292,12 +1267,26 @@ async function sendAdminNewRegistrationEmail(
 }
 
 const registerRoutes = (prefix: string) => {
+  app.use(`${prefix}/*`, resourceAuthorization(supabase, prefix, requireTenant));
   app.use(`${prefix}/admin/*`, async (c, next) => {
     const admin = await requirePlatformAdmin(c);
     if (admin instanceof Response) return admin;
+    await authorizePlatformRequest(
+      supabase, admin, c.req.method,
+      c.req.path.slice(prefix.length), c.req.header("authorization"),
+    );
     c.set("platform_admin_context", admin);
     await next();
   });
+
+  app.route(prefix, supportAccessRoutes(supabase));
+  app.get(`${prefix}/realtime/access`, async (c) => {
+    const ctx = await requireTenant(c);
+    if (ctx instanceof Response) return ctx;
+    const actor = await resolveResourceActor(supabase,ctx);
+    return success(c,{tenantId:actor.tenantId,userId:actor.userId,scope:`${actor.role}:${actor.department ?? ""}`});
+  });
+
 
   app.get(`${prefix}/health`, (c) => c.json({ status: "ok" }));
 
@@ -1482,7 +1471,7 @@ const registerRoutes = (prefix: string) => {
     const activeTenantIds = new Set(
       (activeAssignmentTenants ?? []).map((tenant) => tenant.id),
     );
-    const tenants = activeAssignments
+    let tenants = activeAssignments
       .filter((assignment) => activeTenantIds.has(assignment.tenant_id))
       .map((a) => ({
         id: a.tenant_id,
@@ -1500,29 +1489,9 @@ const registerRoutes = (prefix: string) => {
       );
     }
 
-    // SUPER_ADMIN cross-tenant access:
-    // Foydalanuvchi super_admin rolida bo'lsa, tizimdagi BARCHA tenantlarga
-    // (a'zo bo'lmaganlariga ham) super_admin sifatida kira oladi.
-    // Bu tenant switcher'da hammasini ko'rsatish va boshqarish uchun.
-    const isSuperAdmin = tenants.some((t) => t.role === "super_admin");
-    if (isSuperAdmin) {
-      const { data: allTenants } = await supabase
-        .from("tenants")
-        .select("id, name, plan")
-        .eq("status", "active");
-      const existingIds = new Set(tenants.map((t) => t.id));
-      const fullName = tenants[0]?.fullName ?? user.email ?? "Super Admin";
-      for (const t of allTenants ?? []) {
-        if (!existingIds.has(t.id)) {
-          tenants.push({
-            id: t.id,
-            role: "super_admin",
-            fullName,
-            permissions:
-              ROLE_ACCESS["super_admin"] ?? ROLE_ACCESS["leader"] ?? [],
-          });
-        }
-      }
+    // Platform identities never acquire native tenant roles through the switcher.
+    if (tenants.some((t) => ["super_admin", "sub_admin"].includes(t.role))) {
+      tenants = tenants.filter((t) => ["super_admin", "sub_admin"].includes(t.role));
     }
 
     const { data: tenantRows } = await supabase
@@ -1558,24 +1527,24 @@ const registerRoutes = (prefix: string) => {
     const ctx = await requireTenant(c);
     if (!(ctx as any).tenantId) return ctx;
 
-    const { data: viewRow } = await supabase
-      .from("tenant_daily_stats")
-      .select(
-        "total_tasks, open_tasks, overdue_tasks, done_tasks, inbox_unread_count, pending_approvals",
-      )
-      .eq("tenant_id", ctx.tenantId)
-      .single();
-
     const { data: documents } = await supabase
       .from("documents")
       .select("id, title, metadata")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .limit(100);
 
     const safeDocs = documents ?? [];
-    const overdue = viewRow?.overdue_tasks ?? 0;
-    const doneCount = viewRow?.done_tasks ?? 0;
-    const pendingApprovals = viewRow?.pending_approvals ?? 0;
+    const { data: scopedTasks, error: scopedTaskError } = await supabase.from("tasks")
+      .select("status, due_date").eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"));
+    if (scopedTaskError) return failure(c, 500, "DB_ERROR", "Tasks yuklanmadi.");
+    const overdue = (scopedTasks ?? []).filter((task) => task.status !== "done" && task.due_date && new Date(task.due_date) < new Date()).length;
+    const doneCount = (scopedTasks ?? []).filter((task) => task.status === "done").length;
+    const {data: scopedInbox, error: inboxError} = await supabase.from("inbox_items").select("is_read,tags,category")
+      .eq("tenant_id",ctx.tenantId).or(resourceReadFilter(c.get("resource_actor"),"documents"));
+    if(inboxError) return failure(c,500,"DB_ERROR","Inbox yuklanmadi.");
+    const pendingApprovals = (scopedInbox ?? []).filter(item => (item.tags ?? []).includes("Approval")).length;
     const healthScore = Math.max(
       60,
       Math.min(100, 100 - overdue * 5 - pendingApprovals * 3),
@@ -1602,7 +1571,7 @@ const registerRoutes = (prefix: string) => {
             : "Billing xabarlari kutilmoqda. Joriy xarajatlar sur'ati bilan 15-sana uchun kutilayotgan balans manfiy bo'lishi mumkin.",
       });
     }
-    const hrCount = viewRow?.inbox_unread_count ?? 0;
+    const hrCount = (scopedInbox ?? []).filter(item => !item.is_read && item.category === "HR").length;
     if (hrCount >= 2 || pendingApprovals > 0) {
       insights.push({
         type: "warning",
@@ -1677,6 +1646,7 @@ const registerRoutes = (prefix: string) => {
       .from("tasks")
       .select("status, created_at, due_date")
       .eq("tenant_id", tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
       .is("deleted_at", null);
 
     const tasks = taskRows ?? [];
@@ -1710,6 +1680,7 @@ const registerRoutes = (prefix: string) => {
     const { data: inboxRows } = await supabase
       .from("inbox_items")
       .select("category")
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("tenant_id", tenantId)
       .gte("timestamp", thirtyDaysAgo);
 
@@ -1754,12 +1725,13 @@ const registerRoutes = (prefix: string) => {
     const { data, error } = await supabase
       .from("inbox_items")
       .select("*")
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("tenant_id", ctx.tenantId)
       .order("timestamp", { ascending: false });
     if (error) {
       return failure(c, 500, "DB_ERROR", "Inbox yuklashda xatolik.");
     }
-    return success(c, data?.length ? data : getMockInbox());
+    return success(c, data ?? []);
   });
 
   app.post(`${prefix}/inbox/ingest`, async (c) => {
@@ -1778,6 +1750,8 @@ const registerRoutes = (prefix: string) => {
     }
 
     const newItem = {
+      owner_id: ctx.userId,
+      department: c.get("resource_actor").department,
       tenant_id: ctx.tenantId,
       source: body.source ?? "email",
       sender: body.sender ?? { name: "Unknown" },
@@ -1796,6 +1770,7 @@ const registerRoutes = (prefix: string) => {
       .select("*")
       .eq("tenant_id", ctx.tenantId)
       .eq("source_message_id", sourceMessageId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .maybeSingle();
     if (existing) {
       return success(c, existing, { idempotent: true });
@@ -2129,14 +2104,20 @@ const registerRoutes = (prefix: string) => {
         .single(),
       supabase
         .from("employee_profiles")
-        .select("*")
+        .select(employeeProfileColumns(c.get("resource_actor"), targetId))
         .eq("tenant_id", tenantId)
         .eq("user_id", targetId)
         .maybeSingle(),
     ]);
 
     if (!ut) return failure(c, 404, "NOT_FOUND", "Xodim topilmadi.");
-    return success(c, { user_tenant: ut, profile: ep ?? null });
+    const member = c.get("resource_member");
+    const actor = c.get("resource_actor");
+    const profile = projectEmployeeProfile(actor, member, ep ?? null);
+    const userTenant = !isTenantManager(actor) && actor.role !== "hr" && member.user_id !== actor.userId
+      ? { full_name: ut.full_name, role: ut.role, status: ut.status, position: ut.position }
+      : ut;
+    return success(c, { user_tenant: userTenant, profile });
   });
 
   // ─── PATCH /v1/tenants/:id/members/:userId/profile — HR profil upsert ──
@@ -2148,22 +2129,6 @@ const registerRoutes = (prefix: string) => {
     const callerUserId = (ctx as any).userId as string;
     if (tenantId !== ctx.tenantId)
       return failure(c, 403, "FORBIDDEN", "Boshqa tenant.");
-
-    const role = ctx.role ?? "";
-    const allowed = [
-      "leader",
-      "hr",
-      "super_admin",
-      "sub_admin",
-      "company_admin",
-    ];
-    if (!allowed.includes(role))
-      return failure(
-        c,
-        403,
-        "FORBIDDEN_ROLE",
-        "Faqat HR yoki rahbar tahrir qila oladi.",
-      );
 
     const body = await c.req.json().catch(() => ({}));
     const ALLOWED_FIELDS = [
@@ -2250,6 +2215,14 @@ const registerRoutes = (prefix: string) => {
       )
       .eq("tenant_id", tenantId);
 
+    const directoryActor = c.get("resource_actor");
+    const canReadPersonnel = isTenantManager(directoryActor) || directoryActor.role === "hr";
+    if (!canReadPersonnel) {
+      query = query.eq("status", "active");
+      if (["manager", "department_head"].includes(directoryActor.role) && directoryActor.department) query = query.eq("department", directoryActor.department);
+      else query = query.eq("user_id", directoryActor.userId);
+    }
+
     if (statusFilter !== "all") {
       query = query.eq("status", statusFilter);
     }
@@ -2267,7 +2240,7 @@ const registerRoutes = (prefix: string) => {
     // Email'larni auth.users'dan olish
     const userIds = (data ?? []).map((r) => r.user_id).filter(Boolean);
     const emailMap = new Map<string, string>();
-    if (userIds.length > 0) {
+    if (canReadPersonnel && userIds.length > 0) {
       // Supabase admin API: list users (paginated), filter by IDs we need
       // Optimal emas, lekin MVP uchun ishlaydi (yuzlab xodim uchun OK)
       try {
@@ -2291,8 +2264,7 @@ const registerRoutes = (prefix: string) => {
       email: emailMap.get(r.user_id) ?? null,
       role: r.role,
       status: r.status,
-      terminated_at: r.terminated_at,
-      termination_reason: r.termination_reason,
+      ...(canReadPersonnel ? { terminated_at: r.terminated_at, termination_reason: r.termination_reason } : {}),
     }));
     return success(c, members);
   });
@@ -2303,82 +2275,21 @@ const registerRoutes = (prefix: string) => {
   app.patch(`${prefix}/tenants/:id/members/:userId`, async (c) => {
     const ctx = await requireTenant(c);
     if (!(ctx as any).tenantId) return ctx;
-
-    const tenantId = c.req.param("id");
-    const targetUserId = c.req.param("userId");
-    if (tenantId !== ctx.tenantId) {
+    if (c.req.param("id") !== ctx.tenantId) {
       return failure(c, 403, "FORBIDDEN", "Boshqa tenant.");
     }
-
-    // Caller rolini tekshirish (user_tenants'dan)
-    const callerUserId = (ctx as any).userId ?? null;
-    if (!callerUserId) return failure(c, 401, "UNAUTHORIZED", "User ID yo'q.");
-    const callerRole = ctx.role ?? "";
-    if (
-      callerRole !== "leader" &&
-      callerRole !== "hr" &&
-      callerRole !== "super_admin"
-    ) {
-      return failure(
-        c,
-        403,
-        "FORBIDDEN_ROLE",
-        "Faqat Super Admin, Rahbar yoki HR tahrir qila oladi.",
+    try {
+      const result = await updateManagedMember(
+        supabase, ctx, c.req.param("userId"),
+        await c.req.json().catch(() => null),
       );
-    }
-
-    // O'zining rolini o'zgartirishni taqiqlash
-    if (callerUserId === targetUserId) {
-      return failure(
-        c,
-        403,
-        "SELF_EDIT_FORBIDDEN",
-        "O'zingizning rolingizni o'zgartirib bo'lmaydi.",
-      );
-    }
-
-    const body = await c.req.json().catch(() => ({}));
-    const { role, full_name } = body as { role?: string; full_name?: string };
-
-    const ALLOWED_ROLES = [
-      "leader",
-      "hr",
-      "accounting",
-      "department_head",
-      "employee",
-    ];
-    const updates: Record<string, unknown> = {};
-    if (role !== undefined) {
-      if (!ALLOWED_ROLES.includes(role)) {
-        return failure(c, 422, "VALIDATION_ERROR", "Rol yaroqsiz.");
+      return success(c, result);
+    } catch (error) {
+      if (error instanceof MemberManagementError) {
+        return failure(c, error.status, error.code, error.message);
       }
-      updates.role = role;
+      throw error;
     }
-    if (full_name !== undefined) {
-      if (typeof full_name !== "string" || full_name.trim().length < 2) {
-        return failure(c, 422, "VALIDATION_ERROR", "Ism kamida 2 belgi.");
-      }
-      updates.full_name = full_name.trim();
-    }
-    if (Object.keys(updates).length === 0) {
-      return failure(
-        c,
-        422,
-        "VALIDATION_ERROR",
-        "Hech narsa o'zgartirilmagan.",
-      );
-    }
-
-    const { error } = await supabase
-      .from("user_tenants")
-      .update(updates)
-      .eq("user_id", targetUserId)
-      .eq("tenant_id", tenantId);
-
-    if (error) {
-      return failure(c, 500, "DB_ERROR", `Yangilashda xato: ${error.message}`);
-    }
-    return success(c, { user_id: targetUserId, ...updates });
   });
 
   // ---------------------------------------------------------------------------
@@ -2500,98 +2411,27 @@ const registerRoutes = (prefix: string) => {
 
   // ---------------------------------------------------------------------------
   // POST /tenants/:id/members/:userId/reset-password — admin parolni reset qilish
-  // Faqat leader|hr|super_admin. Email link orqali yoki to'g'ridan-to'g'ri yangi parol.
+  // Faol tenant leader/company_admin yoki cheklangan HR; target permission talab qilinadi.
   // ---------------------------------------------------------------------------
-  app.post(
-    `${prefix}/tenants/:id/members/:userId/reset-password`,
-    async (c) => {
-      const ctx = await requireTenant(c);
-      if (!(ctx as any).tenantId) return ctx;
-
-      const tenantId = c.req.param("id");
-      const targetUserId = c.req.param("userId");
-      if (tenantId !== ctx.tenantId) {
-        return failure(c, 403, "FORBIDDEN", "Boshqa tenant.");
-      }
-
-      const callerUserId = (ctx as any).userId ?? null;
-      if (!callerUserId)
-        return failure(c, 401, "UNAUTHORIZED", "User ID yo'q.");
-      const callerRole = ctx.role ?? "";
-      if (
-        callerRole !== "leader" &&
-        callerRole !== "hr" &&
-        callerRole !== "super_admin"
-      ) {
-        return failure(
-          c,
-          403,
-          "FORBIDDEN_ROLE",
-          "Faqat Super Admin, Rahbar yoki HR parolni reset qila oladi.",
-        );
-      }
-
-      const body = await c.req.json().catch(() => ({}));
-      const { mode, new_password } = body as {
-        mode?: "link" | "set";
-        new_password?: string;
-      };
-
-      if (mode === "set") {
-        if (!new_password || new_password.length < 12) {
-          return failure(
-            c,
-            422,
-            "VALIDATION_ERROR",
-            "Yangi parol kamida 8 belgi.",
-          );
-        }
-        const { error } = await supabase.auth.admin.updateUserById(
-          targetUserId,
-          {
-            password: new_password,
-          },
-        );
-        if (error) {
-          return failure(
-            c,
-            500,
-            "AUTH_ERROR",
-            `Parolni o'zgartirib bo'lmadi: ${error.message}`,
-          );
-        }
-        return success(c, { user_id: targetUserId, status: "password_set" });
-      }
-
-      // Default: link orqali reset
-      const { data: targetUser } =
-        await supabase.auth.admin.getUserById(targetUserId);
-      if (!targetUser?.user?.email) {
-        return failure(c, 404, "NOT_FOUND", "Xodim email topilmadi.");
-      }
-      const appUrl =
-        Deno.env.get("APP_URL") ??
-        c.req.header("origin") ??
-        "https://ai-business-concierge1.netlify.app";
-      const { error: linkErr } = await supabase.auth.resetPasswordForEmail(
-        targetUser.user.email,
-        { redirectTo: `${appUrl}/reset-password` },
+  app.post(`${prefix}/tenants/:id/members/:userId/reset-password`, async (c) => {
+    const ctx = await requireTenant(c);
+    if (!(ctx as any).tenantId) return ctx;
+    if (c.req.param("id") !== ctx.tenantId) {
+      return failure(c, 403, "FORBIDDEN", "Boshqa tenant.");
+    }
+    try {
+      const result = await resetManagedMemberPassword(
+        supabase, ctx, c.req.param("userId"),
+        await c.req.json().catch(() => null), APP_URL,
       );
-      if (linkErr) {
-        return failure(
-          c,
-          500,
-          "AUTH_ERROR",
-          `Reset link yuborib bo'lmadi: ${linkErr.message}`,
-        );
+      return success(c, result);
+    } catch (error) {
+      if (error instanceof MemberManagementError) {
+        return failure(c, error.status, error.code, error.message);
       }
-      return success(c, {
-        user_id: targetUserId,
-        status: "reset_link_sent",
-        email: targetUser.user.email,
-      });
-    },
-  );
+      throw error;
+    }
+  });
 
   // ---------------------------------------------------------------------------
   // POST /tenants/:id/members/:userId/hard-delete — butunlay o'chirish
@@ -2761,7 +2601,7 @@ const registerRoutes = (prefix: string) => {
   });
 
   // ---------------------------------------------------------------------------
-  // POST /tenants/:id/members — Yangi xodim qo'shish (faqat leader | hr)
+  // POST /tenants/:id/members — tenant delegation va grant ceiling bilan
   // ---------------------------------------------------------------------------
   app.post(`${prefix}/tenants/:id/members`, async (c) => {
     const ctx = await requireTenant(c);
@@ -2782,20 +2622,6 @@ const registerRoutes = (prefix: string) => {
     if (!callerUserId) {
       return failure(c, 401, "UNAUTHORIZED", "Foydalanuvchi ID yo'q.");
     }
-    const callerRole = ctx.role ?? "";
-    if (
-      callerRole !== "leader" &&
-      callerRole !== "hr" &&
-      callerRole !== "super_admin"
-    ) {
-      return failure(
-        c,
-        403,
-        "FORBIDDEN_ROLE",
-        "Faqat Super Admin, Rahbar yoki HR xodim qo'sha oladi.",
-      );
-    }
-
     const body = await c.req.json().catch(() => ({}));
     const { email, full_name, role, mode, password } = body as {
       email?: string;
@@ -2805,12 +2631,22 @@ const registerRoutes = (prefix: string) => {
       password?: string;
     };
 
+    try {
+      await authorizeMemberCreation(supabase, ctx, role);
+    } catch (error) {
+      if (error instanceof MemberManagementError) {
+        return failure(c, error.status, error.code, error.message);
+      }
+      throw error;
+    }
+
     // Validatsiya
     const ALLOWED_ROLES = [
-      "leader",
       "hr",
       "accounting",
+      "accountant",
       "department_head",
+      "manager",
       "employee",
     ];
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -3091,6 +2927,7 @@ const registerRoutes = (prefix: string) => {
       .from("tasks")
       .select("*")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
       .order("created_at", { ascending: false });
     if (error) {
       return failure(c, 500, "DB_ERROR", "Tasks yuklashda xatolik.");
@@ -3116,6 +2953,7 @@ const registerRoutes = (prefix: string) => {
 
     const newTask = {
       tenant_id: ctx.tenantId,
+      ...c.get("resource_access"),
       title: body.title,
       description:
         typeof body.description === "string"
@@ -3123,8 +2961,8 @@ const registerRoutes = (prefix: string) => {
           : null,
       status: body.status || "todo",
       priority: body.priority || "medium",
-      assignee: body.assignee ?? null,
-      due_date: body.dueDate ?? null,
+
+      due_date: body.due_date ?? body.dueDate ?? null,
       tags: body.tags || [],
       comments: 0,
     };
@@ -3146,7 +2984,7 @@ const registerRoutes = (prefix: string) => {
       payload: { task_id: data.id, title: newTask.title },
     });
 
-    const assignee = body.assignee;
+    const assignee = c.get("resource_access")?.assignee;
     if (assignee?.id && typeof assignee.id === "string") {
       await createTaskAssignmentNotification(
         ctx.tenantId,
@@ -3186,8 +3024,8 @@ const registerRoutes = (prefix: string) => {
       }
       updates.priority = body.priority;
     }
-    if (body.assignee !== undefined) updates.assignee = body.assignee;
-    if (body.dueDate !== undefined) updates.due_date = body.dueDate;
+    if (body.assignee !== undefined) { updates.assignee = c.get("resource_access").assignee; updates.department = c.get("resource_access").department; }
+    if (body.due_date !== undefined || body.dueDate !== undefined) updates.due_date = body.due_date ?? body.dueDate;
     if (body.tags !== undefined) updates.tags = body.tags;
 
     if (Object.keys(updates).length === 0) {
@@ -3196,20 +3034,22 @@ const registerRoutes = (prefix: string) => {
 
     const { data, error } = await supabase
       .from("tasks")
-      .update(updates)
+      .update({ ...updates, row_version: Number(c.get("authorized_resource").row_version) + 1 })
+      .eq("row_version", c.get("authorized_resource").row_version)
       .eq("id", taskId)
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
       .select("*")
-      .single();
+      .maybeSingle();
 
     if (error) {
       return failure(c, 500, "DB_ERROR", "Task yangilashda xatolik.");
     }
     if (!data) {
-      return failure(c, 404, "NOT_FOUND", "Task topilmadi.");
+      return failure(c, 409, "RESOURCE_CONFLICT", "Task o‘zgargan. Yangilab qayta urinib ko‘ring.");
     }
 
-    const assignee = body.assignee;
+    const assignee = body.assignee !== undefined ? c.get("resource_access")?.assignee : null;
     if (assignee?.id && typeof assignee.id === "string") {
       await createTaskAssignmentNotification(
         ctx.tenantId,
@@ -3242,6 +3082,7 @@ const registerRoutes = (prefix: string) => {
       .select("id, assignee")
       .eq("id", taskId)
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
       .single();
 
     if (fetchError || !task) {
@@ -3260,6 +3101,7 @@ const registerRoutes = (prefix: string) => {
       .update({ acknowledged_at: new Date().toISOString() })
       .eq("id", taskId)
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
       .select("*")
       .single();
 
@@ -3271,18 +3113,13 @@ const registerRoutes = (prefix: string) => {
 
   app.get(`${prefix}/notifications`, async (c) => {
     const ctx = await requireTenant(c);
+    if (ctx instanceof Response) return ctx;
     const userId = (ctx as any).userId;
     if (!userId) {
       return success(c, []);
     }
 
-    const { data, error } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("tenant_id", ctx.tenantId)
-      .order("created_at", { ascending: false })
-      .limit(50);
+    const { data, error } = await supabase.rpc("scoped_notifications", {p_actor:userId,p_tenant:ctx.tenantId});
 
     if (error) {
       return failure(c, 500, "DB_ERROR", "Bildirishnomalar yuklashda xatolik.");
@@ -3292,20 +3129,14 @@ const registerRoutes = (prefix: string) => {
 
   app.patch(`${prefix}/notifications/:id/read`, async (c) => {
     const ctx = await requireTenant(c);
+    if (ctx instanceof Response) return ctx;
     const userId = (ctx as any).userId;
     if (!userId) {
       return failure(c, 401, "AUTH_REQUIRED", "Tizimga kirish kerak.");
     }
 
     const notifId = c.req.param("id");
-    const { data, error } = await supabase
-      .from("notifications")
-      .update({ read_at: new Date().toISOString() })
-      .eq("id", notifId)
-      .eq("user_id", userId)
-      .eq("tenant_id", (ctx as any).tenantId)
-      .select("*")
-      .single();
+    const { data, error } = await supabase.rpc("scoped_notifications", {p_actor:userId,p_tenant:ctx.tenantId,p_read:notifId});
 
     if (error || !data) {
       return failure(c, 404, "NOT_FOUND", "Bildirishnoma topilmadi.");
@@ -3318,16 +3149,20 @@ const registerRoutes = (prefix: string) => {
     if (!(ctx as any).tenantId) return ctx;
 
     const taskId = c.req.param("id");
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("tasks")
       .delete()
+      .eq("row_version", c.get("authorized_resource").row_version)
       .eq("id", taskId)
-      .eq("tenant_id", ctx.tenantId);
+      .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
+      .select("id").maybeSingle();
 
     if (error) {
       return failure(c, 500, "DB_ERROR", "Task o'chirishda xatolik.");
     }
 
+    if (!data) return failure(c, 409, "RESOURCE_CONFLICT", "Task o‘zgargan. Yangilab qayta urinib ko‘ring.");
     return success(c, { deleted: true });
   });
 
@@ -3904,6 +3739,7 @@ const registerRoutes = (prefix: string) => {
       .insert({
         id: documentId,
         tenant_id: tenantId,
+        ...c.get("resource_access"),
         title: generatedTitle,
         content: rendered.content,
         metadata,
@@ -4095,8 +3931,9 @@ const registerRoutes = (prefix: string) => {
     const q = c.req.query("q")?.trim();
     let query = supabase
       .from("documents")
-      .select("id, title, metadata, created_at, content")
+      .select("id, title, metadata, created_at, content, owner_id, department, assignee_id, shared_with, visibility")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .order("created_at", { ascending: false })
       .limit(50);
 
@@ -4162,6 +3999,7 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .select("*")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .single();
 
@@ -4260,6 +4098,7 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .select("id, title")
       .eq("tenant_id", tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .maybeSingle();
     if (documentError || !document) {
@@ -4492,6 +4331,7 @@ const registerRoutes = (prefix: string) => {
           .from("documents")
           .select("id, title, content, metadata, row_version")
           .eq("tenant_id", tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
           .eq("id", id)
           .maybeSingle(),
         supabase
@@ -4664,6 +4504,7 @@ const registerRoutes = (prefix: string) => {
             .from("documents")
             .select("id")
             .eq("tenant_id", tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
             .eq("id", id)
             .maybeSingle();
         if (owningDocumentError || owningDocument) {
@@ -4722,6 +4563,7 @@ const registerRoutes = (prefix: string) => {
         row_version: Number(document.row_version) + 1,
       })
       .eq("tenant_id", tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .eq("row_version", document.row_version)
       .select("id")
@@ -4790,7 +4632,7 @@ const registerRoutes = (prefix: string) => {
     const payload = await c.req.json().catch(() => ({}));
     const { title, content, metadata } = payload ?? {};
 
-    if (!title && !content && !metadata) {
+    if (!title && !content && !metadata && !payload.access) {
       return failure(
         c,
         422,
@@ -4803,6 +4645,7 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .select("*")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .single();
 
@@ -4817,21 +4660,24 @@ const registerRoutes = (prefix: string) => {
     const nextContent = content ?? existing.content;
     const nextMetadata = {
       ...(existing.metadata ?? {}),
-      ...(metadata ?? {}),
+      ...c.get("safe_doc_metadata"),
       ...((title || content) ? { binary_current: false } : {}),
     };
 
     const { data: updated, error: updateError } = await supabase
       .from("documents")
       .update({
+        ...c.get("resource_access"),
         title: nextTitle,
         content: nextContent,
         metadata: nextMetadata,
         row_version: Number(existing.row_version) + 1,
       })
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .eq("row_version", existing.row_version)
+      .eq("row_version", c.get("authorized_resource").row_version)
       .select("*")
       .maybeSingle();
 
@@ -4896,6 +4742,7 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .select("id, row_version")
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .maybeSingle();
     if (existingError || !existing) {
@@ -4921,8 +4768,10 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .delete()
       .eq("tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
       .eq("id", id)
       .eq("row_version", existing.row_version)
+      .eq("row_version", c.get("authorized_resource").row_version)
       .select("id")
       .maybeSingle();
 
@@ -5027,9 +4876,10 @@ const registerRoutes = (prefix: string) => {
       .from("documents")
       .insert({
         tenant_id: ctx.tenantId,
+        ...c.get("resource_access"),
         title,
         content,
-        metadata: metadata ?? {},
+        metadata: c.get("safe_doc_metadata"),
       })
       .select("*")
       .single();
@@ -5089,7 +4939,9 @@ const registerRoutes = (prefix: string) => {
 
     const { data, error } = await supabase
       .from("doc_chunks")
-      .select("document_id, section, content")
+      .select("document_id, section, content, documents!inner(id)")
+      .eq("documents.tenant_id", ctx.tenantId)
+      .or(resourceReadFilter(c.get("resource_actor"), "documents"), { referencedTable: "documents" })
       .eq("tenant_id", ctx.tenantId)
       .ilike("content", `%${query}%`)
       .limit(limit);
@@ -5135,11 +4987,8 @@ const registerRoutes = (prefix: string) => {
       .from("tenants")
       .select(
         `
-        id, name, status, legal_form, stir, legal_address,
-        activity_type, contact_phone, contact_email, website,
-        employee_count_range, bank_name, bank_account,
-        blocked_reason, blocked_at, approved_at, created_at, updated_at,
-        contact_request_id
+        id, name, status, plan, employee_count_range,
+        blocked_at, approved_at, created_at, updated_at
       `,
       )
       .order("created_at", { ascending: false })
@@ -5164,10 +5013,7 @@ const registerRoutes = (prefix: string) => {
       });
     }
 
-    const result = (tenants ?? []).map((t: any) => ({
-      ...t,
-      member_count: memberCounts[t.id] ?? 0,
-    }));
+    const result = (tenants ?? []).map((t: any) => platformCompany({ ...t, member_count: memberCounts[t.id] ?? 0 }));
 
     return success(c, result);
   });
@@ -5204,24 +5050,23 @@ const registerRoutes = (prefix: string) => {
         role,
         status,
         created_at,
-        tenants!inner ( name ),
-        profiles ( email, full_name, phone )
+        tenants!inner ( name )
       `)
       .order("created_at", { ascending: false })
       .limit(500);
 
     if (error) return failure(c, 500, "DB_ERROR", error.message);
 
-    const result = (rows ?? []).map((r: any) => ({
+    const result = (rows ?? []).map((r: any) => platformUser({
       id: r.id,
       user_id: r.user_id,
       tenant_id: r.tenant_id,
       tenant_name: r.tenants?.name ?? "",
       role: r.role,
       status: r.status,
-      email: r.profiles?.email ?? "",
-      full_name: r.profiles?.full_name ?? null,
-      phone: r.profiles?.phone ?? null,
+      email: "",
+      full_name: null,
+      phone: null,
       created_at: r.created_at,
     }));
 
@@ -6036,7 +5881,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
     let q = supabase
       .from("audit_logs")
       .select(
-        "id, tenant_id, user_id, action, event_type, entity_type, entity_id, payload, created_at",
+        "id, tenant_id, user_id, action, event_type, entity_type, entity_id, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -6049,7 +5894,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
 
     const { data, error } = await q;
     if (error) return failure(c, 500, "DB_ERROR", error.message);
-    return success(c, data ?? []);
+    return success(c, (data ?? []).map(platformAudit));
   });
 
   // ─── Knowledge Base CRUD (admin only) ──────────────────────────────────────
@@ -6104,6 +5949,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .select(
         "id, tenant_id, locale, category, question, answer, tags, version, is_active, created_at, updated_at",
       )
+      .is("tenant_id", null)
       .order("created_at", { ascending: false });
     if (locale) q = q.eq("locale", locale);
     if (category) q = q.eq("category", category);
@@ -6136,6 +5982,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       return failure(c, 403, "FORBIDDEN", "Faqat super_admin / sub_admin.");
 
     const body = await c.req.json().catch(() => ({}));
+    if (body.tenant_id != null) return failure(c, 403, "PLATFORM_SCOPE_DENIED", "Platform KB only.");
     const { locale, category, question, answer, tags, is_active, tenant_id } =
       body;
     if (!locale || !category || !question || !answer) {
@@ -6188,6 +6035,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
 
     const id = c.req.param("id");
     const body = await c.req.json().catch(() => ({}));
+    if (body.tenant_id != null) return failure(c, 403, "PLATFORM_SCOPE_DENIED", "Platform KB only.");
     const updates: Record<string, unknown> = {};
     const allowed = [
       "locale",
@@ -6207,8 +6055,9 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .from("knowledge_base")
       .update(updates)
       .eq("id", id)
+      .is("tenant_id", null)
       .select()
-      .single();
+      .maybeSingle();
     if (error) return failure(c, 500, "DB_ERROR", error.message);
     if (!data) return failure(c, 404, "NOT_FOUND", "Maqola topilmadi.");
     return success(c, data);
@@ -6236,11 +6085,15 @@ Be concise, professional, and data-driven. You can help with: user management, c
       return failure(c, 403, "FORBIDDEN", "Faqat super_admin / sub_admin.");
 
     const id = c.req.param("id");
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("knowledge_base")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .is("tenant_id", null)
+      .select("id")
+      .maybeSingle();
     if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (!data) return failure(c, 404, "NOT_FOUND", "Maqola topilmadi.");
     return success(c, { deleted: id });
   });
   // ── Risk Scanner ──────────────────────────────────────────────────────

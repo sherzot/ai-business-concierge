@@ -12,7 +12,7 @@ AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Da
 | R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
 | R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
 | R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Planned | Granular access, JIT MFA/audit, two-tenant negative tests |
+| R-029 | Security & permission design | Partial — local only | G1-01/02/03/04/05/06; Local G1-06 hardening: minimal scoped hints, reconnect, logout/session/membership revoke and stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership and rollout remain. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
 
@@ -59,8 +59,8 @@ This document defines project requirements and future directions. Refer to this 
 | ID | Requirement | Description | Module |
 |----|-------------|-------------|--------|
 | R-001 | Real inbox integration | Email (Resend) webhook – partially done ✅ | Inbox |
-| R-002 | Real-time updates | Supabase Realtime – inbox, tasks ✅ | Inbox, Tasks |
-| R-015 | Task assignment notifications | Alert assignee when leader assigns, acknowledgement, status transparency ✅ | Tasks |
+| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06 hardening: minimal scoped hints, reconnect, logout/session/membership revoke and stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership and rollout remain. |
+| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
 | R-016 | HR Candidate Analysis | Partial; provider-independent and mocked-provider boundaries, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting, and frontend are ready (backend HR 101/101; frontend 12/12). Live smoke, active route, and full flow remain | HR |
 | R-017 | AI rate limiting | Partial; polishing daily reservation and HR tenant minute/day/concurrency leases are race-safe in service-role-only PostgreSQL; HR denial/success/error/cleanup lease lifecycle is verified with `finally`, and staging HR's 22-case pgTAP runner succeeded. Production rollout, unified policy for other endpoints, and `Retry-After` remain | Backend |
 | R-018 | AI cost tracking | Partial; logging exists, tenant usage dashboard/enforcement remains | Backend |

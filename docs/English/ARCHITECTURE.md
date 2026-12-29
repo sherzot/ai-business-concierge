@@ -1,5 +1,52 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-29 — G1-06 local Realtime boundary
+
+Raw business tables are neither browser-readable nor published. Browser uses Auth and recipient/session-RLS coalesced realtime_invalidations markers; business payload is reauthorized through API snapshots. Inbox ACL, current task/document/HR notification scope and native session liveness are required. Client poll 15s/access timeout 5s, reconnect snapshots and token/tenant/scope cache isolation. Source RLS retained as defense in depth; production rollout pending. [Contract](REALTIME_ACCESS.md).
+
+
+## 2026-12-29 — Explicit active-backend service_role grants (local)
+
+Additive grants for current code operations, not default/all-table authority. Browser/private JIT/RLS unchanged; templates maintained by migrations, local test fixtures by postgres. No direct grants for legacy Telegram/sales_bots or RPC-only tables. Existing service_role privileges are not revoked.
+
+| Table | Added service_role operations | Code |
+|---|---|---|
+| doc_templates | SELECT | server/index.ts: doc-templates, docs/generate |
+| subscriptions | SELECT | services/usage-tracking.ts, services/hr-candidate/quota.ts |
+| usage_tracking | SELECT | services/usage-tracking.ts |
+| ai_usage_logs | INSERT | server/index.ts: insertAiUsageLog |
+| ai_feedback | INSERT | server/index.ts: ai/feedback |
+| contact_requests | SELECT, INSERT, UPDATE | server/index.ts: contact, onboarding, admin contacts/health |
+| knowledge_base | SELECT, INSERT, UPDATE, DELETE | server/index.ts: global admin KB; services/knowledge-base.ts |
+
+Migration: `20261229114419_restore_active_backend_service_grants.sql`. PostgreSQL grant regression: `supabase/tests/database/active_backend_service_grants.test.sql` (38 checks). Runtime evidence: [STATUS](STATUS.md).
+
+
+## 2026-12-29 — G1-04 local security boundary
+
+Platform membership is not tenant business authority; mixed active platform/native identities cannot access native business APIs or Realtime data. Platform uses metadata allowlists and admin-only permission. JIT is a dedicated read RPC: one tenant/resource/field list, independent tenant-owner approval, AAL2/recent TOTP, original Auth session, TTL up to 30 minutes, revoke/current-role checks. Projection and audit are atomic under grant row lock. Private grant/event tables deny direct browser/service clients. Admin AI/risk and tenant KB routes cannot bypass data separation. [Contract and local limitations](JIT_SUPPORT_ACCESS.md); runtime/production acceptance remains pending.
+
+
+## 2026-12-29 — G1-02/G1-03 — local HR and resource scope
+
+Owner authorized local HR profile, document and task permission fixes/tests/docs only; no push/deploy. Previously tenant membership alone exposed confidential profiles and tenant-wide resources. resource-access policy and resource-authorization middleware now resolve actual active DB membership/role/department; global platform context is no grant. HR/leader/company_admin and self can read the full profile; department managers receive work-only fields from their own department, excluding salary/passport/IDs/contacts/notes/emergency data. Other employees/accounting are self-only. Profile writes require HR/owner, cannot target self or protected leadership/platform roles; only leader/company_admin may transfer authorization department.
+
+Tasks: owner/tenant owner manage; department manager manages own department; assignee reads, changes status or acknowledges only. Active same-tenant assignee and server-owned display/department are validated. Documents: owner/tenant owner manage; department manager may manage explicitly department-visible documents; assigned/shared/department readers get read/export only. List/detail/search/export/polish/update/delete and task/document dashboard/analytics queries are scoped inside DB queries. ACL edits require owner/tenant owner; metadata.owner is a label, never authority. Forged owner/ACL/binary metadata is rejected. Recipient grants obey delegation; HR/accounting receive no implicit tenant-wide work-resource grants.
+
+Migration 20261229000000_resource_ownership_authorization.sql adds task owner_id/department/row_version and document owner_id/department/assignee_id/shared_with/visibility. All legacy owners remain NULL: doc_generated.user_id changes on export and is not creation provenance. No guessed ownership; legacy documents need owner review before ordinary user access. Restrictive task SELECT RLS enforces owner/assignee/department-manager scope; browser direct HR/doc/chunk/generated grants are revoked, service access retained. A trigger synchronizes profile department and canonical membership in one transaction. Task due_date/dueDate transport is aligned; earlier member-management hardening is preserved.
+
+Remaining: real local Supabase replay, 21-case pgTAP and authenticated acceptance (Docker daemon unavailable), PostgREST embedded search and browser acceptance, reviewed legacy ownership. G1-04 JIT, remaining G1-06 Inbox/reconnect/revoke/payload, G1-07 audit/redaction and real KPI correction are separate. Rollout requires migration before backend, backup and owner approval; no remote schema/secrets/env changed. Next: restore local Supabase and run integration acceptance; otherwise continue G1-04 design.
+
+
+## 2026-12-29 — G1-01/G1-05 local permission hardening
+
+Owner authorized only local G1-01/G1-05 fixes, tests and documentation. Previously reset omitted target tenant membership and HR could grant leader. member-management.ts now rereads the caller's actual active tenant assignment; global super-admin context grants no authority. HR manages employees only; leader/company_admin manages HR/accounting/accountant/department_head/manager/employee only. Self, owner/platform/unknown roles and blocked/terminated targets are denied. Role updates compare the checked target role/status and return 409 on concurrent change. Creation/invitation enforces the same grant ceiling before Auth.
+
+Both reset link/set require target membership and management permission. Any other tenant assignment, even blocked, denies global credential reset. Redirect uses server APP_URL, never request Origin. Set requires a string of at least 12 characters; raw DB/Auth errors are not returned. No credential or private identity values are documented.
+
+Remaining: G1-02/03 HR/document/task object/field scope, G1-04 JIT/platform separation, G1-06 Realtime and G1-07 actor/redaction/privileged audit. Next: design G1-02/03 acceptance matrix. Real non-production Auth/DB integration, transactional policy for credential changes concurrent with membership/grant/revocation, and rollout remain separate. R-029 is Partial for this local slice only, not complete JIT/permission capability.
+
+
 ## 2026-12-28 — Product direction and design gates
 
 AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Daily work happens in role-based native workspaces. Telegram bot/channel/group/webhook/API/connector are entirely excluded from the target; native Messenger, Inbox, notifications, AI Concierge, Tasks, Approvals, Docs and Reports replace the business needs. Other approved data connectors may remain.

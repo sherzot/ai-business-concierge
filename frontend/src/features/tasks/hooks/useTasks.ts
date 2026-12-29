@@ -1,7 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
-import { getTasks, createTask, updateTask, deleteTask, acknowledgeTask, getMembers } from "../api/tasksApi";
+import { useScopedData } from "../../../shared/hooks/useScopedData";
+import { useCallback } from "react";
+import {
+  acknowledgeTask,
+  createTask,
+  deleteTask,
+  getMembers,
+  getTasks,
+  updateTask,
+} from "../api/tasksApi";
 import { useRealtimeTasks } from "./useRealtimeTasks";
-import type { Task, Member, CreateTaskInput, UpdateTaskInput } from "../types";
+import type { CreateTaskInput, Member, Task, UpdateTaskInput } from "../types";
 
 export type UseTasksResult = {
   tasks: Task[];
@@ -16,55 +24,56 @@ export type UseTasksResult = {
 };
 
 export function useTasks(tenantId: string): UseTasksResult {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [members, setMembers] = useState<Member[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getTasks(tenantId);
-      setTasks(data);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [tenantId]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  useEffect(() => {
-    getMembers(tenantId).then(setMembers).catch(() => setMembers([]));
-  }, [tenantId]);
-
-  useRealtimeTasks(tenantId, reload);
+  const load = useCallback(() => getTasks(tenantId), [tenantId]);
+  const loadMembers = useCallback(() => getMembers(tenantId), [tenantId]);
+  const { data: tasks, setData: setTasks, loading, error, reload, clear } =
+    useScopedData<Task[]>(tenantId, [], load);
+  const { data: members, clear: clearMembers, reload: reloadMembers } =
+    useScopedData<Member[]>(tenantId, [], loadMembers);
+  const invalidate = useCallback(() => {
+    clear();
+    clearMembers();
+  }, [clear, clearMembers]);
+  const synchronize = useCallback(() => {
+    void reload();
+    void reloadMembers();
+  }, [reload, reloadMembers]);
+  useRealtimeTasks(tenantId, synchronize, invalidate);
 
   const create = useCallback(async (input: CreateTaskInput): Promise<Task> => {
     const created = await createTask(tenantId, input);
     setTasks((prev) => [...prev, created]);
     return created;
-  }, [tenantId]);
+  }, [tenantId, setTasks]);
 
-  const update = useCallback(async (taskId: string, input: UpdateTaskInput): Promise<Task> => {
-    const updated = await updateTask(tenantId, taskId, input);
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
-    return updated;
-  }, [tenantId]);
+  const update = useCallback(
+    async (taskId: string, input: UpdateTaskInput): Promise<Task> => {
+      const updated = await updateTask(tenantId, taskId, input);
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
+      return updated;
+    },
+    [tenantId, setTasks],
+  );
 
   const remove = useCallback(async (taskId: string): Promise<void> => {
     await deleteTask(tenantId, taskId);
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
-  }, [tenantId]);
+  }, [tenantId, setTasks]);
 
   const acknowledge = useCallback(async (taskId: string): Promise<void> => {
     await acknowledgeTask(tenantId, taskId);
     await reload();
   }, [tenantId, reload]);
 
-  return { tasks, members, loading, error, reload, create, update, remove, acknowledge };
+  return {
+    tasks,
+    members,
+    loading,
+    error,
+    reload,
+    create,
+    update,
+    remove,
+    acknowledge,
+  };
 }

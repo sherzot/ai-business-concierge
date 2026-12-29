@@ -165,3 +165,5 @@ export function useAuthContext() {
   if (!ctx) throw new Error("useAuthContext must be used within AuthProvider");
   return ctx;
 }
+
+export function useOptionalAuthContext() { return useContext(AuthContext); }
