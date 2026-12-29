@@ -16,10 +16,10 @@ jobs:
     env:
       # Public, non-production placeholders. Tests mock all network calls;
       # these values only let config.ts initialize on a clean CI runner.
-      VITE_SUPABASE_PROJECT_ID: cicicicicicicicicici
+      VITE_SUPABASE_PROJECT_ID: abcdefghijklmnopqrst
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_test
-      VITE_SUPABASE_URL: https://cicicicicicicicicici.supabase.co
-      VITE_API_BASE_URL: https://cicicicicicicicicici.supabase.co/functions/v1/bright-api/make-server-6c2837d6/v1
+      VITE_SUPABASE_URL: https://abcdefghijklmnopqrst.supabase.co
+      VITE_API_BASE_URL: https://abcdefghijklmnopqrst.supabase.co/functions/v1/bright-api/make-server-6c2837d6/v1
     defaults:
       run:
         working-directory: frontend

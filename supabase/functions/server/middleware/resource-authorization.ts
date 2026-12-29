@@ -56,7 +56,9 @@ export function resourceAuthorization(
             member.role,
           )
         ) rejectResource();
-        const body = await c.req.json().catch(() => null);
+        const body = await c.req.json<Record<string, unknown>>().catch(() =>
+          null
+        );
         if (!body || typeof body !== "object" || Array.isArray(body)) {
           rejectResource(422);
         }
@@ -84,7 +86,9 @@ export function resourceAuthorization(
       );
       c.set("authorized_resource", resource);
       if (kind === "tasks" && c.req.method === "PATCH") {
-        const body = await c.req.json().catch(() => null);
+        const body = await c.req.json<Record<string, unknown>>().catch(() =>
+          null
+        );
         if (!body || typeof body !== "object" || Array.isArray(body)) {
           rejectResource(422);
         }
@@ -95,7 +99,9 @@ export function resourceAuthorization(
         );
       }
       if (kind === "documents" && c.req.method === "PATCH") {
-        const body = await c.req.json().catch(() => null);
+        const body = await c.req.json<Record<string, unknown>>().catch(() =>
+          null
+        );
         if (!body || typeof body !== "object" || Array.isArray(body)) {
           rejectResource(422);
         }
@@ -117,7 +123,9 @@ export function resourceAuthorization(
       c.req.method === "POST" &&
       ["/tasks", "/docs/index", "/docs/generate"].includes(path)
     ) {
-      const body = await c.req.json().catch(() => null);
+      const body = await c.req.json<Record<string, unknown>>().catch(() =>
+        null
+      );
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         rejectResource(422);
       }
