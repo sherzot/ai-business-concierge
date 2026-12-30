@@ -4,8 +4,8 @@
 
 ## P0 — 次の review
 
-- [ ] Owner が local accounts/UZS opening を review: own draft/source/date → independent fresh-MFA approval → freeze/archive。Local acceptance PASS。[契約](FINANCE_A_ACCOUNTS_OPENING.md)。
-- [ ] Real-data gate: pilot cutover/source/checker/professional review、linked correction/reversal、backup/restore/fresh full replay。FX 別、bank import/simulator/transactions 延期。Push/deploy 別指示。
+- [ ] Owner が production accounts/UZS opening/独立 fresh-MFA approval を review。今回 push/deploy/smoke 完了。[契約](FINANCE_A_ACCOUNTS_OPENING.md)。
+- [ ] 実 pilot cutover/source/checker/professional review/linked correction-reversal は後続。Fresh47 replay/scoped business restore PASS、full Auth/Storage DR ではない。FX/import/simulator/transactions 別。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。

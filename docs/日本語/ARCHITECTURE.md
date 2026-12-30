@@ -1,5 +1,7 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+> Production release / 2026-12-30: Production47 migrations/bright-api82、native tenant/maker-checker/MFA/atomic audit-idempotency/private register/freeze/archive。PR20/CI305+269、production44 Auth/role/MFA/browser +14 artifact PASS。Finance A 全体/transactions/FX/correction は未完了。 R-026 **Partial — deployed accounts/UZS openings**。次は owner が production Finance → Accounts/二者 approval を review。実 pilot cutover/source/checker/professional review/linked correction-reversal は別、実残高の自動登録なし。Foreign opening/historical FX/rounding/transactions/import/simulator/ledger/payroll 対象外。後続 implementation/real-data batch は別 scope。 [STATUS](STATUS.md). Earlier local/pending entries are historical; PR20 production evidence supersedes their deployment qualifiers.
+
 > 2026-12-30 · Local Finance boundary: private finance_accounts/openings/initial_balances/cutovers/events/versions/receipts, FORCE RLS, no direct browser/service table DML; service-only finance_accounts_command via verified Edge. Atomic independent approval/initial effect/actor-audit, session/role/MFA recheck and IAM statement advisory guard. UZS openings only; foreign drafts, no finance JIT/export/ledger. Local47 migrations, production recorded46 unchanged. Local accounts/UZS opening: native tenant/action/maker-checker/MFA、atomic audit/idempotency/private DB/freeze/archive、backend305/frontend269/pgTAP275/live45 PASS。Production は read-only estimator のみ、rollout なし。 [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
 
 ## 2026-12-30 — Local Finance estimator boundary

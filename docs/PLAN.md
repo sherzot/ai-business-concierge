@@ -4,8 +4,8 @@
 
 ## P0 — keyingi review
 
-- [ ] Owner lokal accounts/UZS opening oqimini review: own draft → source/date → mustaqil fresh-MFA approval → freeze/archive. Tegishli local acceptance o‘tgan. [Kontrakt](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] Real-data gate: pilot cutover/source/checker identity/professional review, linked correction/reversal, backup/restore va fresh full replay. FX opening alohida; bank import/simulator/transactions hozir deferred. Push/deploy uchun alohida ko‘rsatma kerak.
+- [ ] Owner production hisoblar/UZS opening UI va ikki shaxsli fresh-MFA approval oqimini review qiladi. Joriy push/deploy/smoke yakunlangan. [Kontrakt](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] Real pilot cutover/source/checker identity/professional review va linked correction/reversal keyingi scope. Fresh47 replay va scoped business backup restore o‘tgan; full Auth/Storage DR acceptance deyilmaydi. FX opening/import/simulator/transactions alohida.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

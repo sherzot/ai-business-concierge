@@ -4,8 +4,8 @@
 
 ## P0 — next review
 
-- [ ] Owner reviews local accounts/UZS opening: own draft/source/date → independent fresh-MFA approval → freeze/archive. Relevant local acceptance passed. [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] Real-data gate: pilot cutover/source/checker/professional review, linked correction/reversal, backup/restore and fresh full replay. FX opening separate; bank import/simulator/transactions deferred. Push/deploy requires separate instruction.
+- [ ] Owner reviews production accounts/UZS opening and independent fresh-MFA approval. Current push/deploy/smoke complete. [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] Actual pilot cutover/source/checker/professional review and linked correction/reversal remain. Fresh47 replay/scoped business restore passed, not full Auth/Storage DR. FX opening/import/simulator/transactions separate.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.
