@@ -6,6 +6,7 @@ import {
   type AccountHistory,
   type AccountMutation,
   accountReceipt,
+  type BalanceEffect,
   type FinanceAccount,
   listAccounts,
   mutateAccount,
@@ -20,7 +21,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
   const [items, setItems] = useState<FinanceAccount[]>([]),
     [next, setNext] = useState<string | null>(null),
     [selected, setSelected] = useState<FinanceAccount | null>(null),
-    [history, setHistory] = useState<AccountHistory[]>([]);
+    [history, setHistory] = useState<AccountHistory[]>([]),
+    [effects, setEffects] = useState<BalanceEffect[]>([]);
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [uncertain, setUncertain] = useState<AccountMutation | null>(null),
@@ -41,6 +43,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
     setNext(null);
     setSelected(null);
     setHistory([]);
+    setEffects([]);
     setBusy(false);
     setMessage("");
     setShowCreate(false);
@@ -62,6 +65,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
         setItems([]);
         setSelected(null);
         setHistory([]);
+        setEffects([]);
         const e = error as ApiError;
         setMessage(
           e.code === "MFA_STEP_UP_REQUIRED"
@@ -97,6 +101,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
     setNext(result.next);
     setSelected(detail?.account ?? null);
     setHistory(detail?.history ?? []);
+    setEffects(detail?.effects ?? []);
     setMessage("");
   }
   const reload = () =>
@@ -245,6 +250,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                   if (epoch === generation.current && !signal.aborted) {
                     setSelected(d.account);
                     setHistory(d.history);
+                    setEffects(d.effects);
                     setMessage("");
                   }
                 })}
@@ -252,8 +258,10 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
               <strong>{a.name}</strong>
               <span>{a.code} · {a.currency} · {tr(a.status)}</span>
               <span>
-                {a.initialBalance
-                  ? `${a.initialBalance.amount} ${a.currency} · ${a.initialBalance.cutoverDate}`
+                {a.effectiveBalance
+                  ? a.effectiveBalance.status === "reversed"
+                    ? tr("reversed")
+                    : `${a.effectiveBalance.amount} ${a.currency} · ${a.effectiveBalance.cutoverDate}`
                   : tr("missing")}
               </span>
             </button>
@@ -279,12 +287,85 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
           <p>{tr(selected.status)}</p>
           {selected.initialBalance && (
             <div className="finance-result">
-              <h3>{tr("openingBalance")}</h3>
+              <h3>{tr("originalBalance")}</h3>
               <strong>{selected.initialBalance.amount} UZS</strong>
               <p>{selected.initialBalance.cutoverDate}</p>
               <p>{tr("approvedBy")}: {selected.initialBalance.approvedBy}</p>
             </div>
           )}
+          {selected.effectiveBalance && (
+            <div className="finance-result">
+              <h3>{tr("effectiveBalance")}</h3>
+              <strong>
+                {selected.effectiveBalance.status === "reversed"
+                  ? tr("reversed")
+                  : selected.effectiveBalance.amount + " UZS"}
+              </strong>
+              <p>{selected.effectiveBalance.cutoverDate}</p>
+            </div>
+          )}
+          {selected.correction && (
+            <dl className="finance-opening-evidence">
+              <dt>{tr(selected.correction.kind)}</dt>
+              <dd>
+                {tr(selected.correction.status)} ·{" "}
+                {selected.correction.amount ?? tr("reversed")}
+              </dd>
+              <dt>{tr("sourceRef")}</dt>
+              <dd>{selected.correction.sourceRef}</dd>
+              <dt>{tr("reason")}</dt>
+              <dd>{selected.correction.reason}</dd>
+              {selected.correction.rejectionReason && (
+                <>
+                  <dt>{tr("reject")}</dt>
+                  <dd>{selected.correction.rejectionReason}</dd>
+                </>
+              )}
+            </dl>
+          )}
+          {selected.status === "frozen" && selected.initialBalance &&
+            (selected.correction?.status !== "submitted"
+              ? (
+                <CorrectionForm
+                  key={selected.id + selected.version}
+                  busy={busy || !!uncertain}
+                  canReverse={selected.effectiveBalance?.status !== "reversed"}
+                  submit={(p) =>
+                    change("correction", { ...version(), ...p }, selected.id)}
+                />
+              )
+              : (
+                <>
+                  {selected.correction.createdBy === userId && (
+                    <button
+                      className="security-button"
+                      disabled={busy || !!uncertain}
+                      onClick={() =>
+                        change("correction-withdraw", version(), selected.id)}
+                    >
+                      {tr("withdraw")}
+                    </button>
+                  )}
+                  {checker && !own &&
+                    selected.correction.createdBy !== userId && (
+                    <ReviewForm
+                      key={selected.id + selected.version}
+                      busy={busy || !!uncertain}
+                      approve={() =>
+                        change("correction-approve", {
+                          ...version(),
+                          sourceVerified: true,
+                        }, selected.id)}
+                      reject={(reason) =>
+                        change(
+                          "correction-reject",
+                          { ...version(), reason },
+                          selected.id,
+                        )}
+                    />
+                  )}
+                </>
+              ))}
           {selected.status === "frozen" && (
             <p role="alert">{tr("frozenHelp")}</p>
           )}
@@ -378,7 +459,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                 change("freeze", { ...version(), reason }, selected.id)}
             />
           )}
-          {checker && ["active", "frozen"].includes(selected.status) && (
+          {checker && selected.correction?.status !== "submitted" &&
+            ["active", "frozen"].includes(selected.status) && (
             <button
               disabled={busy || !!uncertain}
               className="security-button"
@@ -386,6 +468,22 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
             >
               {tr("archive")}
             </button>
+          )}
+          {effects.length > 0 && (
+            <>
+              <h3>{tr("effects")}</h3>
+              <ol>
+                {effects.map((e) => (
+                  <li key={e.id}>
+                    {tr(e.kind)} · {tr("reversedAmount")}:{" "}
+                    {e.reversedAmount ?? tr("missing")} ·{" "}
+                    {tr("effectiveBalance")}: {e.amount ?? tr("reversed")} ·
+                    {" "}
+                    {e.approvedBy} · {e.postedAt}
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
           <h3>{tr("history")}</h3>
           <ol>
@@ -637,6 +735,85 @@ function ReasonForm(
       </label>
       <button disabled={busy || !reason.trim()} className="security-button">
         {tr(label)}
+      </button>
+    </form>
+  );
+}
+
+function CorrectionForm(
+  { busy, canReverse, submit }: {
+    busy: boolean;
+    canReverse: boolean;
+    submit: (p: Record<string, unknown>) => void;
+  },
+) {
+  const { translate: t } = useI18n();
+  const tr = (k: string) => t("financeAccounts." + k);
+  const [kind, setKind] = useState("correction"),
+    [amount, setAmount] = useState(""),
+    [sourceRef, setSource] = useState(""),
+    [reason, setReason] = useState("");
+  const valid = kind === "reversal" ||
+    /^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/.test(amount);
+  return (
+    <form
+      className="finance-account-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid && reason.trim() && sourceRef.trim()) {
+          submit({
+            kind,
+            sourceRef,
+            reason,
+            ...(kind === "correction" ? { amount } : {}),
+          });
+        }
+      }}
+    >
+      <h3>{tr("proposeCorrection")}</h3>
+      <p>{tr("correctionHelp")}</p>
+      <label>
+        {tr("correctionKind")}
+        <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="correction">{tr("correction")}</option>
+          {canReverse && <option value="reversal">{tr("reversal")}</option>}
+        </select>
+      </label>
+      {kind === "correction" && (
+        <label>
+          {tr("amount")}
+          <input
+            required
+            inputMode="decimal"
+            maxLength={15}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+      )}
+      <label>
+        {tr("sourceRef")}
+        <input
+          required
+          maxLength={100}
+          value={sourceRef}
+          onChange={(e) => setSource(e.target.value)}
+        />
+      </label>
+      <label>
+        {tr("reason")}
+        <textarea
+          required
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </label>
+      <button
+        className="security-button"
+        disabled={busy || !valid || !sourceRef.trim() || !reason.trim()}
+      >
+        {tr("proposeCorrection")}
       </button>
     </form>
   );

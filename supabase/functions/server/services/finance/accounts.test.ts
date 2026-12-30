@@ -80,3 +80,51 @@ Deno.test("approval explicitly verifies source; opening rejects numeric transpor
     sourceVerified: true,
   });
 });
+
+Deno.test("correction and reversal reject unsafe amounts, authority and missing evidence", () => {
+  const valid = {
+    expectedVersion: 1,
+    kind: "correction",
+    amount: "12.50",
+    sourceRef: "TEST",
+    reason: "Synthetic",
+  };
+  eq(accountPayload("correction", valid), valid);
+  eq(
+    accountPayload("correction", {
+      expectedVersion: 1,
+      kind: "reversal",
+      sourceRef: "TEST",
+      reason: "Synthetic",
+    }).kind,
+    "reversal",
+  );
+  for (
+    const p of [
+      { ...valid, amount: "1.001" },
+      { ...valid, amount: 1 },
+      { ...valid, kind: "reversal" },
+      { ...valid, reason: " " },
+      { ...valid, sourceRef: "" },
+      { ...valid, approvedBy: "spoof" },
+    ]
+  ) {
+    let failed = false;
+    try {
+      accountPayload("correction", p);
+    } catch {
+      failed = true;
+    }
+    eq(failed, true);
+  }
+  let failed = false;
+  try {
+    accountPayload("correction-approve", {
+      expectedVersion: 1,
+      sourceVerified: false,
+    });
+  } catch {
+    failed = true;
+  }
+  eq(failed, true);
+});

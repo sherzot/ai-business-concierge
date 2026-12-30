@@ -53,9 +53,10 @@ export function financeAccountRoutes(db: SupabaseClient) {
     c.header("Cache-Control", "private, no-store");
     try {
       const auth = c.req.header("authorization");
-      const session = await (action === "approve" || action === "archive"
-        ? requirePrivilegedSession
-        : requireAuthenticatedSession)(db, auth);
+      const session =
+        await (["approve", "archive", "correction-approve"].includes(action)
+          ? requirePrivilegedSession
+          : requireAuthenticatedSession)(db, auth);
       c.set("verified_user_id", session.userId);
       const tenant = c.req.header("x-tenant-id");
       if (!tenant || tenant.length > 128) {
@@ -154,6 +155,10 @@ export function financeAccountRoutes(db: SupabaseClient) {
       "cancel",
       "archive",
       "freeze",
+      "correction",
+      "correction-approve",
+      "correction-reject",
+      "correction-withdraw",
     ]
   ) {
     router.post(

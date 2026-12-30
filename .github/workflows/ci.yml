@@ -45,6 +45,13 @@ jobs:
           node scripts/test-resource-authorization.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
           node scripts/test-finance-accounts.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
 
+      - name: Local seed isolation guards
+        working-directory: .
+        run: |
+          node --test scripts/seed-local-business.test.mjs
+          deno fmt --check scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs supabase/tests/integration/finance_accounts.test.mjs
+          deno lint scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs supabase/tests/integration/finance_accounts.test.mjs
+
       - name: Deno backend targeted tests
         working-directory: .
         run: |

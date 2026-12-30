@@ -4,8 +4,7 @@
 
 ## P0 — next review
 
-- [ ] Owner reviews production accounts/UZS opening and independent fresh-MFA approval. Current push/deploy/smoke complete. [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] Actual pilot cutover/source/checker/professional review and linked correction/reversal remain. Fresh47 replay/scoped business restore passed, not full Auth/Storage DR. FX opening/import/simulator/transactions separate.
+- [ ] Record release CI/production smoke, then owner UI review and actual pilot date/evidence/checker/professional acceptance. FX openings, transactions/import/ledger/payroll and full Auth/Storage DR remain separate.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.
