@@ -33,7 +33,7 @@ async function denied(fn, code) {
   } catch (e) {
     caught = e;
   }
-  check(caught?.message === code, code);
+  check(caught?.message === code, `${code}; actual ${caught?.message}`);
 }
 try {
   await db.exec(
@@ -56,7 +56,16 @@ try {
     "utf8",
   );
   await db.exec(sql);
-  check(true, "fresh finance migration executes");
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261230224758_opening_corrections_reversals.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  check(true, "fresh finance migrations execute");
   for (
     const [n, role] of [
       [1, "leader"],
@@ -204,6 +213,254 @@ try {
       )).rows[0].allowed,
       role + " RPC denied",
     );
+  }
+  let seq = 600;
+  const mutation = (action, payload, actor = 3, key = uid(seq++)) =>
+    call(action, payload, actor, id, key);
+  const state = async () => (await call("detail", {}, 1, id)).data;
+  await denied(
+    () =>
+      mutation("correction", {
+        expectedVersion: 4,
+        kind: "correction",
+        amount: "12.50",
+        sourceRef: "TEST",
+        reason: "Synthetic",
+      }),
+    "FINANCE_CONFLICT",
+  );
+  await mutation(
+    "freeze",
+    { expectedVersion: 4, reason: "Synthetic error" },
+    1,
+  );
+  await denied(
+    () =>
+      mutation("correction", {
+        expectedVersion: 5,
+        kind: "correction",
+        amount: "12.501",
+        sourceRef: "TEST",
+        reason: "Synthetic",
+      }),
+    "FINANCE_INVALID_INPUT",
+  );
+  await mutation("correction", {
+    expectedVersion: 5,
+    kind: "correction",
+    amount: "12.50",
+    sourceRef: "TEST",
+    reason: "Synthetic",
+  });
+  check(
+    (await state()).account.correction.status === "submitted",
+    "proposal submitted, frozen",
+  );
+  await denied(
+    () =>
+      mutation("correction", {
+        expectedVersion: 6,
+        kind: "reversal",
+        sourceRef: "TEST",
+        reason: "Synthetic",
+      }),
+    "FINANCE_CONFLICT",
+  );
+  await denied(
+    () => mutation("archive", { expectedVersion: 6 }, 1),
+    "FINANCE_CONFLICT",
+  );
+  await db.query(
+    "update public.user_tenants set role='leader' where user_id=$1",
+    [uid(3)],
+  );
+  await denied(
+    () =>
+      mutation("correction-approve", {
+        expectedVersion: 6,
+        sourceVerified: true,
+      }, 3),
+    "FINANCE_DENIED",
+  );
+  await db.query(
+    "update auth.mfa_amr_claims set updated_at=clock_timestamp()-interval '301 seconds' where session_id=$1",
+    [uid(101)],
+  );
+  await denied(
+    () =>
+      mutation("correction-approve", {
+        expectedVersion: 6,
+        sourceVerified: true,
+      }, 1),
+    "MFA_STEP_UP_REQUIRED",
+  );
+  await db.query(
+    "update auth.mfa_amr_claims set updated_at=clock_timestamp() where session_id=$1",
+    [uid(101)],
+  );
+  await denied(
+    () =>
+      mutation("correction-approve", {
+        expectedVersion: 6,
+        sourceVerified: false,
+      }, 1),
+    "FINANCE_SOURCE_REQUIRED",
+  );
+  await db.exec(
+    "create trigger failure before insert on private.finance_events for each row execute function private.test_failure();",
+  );
+  await denied(
+    () =>
+      mutation("correction-approve", {
+        expectedVersion: 6,
+        sourceVerified: true,
+      }, 1),
+    "Synthetic audit outage",
+  );
+  await db.exec("drop trigger failure on private.finance_events;");
+  check(
+    (await state()).effects.length === 0 &&
+      (await state()).account.version === 6,
+    "audit rollback preserves version and no effect",
+  );
+  const approvalKey = uid(seq++);
+  await mutation(
+    "correction-approve",
+    { expectedVersion: 6, sourceVerified: true },
+    1,
+    approvalKey,
+  );
+  await mutation(
+    "correction-approve",
+    { expectedVersion: 6, sourceVerified: true },
+    1,
+    approvalKey,
+  );
+  let d = await state();
+  check(
+    d.account.status === "active" &&
+      d.account.effectiveBalance.amount === "12.50" && d.effects.length === 1,
+    "correction effective, replay one effect",
+  );
+  check(
+    d.account.initialBalance.amount === "0.00" &&
+      d.effects[0].reversedAmount === "0.00",
+    "original preserved and additive reversal linked",
+  );
+  await denied(
+    () =>
+      mutation("correction-approve", {
+        expectedVersion: 6,
+        sourceVerified: true,
+      }, 2),
+    "FINANCE_CONFLICT",
+  );
+  await denied(
+    () => db.exec("update private.finance_balance_effects set amount=8"),
+    "Audit is append-only",
+  );
+  await denied(
+    () => db.exec("delete from private.finance_balance_effects"),
+    "Audit is append-only",
+  );
+  await mutation(
+    "freeze",
+    { expectedVersion: 7, reason: "Synthetic reversal" },
+    1,
+  );
+  await mutation("correction", {
+    expectedVersion: 8,
+    kind: "reversal",
+    sourceRef: "TEST",
+    reason: "Synthetic reversal",
+  });
+  await denied(
+    () => mutation("correction-withdraw", { expectedVersion: 9 }, 2),
+    "FINANCE_DENIED",
+  );
+  await mutation("correction-reject", {
+    expectedVersion: 9,
+    reason: "Check evidence",
+  }, 2);
+  check(
+    (await state()).account.effectiveBalance.amount === "12.50",
+    "rejection no effect",
+  );
+  await mutation("correction", {
+    expectedVersion: 10,
+    kind: "reversal",
+    sourceRef: "TEST",
+    reason: "Synthetic reversal",
+  });
+  await mutation("correction-withdraw", { expectedVersion: 11 });
+  check(
+    (await state()).account.correction.status === "withdrawn",
+    "maker withdrawal retained",
+  );
+  await mutation("correction", {
+    expectedVersion: 12,
+    kind: "reversal",
+    sourceRef: "TEST",
+    reason: "Synthetic reversal",
+  });
+  await mutation("correction-approve", {
+    expectedVersion: 13,
+    sourceVerified: true,
+  }, 2);
+  d = await state();
+  check(
+    d.account.status === "frozen" &&
+      d.account.effectiveBalance.status === "reversed" &&
+      d.account.effectiveBalance.amount === null,
+    "reversal is missing effective value, never zero",
+  );
+  check(
+    d.effects.length === 2 && d.effects[1].reversedAmount === "12.50",
+    "reversal links latest corrected amount",
+  );
+  await denied(
+    () =>
+      mutation("correction", {
+        expectedVersion: 14,
+        kind: "reversal",
+        sourceRef: "TEST",
+        reason: "Double reversal",
+      }),
+    "FINANCE_CONFLICT",
+  );
+  await mutation("correction", {
+    expectedVersion: 14,
+    kind: "correction",
+    amount: "0.00",
+    sourceRef: "TEST",
+    reason: "Verified zero",
+  });
+  await mutation("correction-approve", {
+    expectedVersion: 15,
+    sourceVerified: true,
+  }, 2);
+  d = await state();
+  check(
+    d.account.effectiveBalance.amount === "0.00" &&
+      d.account.status === "active" && d.effects.length === 3,
+    "new verified zero after reversal distinguished",
+  );
+  check(
+    (await db.query(
+      "select count(*)::int n from private.finance_events where to_jsonb(finance_events) ?| array['amount','reason','sourceRef','payload']",
+    )).rows[0].n === 0,
+    "metadata audit redaction",
+  );
+  for (const table of ["finance_corrections", "finance_balance_effects"]) {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      check(
+        !(await db.query(
+          "select has_table_privilege($1,$2,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE') allowed",
+          [role, "private." + table],
+        )).rows[0].allowed,
+        role + " " + table + " default deny",
+      );
+    }
   }
   await db.query(
     "update public.user_tenants set status='blocked' where user_id=$1",

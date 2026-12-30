@@ -4,8 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] Owner production hisoblar/UZS opening UI va ikki shaxsli fresh-MFA approval oqimini review qiladi. Joriy push/deploy/smoke yakunlangan. [Kontrakt](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] Real pilot cutover/source/checker identity/professional review va linked correction/reversal keyingi scope. Fresh47 replay va scoped business backup restore o‘tgan; full Auth/Storage DR acceptance deyilmaydi. FX opening/import/simulator/transactions alohida.
+- [ ] Release CI va production smoke natijalarini qayd etish; keyin owner UI review va haqiqiy pilot sana/manba/checker/professional acceptance. FX opening, transactions/import/ledger/payroll va full Auth/Storage DR alohida.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

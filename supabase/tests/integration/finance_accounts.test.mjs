@@ -379,6 +379,153 @@ try {
     })).status === 403,
     "leader self-approval denied even with MFA",
   );
+  step = "freeze and revoke";
+  assert.equal(
+    (await post(`/finance/accounts/${id}/freeze`, leader, {
+      expectedVersion: 4,
+      reason: "synthetic review",
+    })).status,
+    200,
+  );
+  check(
+    data(await get("/finance/accounts/" + id, maker)).account.status ===
+      "frozen",
+    "freeze retains original balance",
+  );
+  step = "correction and reversal";
+  const cp = `/finance/accounts/${id}/`;
+  const proposal = {
+    expectedVersion: 5,
+    kind: "correction",
+    amount: "1800.25",
+    sourceRef: "CORRECTION-SYNTHETIC",
+    reason: "Synthetic wrong opening",
+  };
+  check(
+    (await post(cp + "correction", maker, { ...proposal, amount: "1.001" }))
+      .status === 422,
+    "correction precision rejected",
+  );
+  assert.equal((await post(cp + "correction", maker, proposal)).status, 200);
+  check(
+    (await post(cp + "correction-approve", alias, {
+      expectedVersion: 6,
+      sourceVerified: true,
+    })).status === 403,
+    "correction requires real fresh MFA",
+  );
+  const results = await Promise.all(
+    [leader, company].map((u) =>
+      post(cp + "correction-approve", u, {
+        expectedVersion: 6,
+        sourceVerified: true,
+      })
+    ),
+  );
+  check(
+    results.filter((r) => r.status === 200).length === 1 &&
+      results.filter((r) => r.status === 409).length === 1,
+    "parallel correction checkers one effect",
+  );
+  let adjusted = data(await get(cp.slice(0, -1), maker));
+  check(
+    adjusted.account.initialBalance.amount === "2500.50" &&
+      adjusted.account.effectiveBalance.amount === "1800.25" &&
+      adjusted.effects.length === 1,
+    "correction preserves original and effective amount",
+  );
+  assert.equal(
+    (await post(cp + "freeze", leader, {
+      expectedVersion: 7,
+      reason: "Synthetic reversal",
+    })).status,
+    200,
+  );
+  assert.equal(
+    (await post(cp + "correction", leader, {
+      expectedVersion: 8,
+      kind: "reversal",
+      sourceRef: "REVERSAL-SYNTHETIC",
+      reason: "Synthetic",
+    })).status,
+    200,
+  );
+  check(
+    (await post(cp + "correction-approve", leader, {
+      expectedVersion: 9,
+      sourceVerified: true,
+    })).status === 403,
+    "correction maker cannot approve even with MFA",
+  );
+  assert.equal(
+    (await post(cp + "correction-withdraw", leader, { expectedVersion: 9 }))
+      .status,
+    200,
+  );
+  assert.equal(
+    (await post(cp + "correction", maker, {
+      expectedVersion: 10,
+      kind: "reversal",
+      sourceRef: "REVERSAL-SYNTHETIC",
+      reason: "Synthetic",
+    })).status,
+    200,
+  );
+  const reversalKey = crypto.randomUUID();
+  assert.equal(
+    (await post(cp + "correction-approve", company, {
+      expectedVersion: 11,
+      sourceVerified: true,
+    }, reversalKey)).status,
+    200,
+  );
+  check(
+    (await post(cp + "correction-approve", company, {
+      expectedVersion: 11,
+      sourceVerified: true,
+    }, reversalKey)).status === 200,
+    "reversal retry idempotent",
+  );
+  adjusted = data(await get(cp.slice(0, -1), maker));
+  check(
+    adjusted.account.status === "frozen" &&
+      adjusted.account.effectiveBalance.amount === null &&
+      adjusted.account.effectiveBalance.status === "reversed" &&
+      adjusted.effects.length === 2,
+    "reversal no effective zero and original intact",
+  );
+  check(
+    (await post(cp + "correction", maker, {
+      expectedVersion: 12,
+      kind: "reversal",
+      sourceRef: "REVERSAL-SYNTHETIC",
+      reason: "Synthetic",
+    })).status === 409,
+    "double reversal denied",
+  );
+  assert.equal(
+    (await post(cp + "correction", maker, {
+      expectedVersion: 12,
+      kind: "correction",
+      amount: "0.00",
+      sourceRef: "ZERO-SYNTHETIC",
+      reason: "Verified zero",
+    })).status,
+    200,
+  );
+  assert.equal(
+    (await post(cp + "correction-approve", company, {
+      expectedVersion: 13,
+      sourceVerified: true,
+    })).status,
+    200,
+  );
+  adjusted = data(await get(cp.slice(0, -1), maker));
+  check(
+    adjusted.account.effectiveBalance.amount === "0.00" &&
+      adjusted.account.status === "active" && adjusted.effects.length === 3,
+    "verified zero after reversal distinct",
+  );
   if (process.argv[3]) {
     step = "browser";
     const { chromium } = await import(process.argv[3]);
@@ -424,9 +571,15 @@ try {
       await page.getByTestId("finance-account-" + id)
         .waitFor();
       check(
-        await page.getByText("2500.50 UZS · 2026-01-01", { exact: true })
+        await page.getByText("0.00 UZS · 2026-01-01", { exact: true })
           .count() === 1,
-        locale + " real browser approved snapshot",
+        locale + " real browser effective snapshot after reversal",
+      );
+      await page.getByTestId("finance-account-" + id).click();
+      await page.getByText("2500.50 UZS", { exact: true }).waitFor();
+      check(
+        await page.getByText("0.00 UZS", { exact: true }).count() === 1,
+        locale + " original and effective balances distinguished",
       );
       check(
         await page.evaluate(() =>
@@ -443,22 +596,9 @@ try {
       await ctx.close();
     }
   }
-  step = "freeze and revoke";
-  assert.equal(
-    (await post(`/finance/accounts/${id}/freeze`, leader, {
-      expectedVersion: 4,
-      reason: "synthetic review",
-    })).status,
-    200,
-  );
-  check(
-    data(await get("/finance/accounts/" + id, maker)).account.status ===
-      "frozen",
-    "freeze retains original balance",
-  );
   assert.equal(
     (await post(`/finance/accounts/${id}/archive`, leader, {
-      expectedVersion: 5,
+      expectedVersion: 14,
     })).status,
     200,
   );

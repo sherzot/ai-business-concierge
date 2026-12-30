@@ -48,6 +48,8 @@ const model = (): FinanceAccount => ({
   status: "draft",
   version: 1,
   opening: null,
+  correction: null,
+  effectiveBalance: null,
   initialBalance: null,
 });
 let a: FinanceAccount;
@@ -61,6 +63,7 @@ beforeEach(() => {
   vi.mocked(accountDetail).mockImplementation(async () => ({
     account: a,
     history: [],
+    effects: [],
   }));
   vi.mocked(mutateAccount).mockResolvedValue({ id, version: 2 });
 });
@@ -234,4 +237,120 @@ describe("accounts workspace", () => {
     );
     expect(accountReceipt).not.toHaveBeenCalled();
   });
+});
+
+it("submits a reversal without an invented zero and preserves original", async () => {
+  a.status = "frozen";
+  a.initialBalance = {
+    amount: "2500.50",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    approvedBy: leader,
+    postedAt: "2026-12-30T00:00:00Z",
+    policyVersion: "finance-accounts-v1",
+  };
+  a.effectiveBalance = {
+    amount: "2500.50",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    status: "posted",
+    effectId: null,
+  };
+  render(<AccountsWorkspace tenantId="a" userId={maker} role="accounting" />);
+  await select();
+  fireEvent.change(screen.getByLabelText("financeAccounts.correctionKind"), {
+    target: { value: "reversal" },
+  });
+  expect(screen.queryByLabelText("financeAccounts.amount")).not
+    .toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("financeAccounts.sourceRef"), {
+    target: { value: "SYNTHETIC" },
+  });
+  fireEvent.change(screen.getByLabelText("financeAccounts.reason"), {
+    target: { value: "Wrong opening" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "financeAccounts.proposeCorrection" }),
+  );
+  await waitFor(() => expect(mutateAccount).toHaveBeenCalled());
+  expect(vi.mocked(mutateAccount).mock.calls[0][1]).toMatchObject({
+    action: "correction",
+    payload: {
+      expectedVersion: 1,
+      kind: "reversal",
+      sourceRef: "SYNTHETIC",
+      reason: "Wrong opening",
+    },
+  });
+  expect(vi.mocked(mutateAccount).mock.calls[0][1].payload).not.toHaveProperty(
+    "amount",
+  );
+});
+it("independent checker requires source confirmation for correction approval", async () => {
+  a.status = "frozen";
+  a.initialBalance = {
+    amount: "2500.50",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    approvedBy: leader,
+    postedAt: "2026-12-30T00:00:00Z",
+    policyVersion: "finance-accounts-v1",
+  };
+  a.correction = {
+    id,
+    kind: "correction",
+    amount: "12.50",
+    sourceRef: "SYNTHETIC",
+    reason: "Error",
+    createdBy: maker,
+    status: "submitted",
+    rejectionReason: null,
+  };
+  render(<AccountsWorkspace tenantId="a" userId={leader} role="leader" />);
+  await select();
+  expect(screen.getByRole("button", { name: "financeAccounts.approve" }))
+    .toBeDisabled();
+  fireEvent.click(screen.getByLabelText("financeAccounts.sourceVerified"));
+  fireEvent.click(
+    screen.getByRole("button", { name: "financeAccounts.approve" }),
+  );
+  await waitFor(() => expect(mutateAccount).toHaveBeenCalled());
+  expect(vi.mocked(mutateAccount).mock.calls[0][1]).toMatchObject({
+    action: "correction-approve",
+    payload: { expectedVersion: 1, sourceVerified: true },
+  });
+});
+it("hides correction approval from its maker even with leader role", async () => {
+  a.status = "frozen";
+  a.initialBalance = {
+    amount: "1.00",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    approvedBy: leader,
+    postedAt: "2026-12-30T00:00:00Z",
+    policyVersion: "finance-accounts-v1",
+  };
+  a.correction = {
+    id,
+    kind: "reversal",
+    amount: null,
+    sourceRef: "TEST",
+    reason: "Error",
+    createdBy: leader,
+    status: "submitted",
+    rejectionReason: null,
+  };
+  a.effectiveBalance = {
+    amount: null,
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    status: "reversed",
+    effectId: id,
+  };
+  render(<AccountsWorkspace tenantId="a" userId={leader} role="leader" />);
+  await select();
+  expect(screen.queryByRole("button", { name: "financeAccounts.approve" })).not
+    .toBeInTheDocument();
+  expect(screen.getAllByText("financeAccounts.reversed").length)
+    .toBeGreaterThan(0);
 });

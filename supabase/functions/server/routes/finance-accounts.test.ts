@@ -167,3 +167,25 @@ Deno.test("anonymous denied; missing provenance cannot be exposed", async () => 
     503,
   );
 });
+Deno.test("correction approval enforces verified MFA before RPC", async () => {
+  const f = fixture(),
+    path = `/finance/accounts/${id}/correction-approve`,
+    p = { expectedVersion: 1, sourceVerified: true };
+  eq((await f.request(path, p)).status, 403);
+  eq(f.calls.length, 0);
+  eq((await f.request(path, p, true)).status, 200);
+  eq(f.calls[0].p_action, "correction-approve");
+});
+Deno.test("correction source and reversal payloads cannot inject authority", async () => {
+  const f = fixture(), path = `/finance/accounts/${id}/correction`;
+  const p = {
+    expectedVersion: 1,
+    kind: "reversal",
+    sourceRef: "SYNTHETIC",
+    reason: "Error",
+  };
+  eq((await f.request(path, { ...p, approvedBy: actor })).status, 422);
+  eq((await f.request(path, { ...p, amount: "0" })).status, 422);
+  eq((await f.request(path, p)).status, 200);
+  eq(f.calls[0].p_actor, actor);
+});

@@ -1,5 +1,74 @@
 import type { Locale } from "./i18n";
 const rows: Record<string, [string, string, string, string]> = {
+  "originalBalance": [
+    "Asl tasdiqlangan qoldiq",
+    "Original approved opening",
+    "Исходный утверждённый остаток",
+    "当初承認残高",
+  ],
+  "effectiveBalance": [
+    "Amaldagi boshlang‘ich qoldiq",
+    "Effective opening balance",
+    "Действующий начальный остаток",
+    "有効な開始残高",
+  ],
+  "reversed": [
+    "Reversal qilingan — amaldagi qoldiq yo‘q",
+    "Reversed — no effective opening",
+    "Сторнировано — действующего остатка нет",
+    "取消済み — 有効残高なし",
+  ],
+  "correction": ["Tuzatish", "Correction", "Исправление", "訂正"],
+  "reversal": ["Reversal", "Reversal", "Сторно", "取消"],
+  "proposeCorrection": [
+    "Tuzatish yoki reversal yuborish",
+    "Submit correction or reversal",
+    "Отправить исправление или сторно",
+    "訂正・取消を申請",
+  ],
+  "correctionKind": [
+    "Amal turi",
+    "Adjustment type",
+    "Тип изменения",
+    "変更種類",
+  ],
+  "correctionHelp": [
+    "Asl yozuv saqlanadi. Boshqa rahbar yangi MFA bilan tasdiqlaydi; manba va sabab majburiy.",
+    "The original stays immutable. A different checker approves with fresh MFA; source and reason are required.",
+    "Оригинал неизменяем. Другой руководитель подтверждает со свежей MFA; нужны источник и причина.",
+    "元記録は不変。別の承認者が最新MFAで承認。根拠と理由が必要です。",
+  ],
+  "effects": [
+    "Qoldiq o‘zgarishlari tarixi",
+    "Opening adjustment history",
+    "История изменений остатка",
+    "開始残高変更履歴",
+  ],
+  "reversedAmount": [
+    "Bekor qilingan oldingi summa",
+    "Reversed prior amount",
+    "Сторнированная сумма",
+    "取消対象額",
+  ],
+  "correction-approve": [
+    "Tuzatish tasdiqlandi",
+    "Adjustment approved",
+    "Изменение утверждено",
+    "変更承認",
+  ],
+  "correction-reject": [
+    "Tuzatish rad etildi",
+    "Adjustment rejected",
+    "Изменение отклонено",
+    "変更却下",
+  ],
+  "correction-withdraw": [
+    "Tuzatish qaytarildi",
+    "Adjustment withdrawn",
+    "Изменение отозвано",
+    "変更取下げ",
+  ],
+
   title: [
     "Hisoblar va qoldiqlar",
     "Accounts and opening balances",

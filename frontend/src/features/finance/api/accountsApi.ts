@@ -24,6 +24,23 @@ export type FinanceAccount = {
     createdBy: string;
     rejectionReason: string | null;
   };
+  correction: null | {
+    id: string;
+    kind: "correction" | "reversal";
+    amount: string | null;
+    sourceRef: string;
+    reason: string;
+    createdBy: string;
+    status: "submitted" | "posted" | "rejected" | "withdrawn";
+    rejectionReason: string | null;
+  };
+  effectiveBalance: null | {
+    amount: string | null;
+    status: "posted" | "reversed";
+    effectId: string | null;
+    currency: "UZS";
+    cutoverDate: string;
+  };
   initialBalance: null | {
     amount: string;
     currency: "UZS";
@@ -32,6 +49,16 @@ export type FinanceAccount = {
     postedAt: string;
     policyVersion: string;
   };
+};
+export type BalanceEffect = {
+  id: string;
+  kind: "correction" | "reversal";
+  amount: string | null;
+  reversedAmount: string | null;
+  approvedBy: string;
+  preparedBy: string;
+  postedAt: string;
+  version: number;
 };
 export type AccountHistory = {
   action: string;
@@ -100,6 +127,28 @@ function account(v: unknown, tenant: string): FinanceAccount {
       b.policyVersion !== "finance-accounts-v1"
     ) fail();
   }
+  if (a.correction !== null) {
+    const c = record(a.correction);
+    if (
+      !uuid(c.id) || !uuid(c.createdBy) ||
+      !["correction", "reversal"].includes(String(c.kind)) ||
+      !(c.kind === "reversal" ? c.amount === null : decimal(c.amount)) ||
+      !text(c.sourceRef, 100) || !text(c.reason) ||
+      !["submitted", "posted", "rejected", "withdrawn"].includes(
+        String(c.status),
+      ) || !(c.rejectionReason === null || text(c.rejectionReason))
+    ) fail();
+  }
+  if (a.effectiveBalance !== null) {
+    const e = record(a.effectiveBalance);
+    if (
+      a.initialBalance === null || e.currency !== "UZS" ||
+      !date(e.cutoverDate) || !(e.effectId === null || uuid(e.effectId)) ||
+      !(e.status === "reversed"
+        ? e.amount === null && uuid(e.effectId)
+        : e.status === "posted" && decimal(e.amount))
+    ) fail();
+  } else if (a.initialBalance !== null) fail();
   return a as unknown as FinanceAccount;
 }
 export async function listAccounts(
@@ -147,7 +196,25 @@ export async function accountDetail(
         !text(h.at, 40) || !Number.isFinite(Date.parse(h.at));
     })
   ) return fail();
-  return { account: a, history: d.history as AccountHistory[] };
+  if (!Array.isArray(d.effects) || d.effects.length > 100) return fail();
+  for (const v of d.effects) {
+    const e = record(v);
+    if (
+      !uuid(e.id) || !uuid(e.approvedBy) || !uuid(e.preparedBy) ||
+      e.approvedBy === e.preparedBy ||
+      !Number.isInteger(e.version) || !text(e.postedAt, 40) ||
+      !Number.isFinite(Date.parse(e.postedAt)) ||
+      !(e.reversedAmount === null || decimal(e.reversedAmount)) ||
+      !(e.kind === "reversal"
+        ? e.amount === null
+        : e.kind === "correction" && decimal(e.amount))
+    ) fail();
+  }
+  return {
+    account: a,
+    history: d.history as AccountHistory[],
+    effects: d.effects as BalanceEffect[],
+  };
 }
 export type AccountMutation = {
   key: string;

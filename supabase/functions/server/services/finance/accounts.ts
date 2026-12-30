@@ -21,6 +21,10 @@ export const accountActions = [
   "cancel",
   "archive",
   "freeze",
+  "correction",
+  "correction-approve",
+  "correction-reject",
+  "correction-withdraw",
 ] as const;
 export function accountPayload(action: string, value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -45,6 +49,10 @@ export function accountPayload(action: string, value: unknown) {
       "sourceRef",
       "note",
     ],
+    correction: ["expectedVersion", "kind", "amount", "sourceRef", "reason"],
+    "correction-approve": ["expectedVersion", "sourceVerified"],
+    "correction-reject": ["expectedVersion", "reason"],
+    "correction-withdraw": ["expectedVersion"],
     approve: ["expectedVersion", "sourceVerified"],
     reject: ["expectedVersion", "reason"],
     freeze: ["expectedVersion", "reason"],
@@ -73,7 +81,22 @@ export function accountPayload(action: string, value: unknown) {
     }
   }
   if (action === "opening") openingAmount(p.amount, "UZS");
-  if (action === "approve" && p.sourceVerified !== true) {
+  if (action === "correction") {
+    if (p.kind === "correction") openingAmount(p.amount, "UZS");
+    else if (p.kind !== "reversal" || "amount" in p) {
+      throw new FinanceValidationError("FINANCE_INVALID_INPUT");
+    }
+    if (
+      typeof p.reason !== "string" || !p.reason.trim() ||
+      p.reason.length > 500 ||
+      typeof p.sourceRef !== "string" || !p.sourceRef.trim() ||
+      p.sourceRef.length > 100
+    ) throw new FinanceValidationError("FINANCE_INVALID_INPUT");
+  }
+  if (
+    ["approve", "correction-approve"].includes(action) &&
+    p.sourceVerified !== true
+  ) {
     throw new FinanceValidationError("FINANCE_SOURCE_REQUIRED");
   }
   return p;

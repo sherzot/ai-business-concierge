@@ -22,6 +22,8 @@ const model = () => ({
   status: "draft",
   version: 1,
   opening: null,
+  correction: null,
+  effectiveBalance: null,
   initialBalance: null,
 });
 const wrap = (data: unknown) => ({
@@ -42,6 +44,13 @@ describe("finance account wire boundary", () => {
     const a = {
       ...model(),
       status: "active",
+      effectiveBalance: {
+        amount: "0.00",
+        currency: "UZS",
+        cutoverDate: "2026-01-01",
+        status: "posted",
+        effectId: null,
+      },
       initialBalance: {
         amount: "0.00",
         currency: "UZS",
@@ -97,7 +106,7 @@ describe("finance account wire boundary", () => {
   );
   it("detail binds requested object and validates history", async () => {
     vi.mocked(apiRequest).mockResolvedValue(
-      wrap({ account: model(), history: [] }),
+      wrap({ account: model(), history: [], effects: [] }),
     );
     expect(
       (await accountDetail("a", id, new AbortController().signal)).account.id,
@@ -132,4 +141,29 @@ describe("finance account wire boundary", () => {
     await expect(accountReceipt("a", id, new AbortController().signal)).rejects
       .toThrow();
   });
+});
+
+it("rejects reversal represented as zero instead of null", async () => {
+  const a = {
+    ...model(),
+    initialBalance: {
+      amount: "5.00",
+      currency: "UZS",
+      cutoverDate: "2026-01-01",
+      approvedBy: actor,
+      postedAt: "2026-12-30T00:00:00Z",
+      policyVersion: "finance-accounts-v1",
+    },
+    effectiveBalance: {
+      amount: "0.00",
+      status: "reversed",
+      effectId: id,
+      currency: "UZS",
+      cutoverDate: "2026-01-01",
+    },
+  };
+  vi.mocked(apiRequest).mockResolvedValue(wrap({ items: [a], next: null }));
+  await expect(listAccounts("a", new AbortController().signal)).rejects.toThrow(
+    "FINANCE_INVALID_RESPONSE",
+  );
 });

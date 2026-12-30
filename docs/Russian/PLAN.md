@@ -4,8 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] Owner review production accounts/UZS opening/independent fresh-MFA approval. Push/deploy/smoke этого release завершены. [Контракт](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] Реальные pilot cutover/source/checker/professional review/linked correction-reversal отдельно. Fresh47 replay/scoped business restore PASS, не full Auth/Storage DR. FX/import/simulator/transactions отдельно.
+- [ ] Записать CI/production smoke, затем owner review UI и реальные pilot дата/источники/checker/professional acceptance. FX openings, transactions/import/ledger/payroll и full Auth/Storage DR отдельно.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.
