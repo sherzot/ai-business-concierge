@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — Local Finance estimator boundary
+
+POST /finance/estimate проверяет Auth subject/session, native_session_active, active DB tenant/membership и platform exclusion. Leader/company_admin/accounting/accountant разрешены, HR/employee/manager/department_head/platform/unknown запрещены. Tenant header проверяется membership; body только amount/currency1024 bytes/3s. No-store, metadata audit fail-closed с server trace без amount/body. После CBU повторная Auth/session/tenant/role проверка. Alias accountant получает только finance; иных grants/RLS/migration нет.
+
+CBU: fixed HTTPS host/currency/date, redirect:error,8s fetch/body timeout,32KiB bound, JSON/currency/rate/nominal/effective-date validation. Asia/Tashkent date. Date-specific response подтверждает prior effective rate; future deny. Не сертификация historical accounting/revaluation. Public evidence cache60s/max8 без private amount/tenant/result, failed-rate/Google fallback нет. Latest — observed within60s, effective date/fetched_at отдельно.
+
+Finance UI: decimal/five currencies/exact UZS/source/rate/nominal/effective/as-of/fetched; UZS без CBU. UZ/EN/RU/JA/mobile/light/dark, explicit estimate. Reset token/user/tenant/role; input/hidden/offline clear, abort/generation guard. Через15s visible result очищается и reauthorize/recalculate, client timeout12s; error не0. Не immediate push revoke.
+
+[STATUS](STATUS.md). Local integration only, no publication.
+
 ## 2026-12-30 — LP и ролевые рабочие столы — реальный локальный frontend
 
 Public LP demo использует только synthetic local data без private Auth/report API. Native рабочие столы используют существующие scoped API через useDashboard/useScopedData; фильтр frontend не заменяет server ACL. Platform admin использует metadata API; unknown/platform role не загружает native dashboard. Изоляция token/user/tenant/role и error/empty сохранены. Finance/planned KPI не выдумываются. Frontend граница выпущена; runtime evidence в STATUS.

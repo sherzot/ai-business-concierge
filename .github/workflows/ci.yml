@@ -52,6 +52,9 @@ jobs:
             supabase/functions/server/services/risk-probe.test.ts \
             supabase/functions/server/services/audit.test.ts \
             supabase/functions/server/services/reporting.test.ts \
+            supabase/functions/server/services/finance/foundation.test.ts \
+            supabase/functions/server/services/finance/cbu.test.ts \
+            supabase/functions/server/routes/finance.test.ts \
             supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/services/resource-access.test.ts \
@@ -91,6 +94,12 @@ jobs:
             supabase/functions/server/services/audit.test.ts \
             supabase/functions/server/services/reporting.ts \
             supabase/functions/server/services/reporting.test.ts \
+            supabase/functions/server/services/finance/foundation.ts \
+            supabase/functions/server/services/finance/foundation.test.ts \
+            supabase/functions/server/services/finance/cbu.test.ts \
+            supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/services/finance/cbu.ts \
+            supabase/functions/server/routes/finance.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -146,6 +155,12 @@ jobs:
             supabase/functions/server/services/audit.test.ts \
             supabase/functions/server/services/reporting.ts \
             supabase/functions/server/services/reporting.test.ts \
+            supabase/functions/server/services/finance/foundation.ts \
+            supabase/functions/server/services/finance/foundation.test.ts \
+            supabase/functions/server/services/finance/cbu.test.ts \
+            supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/services/finance/cbu.ts \
+            supabase/functions/server/routes/finance.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -184,6 +199,12 @@ jobs:
             supabase/functions/server/services/audit.test.ts \
             supabase/functions/server/services/reporting.ts \
             supabase/functions/server/services/reporting.test.ts \
+            supabase/functions/server/services/finance/foundation.ts \
+            supabase/functions/server/services/finance/foundation.test.ts \
+            supabase/functions/server/services/finance/cbu.test.ts \
+            supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/services/finance/cbu.ts \
+            supabase/functions/server/routes/finance.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \

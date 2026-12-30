@@ -9,7 +9,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-023 | Role-Based Workspace | Partial — deployed | Пять native ролей и отдельный platform metadata dashboard в production, scoped API/ACL, real browser59/59 PASS; полный workflow остаётся. |
 | R-024 | Native collaboration | Planned | Внутренние сообщения, объявления, уведомления, согласования; scoped realtime |
 | R-025 | Digital Workplace editors | Planned | Версии/ACL/согласование документов, безопасные таблицы, экспорт/workflow |
-| R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
+| R-026 | Finance A | Partial — local integrated estimator | [FA-01 v0.12](FINANCE_A_POLICY.md): live CBU/Finance UI, tenant-role checks, backend285/frontend251, local9-role checks and5 visual variants; no posting/import/ledger or remote rollout. |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, реальный browser/Auth smoke36/36; enrollment/step-up UI, JIT request/independent approval/revoke и explicit unowned-resource review. Реальный owner mapping, recovery/removal, retention и общий atomic actor/outcome остаются. |

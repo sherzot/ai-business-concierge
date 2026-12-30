@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — Local Finance estimator boundary
+
+POST /finance/estimate verifies native Auth subject/session, native_session_active, active DB tenant/membership and platform exclusion. Allowed: leader/company_admin/accounting/accountant; HR/employee/department_head/manager/platform/unknown denied. Tenant header is membership-checked; identity/role/rate/date never come from body. Strict amount/currency body1024 bytes/3s, no-store and fail-closed metadata audit using server trace, without amounts/body. Auth/session/tenant/role are rechecked after provider fetch. ACCOUNTANT alias gains finance only; no other grants, RLS or migrations.
+
+CBU adapter uses fixed HTTPS host/currency/date, redirect:error,8s fetch/body deadline,32KiB response limit and JSON/currency/rate/nominal/effective-date validation. Server date is Asia/Tashkent. A date-specific provider response establishes prior effective-rate applicability; future rates fail. No historical accounting/revaluation certification. Public evidence cache60s/max8 entries, never private amounts/tenants/results; no failed-rate or Google fallback. Latest means observed within that60s bound, with fetched_at and effective date separate.
+
+Finance UI accepts decimal amount/five currencies, displays exact UZS estimate and source/rate/nominal/effective/as-of/fetched timestamps; UZS needs no CBU call. UZ/EN/RU/JA/mobile/light/dark and explicit estimate disclosure. Keyed token/user/tenant/role reset, input/hidden/offline clearing, abort/generation isolation. Visible results clear and reauthorize/recalculate after15s, client timeout12s; errors never become zero. This is not immediate push revocation.
+
+[STATUS](STATUS.md). Local integration only, no publication.
+
 ## 2026-12-30 — LP and role work desks — real local frontend
 
 Public LP demo uses synthetic local data only, without private Auth/report API calls. Native work desks use existing scoped APIs through useDashboard/useScopedData; frontend role/action filtering never replaces server ACL. Platform admin uses metadata APIs; unknown/platform roles do not mount native dashboard loading. Token/user/tenant/role cache isolation and error/empty states are preserved. No invented finance or planned KPIs. This frontend boundary is deployed; see STATUS for runtime evidence.

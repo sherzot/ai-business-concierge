@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — Local Finance estimator boundary
+
+POST /finance/estimate joriy native Auth subject/session, native_session_active va DB membership/active tenant/platform exclusionni tekshiradi. Faqat leader/company_admin/accounting/accountant; HR/employee/department_head/manager/platform/unknown deny. Tenant header faol membership bilan tekshiriladi, user/role/rate/date bodydan olinmaydi. Strict amount/currency JSON body1024 byte/3s; no-store, server trace bilan metadata-only audit fail-closed; auditda amount/body yo‘q. CBU kutishidan keyin Auth/session/tenant/rol yana tekshiriladi. ACCOUNTANT aliasiga faqat finance permission qo‘shildi; boshqa yangi grant yoki RLS/migration yo‘q.
+
+CBU adapter fixed HTTPS host/date/currency path, redirect:error,8s full fetch/body timeout,32KiB response bound, JSON/currency/rate/nominal/effective-date tekshiruvi. Sana server Asia/Tashkent. Date-specific response bilan prior effective rate qabul qilinadi, future rate rad; bu historical accounting/revaluation sertifikatsiyasi emas. Faqat public rate evidence currency/date bo‘yicha60s cache, ko‘pi bilan8 entry; private amount/tenant/result cache yo‘q, failure yoki Google fallback yo‘q. Latest means latest observed within this60s bound; fetched_at/effective date alohida.
+
+Finance ekranida summa/5 valyuta, exact UZS estimate, source/rate/nominal/effective date/as-of/fetched time; UZS identity CBU talab qilmaydi. UZ/EN/RU/JA, mobile/light/dark va visible estimate disclosure. Token/user/tenant/rol almashganda keyed subtree reset; input change/visibility hidden/offline old outputni tozalaydi, abort/sequence kech javobni rad etadi. Visible natija15sdan keyin tozalanib reauthorize+recalculate qilinadi,12s client timeout; error/deny/provider outage natijani0ga aylantirmaydi. Bu instant push revocation kafolati emas.
+
+[STATUS](STATUS.md). Local integration only, no publication.
+
 ## 2026-12-30 — LP va rol ish stollari — haqiqiy lokal frontend
 
 Public LP demo faqat synthetic lokal ma’lumot: private Auth/report API yo‘q. Native ish stollari useDashboard/useScopedData orqali mavjud scoped APIlardan foydalanadi; frontend rol/action filtri server ACL o‘rnini bosmaydi. Platform admin faqat metadata API; native dashboard unknown/platform rolga yuklanmaydi. Token/user/tenant/rol cache isolation va error/empty mavjud. Finance va planned KPIlar o‘ylab topilmaydi. Frontend chegarasi productionga chiqarildi; runtime dalili STATUSda.

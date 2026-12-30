@@ -4,6 +4,9 @@
 
 ## P0 — 次の review
 
+- [ ] Finance A: owner review of local live CBU Finance estimator; next accounts/write/approval batch needs explicit acceptance and policy/audit/permission contract. Current integration tests complete; bank import/simulator deferred. [Policy](FINANCE_A_POLICY.md).
+- [ ] FA-02: FA-01 回答に基づく permission/maker-checker design が次 scope。G2 accounting fixtures と G4 API/DB/audit/test contract は未完了。
+
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。
 - [ ] G0: target/ADR/docs に関する残りの owner 判断。

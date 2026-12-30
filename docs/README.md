@@ -21,6 +21,7 @@ Bu papkadagi o'zbekcha hujjatlar loyiha uchun canonical manba hisoblanadi. Tarji
 | [adr/ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md) | Significant accepted decisions, not implementation | Qaror o‘zgarganda |
 | [CONNECTIONS.md](CONNECTIONS.md) | Tashqi servislar holati va operatsion setup | Integratsiya o'zgarganda |
 | [AUDIT_KPI_CONTRACT.md](AUDIT_KPI_CONTRACT.md) | Audit actor/redaction va KPI source/availability kontrakti | Audit yoki metric chegarasi o‘zgarganda |
+| [FINANCE_A_POLICY.md](FINANCE_A_POLICY.md) | FA-01 Finance A scope, hisob siyosati loyihasi, qaror holatlari va sign-off | Owner/buxgalter qarori yoki policy versiyasi o‘zgarganda |
 
 `R001_*`, `R002_*` va `R015_*` fayllari tegishli requirement uchun operatsion qo'llanmalardir. `FIRST_PUSH.md` tarixiy Phase 0 qo'llanmasi; kundalik deploy uchun canonical manba emas.
 

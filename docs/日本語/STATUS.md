@@ -1,5 +1,139 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-30 — CBU/Finance release — owner push/deploy 承認
+
+Owner は CBU estimator/Finance UI の GitHub push・production deploy・smoke を承認。41-file release の local-only を解除。Baseline main@0ed7441。PR CI → bright-api backend → main/Netlify frontend → 実 production Auth/CBU/browser smoke → synthetic cleanup。Preflight46 migrations/bright-api80、Netlify6b34bffa35b4504167b9aa63 ready、tasks3/docs2/Inbox4/notifications18/tenants10。SQL/env/provider-secret 変更なし。Local285 backend/251 frontend/45 role checks/5 visual variants 証跡保持、新 release PENDING。
+
+Files: approved41-file Finance release; four-language documentation. Evidence: /tmp/ai-concierge-finance-release-20261230/. Previous backend source kept privately; no credentials in Git.
+
+
+## 2026-12-30 — Finance A — local live CBU estimator・Finance UI
+
+Owner は CBU/local Finance UI/tenant-role checks/tests/docs を承認、push/deploy なし。Baseline main@0ed7441、以前の FA-01/domain work 保持。以前は pure domain のみ。
+
+POST /finance/estimate は Auth subject/session、native_session_active、active DB tenant/membership、platform exclusion を検証。Leader/company_admin/accounting/accountant のみ許可、HR/employee/manager/department_head/platform/unknown 拒否。Tenant header は membership 検証、body は amount/currency1024 bytes/3s のみ。No-store、server trace の metadata audit fail-closed、amount/body なし。CBU 後も Auth/session/tenant/role 再検証。Accountant alias は finance のみ追加、他 grant/RLS/migration なし。
+
+CBU は固定 HTTPS host/currency/date、redirect:error、8s fetch/body timeout、32KiB limit、JSON/currency/rate/nominal/effective-date validation。Asia/Tashkent date。Date-specific response から prior effective rate 適用を確認、future 拒否。Historical accounting/revaluation 認証ではない。Public evidence cache60s/max8、private amount/tenant/result なし、failed-rate/Google fallback なし。Latest は60s以内の観測、effective date/fetched_at は別。
+
+Finance UI: decimal/five currencies/exact UZS/source/rate/nominal/effective/as-of/fetched、UZS は CBU 不要。UZ/EN/RU/JA/mobile/light/dark、estimate 明示。Token/user/tenant/role reset、input/hidden/offline clear、abort/generation guard。Visible result は15s後 clear＋reauthorize/recalculate、client timeout12s。Error は0にしない。Instant push revoke ではない。
+
+VERIFIED local: backend285/285 (263+6 CBU+16 HTTP)、frontend42 files/251/251 (29新規)、full backend/frontend typecheck0、lint/fmt6 files。Vite6.4.3 index-DQpWZKqc.js/index-gPo5NzZX.css、security12 PASS、deploy-env14/14、production audit0 high/critical。Real local Auth/Edge/PostgreSQL/Chromium+public CBU:7 native identity39 checks＋2 platform role6/6、9ロール関連45 check。Leader5 currency、foreign tenant deny、live revoke403/15s clear、audit/session unit。5 locale/theme/mobile variants16/16 PASS、errors/overflow0、dark input screenshot 確認。Production smoke ではない。
+
+診断保持: mock fetch signal type/lint inner declaration 修正。H1/H2/admin aside selector を明確化、select accessibility/dark input color 修正。Repeated company_admin cross-currency UI timeout1件の根本原因は独立確認なし。Scope を leader all-currency＋各 role USD permission/UI に見直した。Native harness39 checks後 admin selector で停止、別 platform6/6 PASS。Split は acceptance-summary.json に明記。Mobile visual は実 hamburger/backdrop navigation で final16/16 PASS。Force-click/gate bypass なし。既存 chunk/dynamic-import/Browserslist warning は残る。
+
+独立 local SQL cleanup: finance-ui Auth/tenants/memberships/docs/tasks/notifications/hints 全0、immutable audit 保持。Owner15 paths hash-preserved。Remote DB/Auth/env/secrets 変更なし。Bank import/simulator/ledger/posting/historical recognition/rounding/closing/real financial storage は対象外。R-026 Partial — local integrated estimator。次は owner local Finance review、後続 accounts/write/approval acceptance。Publication は別承認。
+
+Files: .github/workflows/ci.yml; supabase/functions/server/{index.ts,routes/finance{,.test}.ts,services/finance/cbu{,.test}.ts}; frontend/src/{App.tsx,app/{i18n,financeTranslations}.ts,features/finance/{api/financeApi.ts,pages/FinancePage.tsx,__tests__/{FinancePage.test.tsx,financeApi.test.ts}},styles/workplace.css}; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Existing finance foundation source/tests and all prior work preserved.
+
+Evidence: /tmp/ai-concierge-finance-live-20261230/{backend-verified,backend-types-verified,lint-verified,frontend-verified,frontend-types-verified,build-delivery,security-delivery,deploy-env,audit,browser-native,browser-admin,browser-visual-final}.log; {acceptance-summary,cleanup-proof,browser-native-proof,browser-admin-proof,browser-visual-proof}.json; actual local screenshots. Failed harness attempts retained. Credentials remain outside Git.
+
+
+## 2026-12-30 — Finance A — local development 開始、bank integration 保留
+
+Owner は D-01…D-05 に基づく development を要求し D-06 bank/import を後続にした。限定 local foundation coding を承認。以前の no-code はこの scope では履歴。20決定全完了は隔離 module の前提ではないが posting/real-data/go-live は関連未決事項に従う。D-06 Deferred、D-01…D-05 Partial、14 Open+5 Partial+1 Deferred/0 closed。Bank reconciliation target は維持。
+
+VERIFIED: services/finance/foundation.ts は frozen pilot settings、currency/decimal-string validation、exact BigInt amount×rate/nominal estimate と source/effective-date/fetched_at/nominal、estimated status を実装。128-character bound は rounding policy ではない。Non-terminating decimal は ROUNDING_POLICY_REQUIRED。Float/exponent、unknown currency、missing/wrong source、future rate、invalid date/rate/nominal は拒否。Prior rate は explicit caller applicability 必須だが authorization/live CBU proof ではない。
+
+HTTP/DB/Auth/Storage/Realtime/frontend wiring・CBU feed call なし。Supplied synthetic/validated evidence の pure estimator のみ。Pilot config は全 tenant の grant ではない。Posting/snapshot/revenue なし。Live estimator/UI/tenant API/CBU adapter は次。R-026 Partial — local domain foundation で financial product acceptance ではない。Recognition/rounding/applicability/freshness/privileged audit contract は必要。
+
+VERIFIED local Deno2.1.14: targeted finance12/12; full CI backend list263/263; lint/fmt2 files PASS; full server/index.ts + bright-api/index.ts + finance typecheck0. CI workflow now includes finance tests/quality paths. No new remote CI/build/deploy/browser/DB/CBU acceptance; frontend unchanged. Synthetic rates only, not market quotations. Evidence: /tmp/ai-concierge-finance-foundation-20261230/{tests-final,backend-tests,lint-final,fmt-final,types-final}.log. Initial fetch-time review added impossible-date and millisecond regression coverage before final263/263.
+
+次は read-only estimator tenant/API permission と CBU adapter applicability/freshness/error contract、続いて Finance UI。Bank import/simulator/posting/real finance は別 scope。Push/deploy 承認なし。
+
+Files: supabase/functions/server/services/finance/{foundation,foundation.test}.ts; .github/workflows/ci.yml; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Baseline main@0ed7441, prior FA-01 work preserved, no commit/push/deploy. Checkpoint: /tmp/ai-concierge-finance-foundation-20261230/.
+
+
+## 2026-12-30 — D-05 — platform を主要 financial register に選択
+
+Owner は自社 platform を主要 financial register とし bank statement と照合する方針を承認。Approved platform record が register authority、statement は実 bank movement/reconciliation evidence。Register の silent replacement・duplicate posting はしない。
+
+D-05 partial: object/field mapping、import/sync direction、opening balance、settlement link、conflict reviewer 権限は未決。Review queue/no silent overwrite は design proposal、approver 個人は未選択。15 Open+5 Partial/0 closed、R-026 Planned。次 D-06: first bank/provider、実 statement format、minimal read-only import。提案は bank 対応時 CSV/XLSX upload で pilot reconciliation。Bank API/accounting connector は後続別 scope。Format/provider 承認・R-026 integration acceptance 完了ではない。
+
+Docs-only verification:4 locales/20 decision IDs each,15 Open+5 Partial/0 closed; historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0, app tests/build0. No commit/push/deploy; baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d05-20261230/. Next: D-06 bank/provider and statement format review.
+
+
+## 2026-12-30 — D-04 — 暦年・月次期間・Tashkent を選択
+
+Owner は1月1日–12月31日の暦年、暦月 accounting period、Asia/Tashkent を選択。Period/timezone scope の承認で statutory framework・詳細 recognition/late-import rule の承認ではない。
+
+D-04 partial: effective/recognition/cutoff mapping、late import、close/reopen 権限は accountant review/D-12 待ち。翌月00:00 exclusive boundary、UTC timestamp/local accounting date 分離は detailed-design 提案。16 Open+4 Partial/0 closed、R-026 Planned。次 D-05: account/transaction/invoice/settlement/balance ごとの authority、sync direction、conflict reviewer。Platform register/bank evidence/external accounting は同一 event を再 post しない。
+
+Docs-only verification:4 locales/20 decision IDs each,16 Open+4 Partial/0 closed, historical DEVLOG preserved, local links/git diff --check PASS. Application changes/tests/build0. Baseline main@0ed7441; no commit/push/deploy. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d04-20261230/. Next: owner D-05 source-authority review; earlier professional reviews remain pending.
+
+
+## 2026-12-30 — D-03 — accrual と別 cash-flow 表示を選択
+
+Owner は発生主義 (accrual) と別 cash-flow 表示を明示承認。一つの recognition basis と別の資金移動 report で、利益を変える cash/accrual 切替ではない。Earned income/incurred expense を該当認識期間に帰属し、入出金・AR/AP を分離。
+
+D-03 Partially approved: advance/fee/refund/loan/capital classification、service recognition evidence/date、gross/operating/net は accountant review 待ち。D-01/D-02 follow-up 維持、17 Open+3 Partial/0 closed、R-026 Planned。D-04 提案のみ:1月1日–12月31日、monthly period・quarterly/annual aggregate、Asia/Tashkent。Start inclusive/end exclusive (翌月00:00)。UTC system timestamp と local accounting date を分離。Late import は closed period を黙って変更せず close/reopen は D-12。
+
+Docs verification:4 locales,20 decision IDs each; D-03 partial/D-04 Open; local links and git diff --check PASS. Historical DEVLOG preserved. Application code/config/schema changes0, app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d03-20261230/. Next: owner D-04 period/timezone selection.
+
+
+## 2026-12-30 — D-02 — owner が rate-date policy を承認
+
+Owner 承認: booked UZS は applicable accounting 日に有効な CBU rate、estimator は最新公開かつ現在有効な rate。未公開日は適用を確認した前 rate のみ使用。Historical rate 未確認なら posting block、estimator stale/unavailable。Posted 値は現行 rate で黙って変えない。CBU Date/requested date/fetched_at/nominal を分離。
+
+取引別 recognition date mapping は accountant review 待ち。Timezone/calendar D-04、revaluation・D-09 precision/rounding 未決。D-02 partial 維持:18 Open+2 Partial/0 closed、D-01 framework/reviewer 未決、R-026 Planned。次は D-03 cash vs accrual。提案は accrual income/expense と別 cash-flow view。競合する二つの basis ではなく未承認。
+
+Docs-only:4 locales/20 decision IDs each, historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0; app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-date-20261230/.
+
+
+## 2026-12-30 — D-02 — CBU rate source を承認
+
+Owner は accounting/estimator の CBU source を明示選択。UZS base/accounting/report、UZS/USD/EUR/JPY/RUB、estimator 先/simulator 後を維持。Provider 承認、effective-date/timezone、missing-day/outage、rate type、revaluation、D-09 rounding は未決。D-02 partial、18 Open+2 Partial/0 closed、R-026 Planned。Google 未選択、auto fallback なし。
+
+次は date policy review。提案: accountant review の operation/recognition 日に有効な CBU rate を accounting に使用。Estimator は最新公開かつ現在有効な rate、future-effective の先行適用なし。Requested date/CBU Date/fetched_at/Nominal は別。前回 rate 継続は有効性を確認し通常 non-publication と outage を区別。Historical rate 未確認は posting block、estimator stale/unavailable。Date/failure policy は未承認。
+
+Docs-only: policy/DEVLOG/STATUS/PLAN synchronized in4 locales;20 IDs per policy; local links/git diff --check PASS; app changes/tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-cbu-20261230/. D-01 framework/reviewer remains pending.
+
+
+## 2026-12-30 — D-02 — estimator を先に計画、simulator は後続
+
+Owner は estimator を先に計画し simulator を後続とする順序を承認。Implementation・Google/CBU provider の承認ではない。UZS base/accounting/report・original currency・UZS/USD/EUR/JPY/RUB は維持。FX source/date/review 未決、18 Open+2 Partial/0 closed。
+
+Review 提案: official CBU API。Booked UZS は accountant 承認の effective operation/recognition 日付の有効 rate、estimator は最新公開有効 rate。Rate date/nominal/source/fetched_at を分離。欠落時 unavailable/stale、false real-time・silent Google fallback なし。実 bank conversion/fee は別 evidence。Provider/date は未承認。
+
+Docs-only: four policy summaries, STATUS/DEVLOG/PLAN synchronized;20 decision IDs per locale, local links and git diff --check PASS. Code/schema/config changes0; app tests/build0; no commit/push/deploy. D-01 framework/reviewer pending, R-026 Planned. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-estimator-20261230/. Next: owner selects FX provider/date proposal; accountant recognition/rounding review remains.
+
+
+## 2026-12-30 — D-02 — UZS base/accounting・集約 report を承認
+
+Owner は original-currency 取引、UZS base/accounting・集約 report を承認。UZS/USD/EUR/JPY/RUB 維持。FX source/rate/date/revaluation/rounding 未決、D-02 partial、18 Open+2 Partial/0 closed。Google estimator・what-if simulator は提案のみ、implementation/provider 承認なし。Source/as_of/stale 表示と posted/approved report 非変更を提案。Google accuracy/usage restrictions のため commercial rights/API/currency coverage review が必要。
+
+Docs-only: policy/STATUS/DEVLOG/PLAN synchronized UZ/EN/RU/JA; local links and git diff --check PASS. App tests/build0; no code/config/schema/import/commit/push/deploy. Next: FX source/date and estimator/simulator scope review; D-01 framework/reviewer pending. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + translations.
+
+
+## 2026-12-30 — FA-01 D-02 — UZS/USD/EUR/JPY/RUB を選択
+
+Owner は UZS/USD/EUR/JPY/RUB を選択。Policy v0.3、D-02 owner-01:18 Open＋2 Partial (D-01/D-02)、完全終了0。Base/report currency、account mapping、FX source/type/date/conversion/revaluation、rounding は未決。UZS base/report は提案のみ。実 accounts/transactions の存在は未確認。D-01 framework/reviewer 未決、R-026 Planned。
+
+次は owner が UZS base/report または別案を承認し FX/accountant review。Code/import/push/deploy 承認なし。
+
+Docs checks:4 locales ×20 IDs;18 Open/2 Partial/0 closed,26 policy link targets, prior DEVLOG preserved,15 owner paths preserved, git diff --check PASS. Application code/config/schema changes0; app tests/build0 (docs-only). Baseline main@0ed7441; no commit/push/deploy. Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + translations. Evidence: /tmp/ai-concierge-fa01-d02-20261230/.
+
+## 2026-12-30 — FA-01 D-01 — Uzbekistan service-sector MChJ pilot を選択
+
+Owner が最初の pilot に Uzbekistan の service-sector MChJ を明示承認。Policy v0.2 は v0.1 の20 Open から19 Open＋1 Partially approved、完全終了0。D-01 owner-01 に chat approval/rationale を記録。具体会社/情報、accounting framework、professional reviewer/approval、tax regime、currency/basis/cutover は未選択。D-02 の UZS-only/UZS＋必要 foreign account/multi-currency は提案のみで currency/FX 承認なし。R-026 Planned。
+
+次は D-02: 実 foreign-currency 取引の要否と base/account/report currency を owner と選択し、必要に応じ FX source/time/precision review。D-01 framework/reviewer は未完了。Code/schema/config/remote test/push/deploy なし、既存 owner file 保持。
+
+Docs verification:4 locales/20 decision IDs each,26 policy local link targets,19 Open +1 Partial in each policy, historical DEVLOG suffix preserved,15 user paths preserved; git diff --check PASS. Application tests/build0: docs-only. Baseline main@0ed7441 remains unchanged; no commit.
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence/checkpoint: /tmp/ai-concierge-fa01-d01-20261230/.
+
+## 2026-12-30 — FA-01 — 会計方針・scope draft を local 文書化
+
+Owner は FA-01 会計方針、Finance A scope、要承認決定の文書化を承認。Code/push/deploy は未承認。Baseline main@0ed7441fb4686616d199e4e9fef4e43a4741aa03。以前は target design と chat の作業順のみで、専用 policy/decision register はなかった。
+
+FINANCE_A_POLICY.md v0.1 Draft を作成。完全 Finance A scope と early partial slice、ERP B/payroll/tax/funds 対象外、12 target principle、reviewer 付き20/20 Open 決定、sign-off、10計画 synthetic acceptance scenario、FA-02…FA-12 依存を記録。新 policy-choice approval0。Jurisdiction/currency/basis/provider/rounding/retention/approver は未選択。Drafting 完了、policy approval gate は未完了。R-026 Planned 維持。
+
+VERIFIED docs-only:4 policy/review 文書、各言語20同一 decision ID (80 rows)、canonical10 scenario、26 local link target PASS。既存 user-owned15 path 保持。App code/config/schema diff0、app test/build/DB/remote smoke0 (本 batch 不要)。前回 production snapshot は履歴証跡で新 live check ではない。README index、PLAN/REQUIREMENTS、UZ/EN/RU/JA DEVLOG/STATUS を同期。方向/境界変更なしのため ROADMAP/ARCHITECTURE は未変更。Commit/push/deploy なし。
+
+次は owner/accountant が FA01-D-01…D-07 context/source/cutover、続いて D-08…D-20 controls/acceptance を回答・承認。N/A も理由/承認が必要。後続 FA-02/G4 implementation・real import は別 scope/承認。
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語 review summaries; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-fa01-20261230/{verification,preserved-files}.json.
+
 ## 2026-12-30 — LP・ロール別 dashboard を production に反映
 
 Owner 承認の push/deploy/smoke を完了。以前は新 LP・native/platform dashboard は local のみ。45ファイル release6311e192d56630d95c3e03b44be17e32bafaf016 を [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) で main dd84ec62085358b1fc9e56bfa6469c76d8c05ea5 に merge。Release branch を保持し、無関係な owner diagram、* 2.*、supabase/.branches は維持。以前の local-only/pending 記録は履歴。

@@ -69,6 +69,7 @@ import {
   platformAudit,
 } from "./services/platform-access.ts";
 import { supportAccessRoutes } from "./routes/support-access.ts";
+import { financeRoutes } from "./routes/finance.ts";
 import { ownershipRoutes } from "./routes/ownership.ts";
 import { resourceAuthorization } from "./middleware/resource-authorization.ts";
 import { resolveResourceActor, ResourceAccessError, resourceReadFilter, projectEmployeeProfile, employeeProfileColumns, isTenantManager, type ResourceActor, type WorkResource } from "./services/resource-access.ts";
@@ -780,10 +781,11 @@ const ROLE_ACCESS: Record<string, string[]> = {
   super_admin:   ["admin"],
   sub_admin:     ["admin"],
   // Kompaniya darajasi
-  company_admin: ["reports", "inbox", "tasks", "hr", "docs", "integrations", "settings", "billing", "ai", "knowledge_base"],
-  leader:        ["reports", "inbox", "tasks", "hr", "docs", "integrations", "settings"],
+  company_admin: ["finance", "reports", "inbox", "tasks", "hr", "docs", "integrations", "settings", "billing", "ai", "knowledge_base"],
+  leader:        ["finance", "reports", "inbox", "tasks", "hr", "docs", "integrations", "settings"],
   hr:            ["reports", "inbox", "tasks", "hr", "docs", "settings"],
-  accounting:    ["reports", "docs", "integrations", "billing", "settings"],
+  accounting:    ["finance", "reports", "docs", "integrations", "billing", "settings"],
+  accountant: ["finance"], // Existing role alias: estimator only, no broader grants added.
   department_head: ["reports", "inbox", "tasks", "docs", "settings"],
   manager:       ["reports", "inbox", "tasks", "docs", "settings"],
   employee:      ["inbox", "tasks", "settings"],
@@ -1102,6 +1104,7 @@ const registerRoutes = (prefix: string) => {
 
   app.route(prefix, supportAccessRoutes(supabase));
   app.route(prefix, ownershipRoutes(supabase));
+  app.route(prefix, financeRoutes(supabase));
   app.get(`${prefix}/realtime/access`, async (c) => {
     const ctx = await requireTenant(c);
     if (ctx instanceof Response) return ctx;
