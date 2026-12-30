@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — LP・ロール別ワークデスク — 実際のローカル frontend
+
+Public LP demo は synthetic local data のみで private Auth/report API は呼ばない。Native は useDashboard/useScopedData 経由の既存 scoped API を使い、frontend role/action filter は server ACL を代替しない。Platform admin は metadata API のみ、unknown/platform role は native dashboard を load しない。Token/user/tenant/role 分離と error/empty を維持し finance/planned KPI を捏造しない。Local frontend 境界で remote rollout ではない。
+
+[STATUS](STATUS.md).
+
 ## 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー
 
 20261230025626_ownership_review.sql と GET/POST /ownership/review は有効な native leader/company_admin と fresh MFA が必要。service-only RPC が session liveness・tenant・actor・有効な native recipient membership を確認。owner_id NULL/deleted_at NULL の document/task/Inbox のみ、1リソース・明示 owner・confirmed=true。UUID keyset50件と next sentinel、label/ID/部署/日時のみで body は返さない。row lock/409 で並行上書きを拒否。既存 owner/ACL/部署は維持、task/document row_version を増加。所有者と private metadata-only append-only audit は同一トランザクションで、audit 障害時は owner/version を rollback。metadata/exporter/assignee から推測しない。

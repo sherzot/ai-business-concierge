@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Building2, Activity, MessageSquare, BookOpen, Shield,
   LogOut, Menu, X, PanelLeftClose, PanelLeftOpen, ShieldAlert,
@@ -10,6 +10,7 @@ import { apiRequest } from "../../../shared/lib/apiClient";
 import { ThemeToggle } from "../../../shared/components/ThemeToggle";
 import { useI18n } from "../../../app/providers/I18nProvider";
 import { BrandLockup, BrandMark } from "../../../shared/components/BrandMark";
+import { adminNavigationAllowed } from "../../workplace/roles";
 
 type NavGroup = {
   labelKey?: string;
@@ -155,7 +156,9 @@ function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
 // ─── AdminLayout ──────────────────────────────────────────────────────────────
 export function AdminLayout() {
   const { translate } = useI18n();
-  const { logout, profile } = useAuthContext();
+  const { logout, profile, currentTenant, session } = useAuthContext();
+  const role = currentTenant?.role;
+  const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -164,20 +167,24 @@ export function AdminLayout() {
   const userName = profile?.user?.email ?? "admin";
   const displayName = userName.split("@")[0];
   const collapsed = !sidebarOpen;
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
   useEffect(() => {
+    let active = true;
+    setContactBadge(0);
+    if (role !== "super_admin") return;
     async function fetchBadge() {
       try {
         const contacts = await apiRequest<{ status: string }[]>("/admin/contacts");
-        setContactBadge(
+        if (active) setContactBadge(
           Array.isArray(contacts) ? contacts.filter((c) => c.status === "new").length : 0
         );
-      } catch { /* silent */ }
+      } catch { if (active) setContactBadge(0); }
     }
     fetchBadge();
     const id = setInterval(fetchBadge, 60_000);
-    return () => clearInterval(id);
-  }, []);
+    return () => { active = false; clearInterval(id); };
+  }, [role, session?.access_token]);
 
   const sidebarContent = (
     <>
@@ -198,7 +205,7 @@ export function AdminLayout() {
 
       {/* Nav */}
       <nav className="flex-1 px-2 py-3 overflow-y-auto space-y-4">
-        {NAV_GROUPS.map((group) => (
+        {NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => adminNavigationAllowed(role, item.to)) })).filter((group) => group.items.length).map((group) => (
           <div key={group.labelKey ?? group.items[0]?.to}>
             {group.labelKey && !collapsed && (
               <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
@@ -321,7 +328,7 @@ export function AdminLayout() {
 
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-sm font-semibold text-foreground">
-              {translate("auth.role.super_admin")}
+              {translate(`auth.role.${role}`)}
             </span>
             {contactBadge > 0 && (
               <span className="border-l-2 border-status-danger pl-2 text-xs font-medium text-[var(--status-danger-fg)]">

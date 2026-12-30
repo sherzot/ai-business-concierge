@@ -1,3 +1,31 @@
+## 2026-12-30 — LP/workdesk release — owner push/deploy ruxsati
+
+Owner yangi LP va rolga mos dashboardlarni GitHubga push, production deploy va undan keyingi smoke-test bilan chiqarishni tasdiqladi. Oldingi local-only cheklovi aynan shu45 faylli frontend/docs release uchun bekor. Baseline main@3af9e2f; release branch/PR CI → main/Netlify Git CD → haqiqiy production public va7 rol browser/Auth/API smoke → synthetic cleanup. Backend/schema/env/secret/provider va Telegram activation o‘zgarishi yo‘q. Preflight production46 migrations, bright-api80 oldingi release, Netlify6b34791b237126f3a5ea6f6a; tasks3/docs2/Inbox4/notifications18/tenants10. Lokal dalillar222 tests/51 role checks/4 public variants PASS qayta ishlatiladi; yangi CI/deploy/smoke natijasi PENDING. Unrelated nusxalar/diagrammalar saqlanadi.
+
+Files: approved45-file release; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-ux3-release-20261230/.
+
+## 2026-12-30 — LP va rol ish stollari — haqiqiy lokal frontend
+
+Owner maket o‘rniga haqiqiy frontendni lokalda amalga oshirish va keyin keraksiz maketlarni o‘chirishni tasdiqladi. Baseline main@3af9e2fb4158512374e4dbae8d3801bce2fa4946; oldin LP/native panellar yangi targetga mos emas edi. Ushbu batch lokal: commit, push, deploy yoki remote DB o‘zgarishi bajarilmadi. Oldingi production46 migrations/bright-api80 va Netlify6b34791b237126f3a5ea6f6a ushbu batchning natijasi emas.
+
+Haqiqiy LP: UZ/EN/RU/JA, synthetic ekanligi aniq ko‘rsatilgan klaviaturali besh rol demo, mavjud/qisman/rejadagi capabilitylar, native contact/login CTA, Digital Office preview va security. Public demo private API chaqirmaydi. LP/contact Telegram CTA olib tashlandi; bu backend sunset emas. Local Inter WOFF2 va OFL litsenziyasi qo‘shildi.
+
+Native ish stollari: rahbar, HR, buxgalter, bo‘lim boshlig‘i, xodim va legacy rol aliaslari. Dashboard, Inbox, task va HR manbalari mavjud API orqali; actionlar canAccess bilan filtrlanadi, server ACL vakolat manbai. Metriclar activeTasks, tasksOverdue va metadata.status=review hujjatlari; hujjat jami deb ko‘rsatilmaydi. Previewlar ruxsat etilgan ro‘yxatning bir qismi. Token/user/tenant/rol almashganda scoped state ajratiladi; loading/error/empty/reload mavjud. Soxta revenue, AI task soni, health va list-length company member jami olib tashlandi. Finance/Payroll/Messenger/editorlar Rejada yoki mavjud emas; bu batch ularning backendini yaratmadi.
+
+Super/Sub Admin platform metadata panellari native tenant kontentidan ajratildi. Sub Admin faqat tegishli navigatsiya/metadata va o‘z MFA yo‘lini ko‘radi; kompaniya statusini o‘zgartirish UI va handleri Super Admin bilan cheklangan. Mavjud backend authorization saqlanadi. Super Admin JIT/audit/security yo‘liga ega, doimiy tenant content access yo‘q. Mobil topbar siqilishi tuzatildi, reduced motion/dark/til rejimlari tekshirildi.
+
+Ownerning cleanup ruxsati bilan aynan shu batchda yaratilgan21 design-only fayl (17 SVG, review HTML, manifest, TTF va nusxa OFL) o‘chirildi. Runtime WOFF2/OFL saqlandi. Oldingi user diagrammalari, * 2.* nusxalar, supabase/.branches va tarixiy audit o‘zgarmadi; /tmp runtime screenshotlari tekshiruv dalili bo‘lib qoladi.
+
+VERIFIED lokal: frontend40 files/222 tests PASS, frontend typecheck0; Vite6.4.3 build PASS, build security12 files PASS, deploy-env14/14, production dependency audit0 high/critical. Haqiqiy lokal Supabase Auth/Edge/PostgreSQL va Chromium bilan7 rol51/51 PASS: scoped API bilan metric tengligi, role/native/platform chegaralari, HR manbasi, employee task action, desktop/mobile, dark va EN/RU/JA. Public LP4 til/ekran varianti PASS, private API calls0, Inter yuklandi, overflow0. Bu barcha eski modullarning full E2E testi emas. Dastlabki yakuniy unit commandda synthetic Vite env berilmagani uchun13 suite importda to‘xtadi; env bilan qayta run40/222 PASS. Browser harnessdagi oldingi locale-init muammosi tuzatildi; xato loglari saqlandi. Builddagi mavjud chunk-size/dynamic-import va Browserslist warninglari qolgan.
+
+Cleanup mustaqil SQL read-back: ushbu UX3 synthetic Auth users/tenants/memberships/tasks/docs/Inbox/Realtime hints har biri0; immutable audit saqlandi. Credentials va private payload hujjatga kiritilmadi.
+
+Qolgan/next: owner lokal LP va7 rol ko‘rinishini ko‘rib chiqadi; keyingi birinchi action — feedbackni aniq acceptance bilan ajratish. R-023/R-030 Partial — local; R-031 Planned, faqat public CTA olib tashlandi. To‘liq native onboarding, editor/Messenger/Finance/Payroll va legacy Telegram decommission alohida scope. Push/deploy uchun yangi owner ruxsati kerak.
+
+Files: frontend/src/{App.tsx,app/{i18n,workplaceTranslations}.ts,features/{landing,workplace,reports,admin,auth},styles/{fonts,globals,workplace}.css}; frontend/public/fonts/{inter-variable.woff2,Inter-OFL.txt}; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-20261230/{tests-final,types-delivery,build-delivery,security-delivery,deploy-env,audit,workdesk-delivery,public-review}.log; {workdesk-final-proof,public-proof,cleanup-readback,deleted-mockups}.json; runtime screenshots. Private local evidence, not committed. Build: Node22.18.0 / Vite6.4.3; index-B_MAJHUJ.js, index-B4Blfi2Q.css. Checkpoint: main@3af9e2f, local working tree only; no commit/push/deploy authorization for this batch.
+
 ## 2026-12-30 — JIT/MFA interfeysi va ownership productionga chiqarildi
 
 Owner push/deploy/smoke ruxsati bajarildi. Oldin45 migrations/bright-api79, UI va ownership lokalda edi. Release5a9f2ea32b983bd064c0ca96cd3a9ab6b1fc649a PR17 orqali main’ga3b61e3bce2467f862819bb04e8902b0fdb7112f2 bilan merge qilindi. Release branch saqlandi. Avvalgi local-only/pending qaydlar tarixiy; ushbu entry joriy holat.

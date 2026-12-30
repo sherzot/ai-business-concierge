@@ -6,19 +6,19 @@
 
 | ID | Capability | Status | Acceptance / scope |
 |---|---|---|---|
-| R-023 | Role-Based Workspace | Planned | ロール別ワークスペース・サーバー権限検証 |
+| R-023 | Role-Based Workspace | Partial — local | 5 native role と platform metadata dashboard を既存 scoped API/ACL で local 実装。完全な native workflow は残る。 |
 | R-024 | Native collaboration | Planned | 内製メッセージ、告知、通知、承認・scope付きrealtime |
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations、bright-api80、実 browser/Auth smoke36/36。Enrollment/step-up UI、JIT request/independent approval/revoke、明示 unowned-resource review。実 owner mapping/recovery/removal/retention/共通 atomic actor/outcome は残る。 |
-| R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
-| R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
+| R-030 | Landing UX 3.0 | Partial — local | 4言語の実 LP と synthetic demo を local 実装。Owner review/release は残る。 |
+| R-031 | Telegram sunset | Planned | Public LP/contact CTA のみ削除。Backend dependency retirement は未実施。 |
 
 [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
 
-> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Existing new finance/security/workspace requirements remain Planned.
+> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Status rows above distinguish implemented partial/local capabilities from planned scope.
 
 このドキュメントはプロジェクトの要件と今後の方向性を定義します。新機能を追加する際はこのドキュメントを参照してください。
 

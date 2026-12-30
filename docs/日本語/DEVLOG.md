@@ -1,3 +1,31 @@
+## 2026-12-30 — LP/workdesk release — owner push/deploy 承認
+
+Owner は新 LP・ロール別 dashboard の GitHub push、production deploy、deploy 後 smoke を承認した。前回 local-only 制限はこの45ファイル frontend/docs release に限り解除。Baseline main@3af9e2f。Release branch/PR CI → main/Netlify Git CD → 実 production public・7-role browser/Auth/API smoke → synthetic cleanup。Backend/schema/env/secret/provider と Telegram activation は変更しない。Preflight46 migrations、既存 bright-api80、Netlify6b34791b237126f3a5ea6f6a、tasks3/docs2/Inbox4/notifications18/tenants10。検証済 local222 tests/51 role checks/4 public variants PASS を再利用。新 CI/deploy/smoke は PENDING。無関係な複製・diagram は保持。
+
+Files: approved45-file release; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-ux3-release-20261230/.
+
+## 2026-12-30 — LP・ロール別ワークデスク — 実際のローカル frontend
+
+オーナーは独立したモックではなく実際の frontend をローカル実装し、不要なモックを削除することを承認した。Baseline main@3af9e2fb4158512374e4dbae8d3801bce2fa4946。この batch で commit/push/deploy・remote DB 変更は実施していない。Production46 migrations/bright-api80、Netlify6b34791b237126f3a5ea6f6a は前回リリースの状態。
+
+実際の LP は UZ/EN/RU/JA、synthetic と明記した5ロールのキーボード対応 demo、利用可能/一部/計画中の表示、native contact/login CTA、Digital Office preview、security を実装。Public demo は private API を呼ばない。LP/contact の Telegram CTA を削除したが backend sunset は未実施。ローカル Inter WOFF2 と OFL license を追加。
+
+Native ワークデスクは leader/HR/accounting/department head/employee と既存 alias に対応。既存 dashboard/Inbox/tasks/HR API がデータ源。canAccess は操作表示のフィルターで、server ACL が権限の根拠。指標は activeTasks/tasksOverdue と metadata.status=review の文書数であり、文書総数ではない。Preview は許可されたリストの一部。token/user/tenant/role 変更で scoped state を分離し loading/error/empty/reload を表示。架空の revenue/AI task count/health、リスト長から推定した member total を削除。Finance/Payroll/Messenger/editor は計画中または利用不可で、その backend は追加していない。
+
+Super/Sub Admin は native tenant content から分離した platform metadata 画面。Sub Admin の navigation を制限し own MFA は維持。会社 status 変更 UI/handler は Super Admin のみ。既存 server authorization は維持。Super Admin は JIT/audit/security に移動できるが恒久的 tenant content access はない。Mobile header の圧迫を修正し reduced motion/dark/言語表示を確認。
+
+オーナー承認に従い、この batch 作成の design-only21ファイルのみ削除した。17 SVG、review HTML、manifest、TTF、複製 OFL。Runtime WOFF2/OFL は保持。既存 owner diagram、* 2.*、supabase/.branches、過去 audit は変更なし。/tmp screenshot は検証証跡として保持。
+
+VERIFIED local: frontend40 files/222 tests PASS、typecheck0、Vite6.4.3 build PASS、security12 files PASS、deploy-env14/14、production dependency audit0 high/critical。実際の local Supabase Auth/Edge/PostgreSQL と Chromium で7ロール51/51 PASS: scoped API と指標一致、native/platform 境界、HR、employee task action、desktop/mobile、dark、EN/RU/JA。Public LP4言語/画面 variant PASS、private API calls0、Inter load、overflow0。既存全 module の full E2E ではない。最初の最終 unit command は synthetic Vite env 未設定で13 suite が import 時に停止し、修正後40/222 PASS。以前の browser harness locale-init を修正し失敗ログも保持。既存 chunk-size/dynamic-import・Browserslist warning は残る。
+
+独立 SQL cleanup read-back: UX3 synthetic Auth users/tenants/memberships/tasks/docs/Inbox/Realtime hints は全て0。Immutable audit は保持。文書に credentials/private payload は含めない。
+
+次は owner が local LP と7ロールを確認し、feedback を明確な acceptance criteria にする。R-023/R-030 Partial — local。R-031 Planned、public CTA のみ削除済み。完全な native onboarding、editors/Messenger/Finance/Payroll、Telegram retirement は別 scope。Push/deploy は新たな owner 承認が必要。
+
+Files: frontend/src/{App.tsx,app/{i18n,workplaceTranslations}.ts,features/{landing,workplace,reports,admin,auth},styles/{fonts,globals,workplace}.css}; frontend/public/fonts/{inter-variable.woff2,Inter-OFL.txt}; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-20261230/{tests-final,types-delivery,build-delivery,security-delivery,deploy-env,audit,workdesk-delivery,public-review}.log; {workdesk-final-proof,public-proof,cleanup-readback,deleted-mockups}.json; runtime screenshots. Private local evidence, not committed. Build: Node22.18.0 / Vite6.4.3; index-B_MAJHUJ.js, index-B4Blfi2Q.css. Checkpoint: main@3af9e2f, local working tree only; no commit/push/deploy authorization for this batch.
+
 ## 2026-12-30 — JIT/MFA UI・ownership を production に反映
 
 承認された push/deploy/smoke 完了。以前は45 migrations/bright-api79、UI/ownership はローカルのみ。Release5a9f2ea32b983bd064c0ca96cd3a9ab6b1fc649a を PR17 で main3b61e3bce2467f862819bb04e8902b0fdb7112f2 に merge。release branch 保持。以前の local-only/pending 記載は履歴で、本 entry が現状。

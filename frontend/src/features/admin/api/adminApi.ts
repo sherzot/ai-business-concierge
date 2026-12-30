@@ -5,6 +5,7 @@ export type CompanyStatus = "pending_approval" | "active" | "suspended" | "block
 export type Company = {
   id: string;
   name: string;
+  plan?: string | null;
   status: CompanyStatus;
   legal_form: "yatt" | "llc" | "jsc" | "other" | null;
   stir: string | null;

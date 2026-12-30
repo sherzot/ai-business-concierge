@@ -7,6 +7,8 @@ import {
 import { staggerContainer, staggerItem } from "../../../shared/lib/motionVariants";
 import { Pagination, paginateArray } from "../../../shared/components/Pagination";
 import { getAdminCompanies, updateCompanyStatus, Company, CompanyStatus } from "../api/adminApi";
+import { useAuthContext } from "../../auth/context/AuthContext";
+import { useI18n } from "../../../app/providers/I18nProvider";
 
 const STATUS_LABELS: Record<CompanyStatus, string> = {
   pending_approval: "Kutilmoqda",
@@ -80,6 +82,9 @@ function BlockReasonModal({
 }
 
 export function AdminCompaniesPage() {
+  const { currentTenant } = useAuthContext();
+  const { translate } = useI18n();
+  const canWrite = currentTenant?.role === "super_admin";
   const [companies, setCompanies]   = useState<Company[]>([]);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState<string | null>(null);
@@ -107,6 +112,7 @@ export function AdminCompaniesPage() {
   useEffect(() => { load(); }, [load]);
 
   const changeStatus = async (id: string, status: "active" | "suspended" | "blocked", reason?: string) => {
+    if (!canWrite) return;
     setUpdating(id);
     setBlockTarget(null);
     try {
@@ -293,7 +299,7 @@ export function AdminCompaniesPage() {
                       <span className="flex items-center gap-1"><Phone size={11} /> {c.contact_phone}</span>
                     )}
                     <span className="flex items-center gap-1">
-                      <Users size={11} /> {c.member_count} xodim
+                      <Users size={11} /> {c.member_count} {translate("workplace.memberships")}
                     </span>
                     <span>Qo'shildi: {formatDate(c.created_at)}</span>
                   </div>
@@ -353,7 +359,7 @@ export function AdminCompaniesPage() {
                   )}
 
                   {/* Actions */}
-                  <div className="flex flex-wrap gap-2">
+                  {canWrite && <div className="flex flex-wrap gap-2">
                     {c.status === "pending_approval" && (
                       <button
                         disabled={updating === c.id}
@@ -404,7 +410,7 @@ export function AdminCompaniesPage() {
                         {updating === c.id ? "..." : "Blokdan chiqarish"}
                       </button>
                     )}
-                  </div>
+                  </div>}
                 </div>
               )}
             </motion.div>
@@ -425,7 +431,7 @@ export function AdminCompaniesPage() {
       )}
 
       {/* Block reason modal */}
-      {blockTarget && (
+      {canWrite && blockTarget && (
         <BlockReasonModal
           onConfirm={(reason) => changeStatus(blockTarget, "blocked", reason)}
           onCancel={() => setBlockTarget(null)}

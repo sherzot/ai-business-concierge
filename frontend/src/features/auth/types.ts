@@ -1,10 +1,11 @@
 export type UserRole =
-  | "super_admin"      // Platforma admin (barcha tenantlarni ko'radi)
-  | "sub_admin"        // Platforma yordamchi admin (super_admin bilan teng huquq)
+  | "super_admin"      // Platform metadata; confidential content requires approved JIT
+  | "sub_admin"        // Companies/health read and own MFA; no tenant content grant
   | "company_admin"    // Kompaniya to'liq admin (billing, hr, ai, kb)
   | "leader"           // Kompaniya rahbari (company_admin alias, legacy)
   | "hr"               // Kadrlar bo'limi
   | "accounting"       // Buxgalteriya
+  | "accountant"       // Existing backend accounting alias
   | "department_head"  // Bo'lim boshlig'i
   | "manager"          // Menejer (department_head alias)
   | "employee";        // Xodim (cheklangan kirish)

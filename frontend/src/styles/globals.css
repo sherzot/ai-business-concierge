@@ -3,6 +3,7 @@
 @import './theme.css';
 @import './theme-indigo-slate.css';
 @import './editorial.css';
+@import './workplace.css';
 
 .security-input {
   display: block;
