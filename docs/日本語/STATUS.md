@@ -1,5 +1,11 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-29 — Release CI — Hono major drift 修正
+
+CI52576593044 で JSON-body diagnostic119件。バージョン未固定 npm:hono が Hono5.0.6 を取得し、ローカル検証の4.13.3と不一致。Tracked Hono imports を npm:hono@4.13.3 に固定。ローカル full check0、Deno242/242、quality47 PASS。Hono5移行ではなく検証済み runtime の固定。Production44/v78、schema/data と v78 source backup 済み。Green CI まで deploy しない。
+
+Files: Hono imports in server/index.ts, middleware/{auth,tenant,resource-authorization}.ts, routes/{hr-candidate,risk-scan,support-access}.ts, services/{api-response{,.test},audit.test,resource-access.test}.ts; four-language DEVLOG/STATUS. Previous user duplicates are preserved.
+
 ## 2026-12-29 — G1-07 release — push/deploy 承認
 
 所有者が G1-07 audit/redaction/KPI と backend typecheck 修正の GitHub push、production deploy、smoke-test を承認。この release について以前の local-only 制限を解除。CI/preview -> private schema/data backup -> main/Netlify frontend guards -> audit migration1件 -> bright-api -> authenticated smoke と fixture cleanup。ローカル evidence: full check0,Deno242,frontend164,pgTAP159,Auth42/WS28/JIT40/Storage6。Production preflight ACTIVE_HEALTHY、44 migrations、bright-api78、business counts3 tasks/2 documents/4 Inbox/15 notifications。Rollout は PENDING、結果は新規記録に追記。

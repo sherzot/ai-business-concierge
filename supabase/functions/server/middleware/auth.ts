@@ -8,7 +8,7 @@
  *   });
  */
 
-import type { Context, Next } from "npm:hono";
+import type { Context, Next } from "npm:hono@4.13.3";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 
 const SB_URL = Deno.env.get("SB_URL") ?? Deno.env.get("SUPABASE_URL") ?? "";

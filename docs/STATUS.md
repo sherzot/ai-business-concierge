@@ -1,5 +1,11 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-29 — Release CI — Hono major drift tuzatildi
+
+CI52576593044 full typecheck’da119 JSON body diagnostic bilan to‘xtadi: versiyasiz npm:hono yangi Hono5.0.6 ni olgan, lokal tekshirilgan graph esa4.13.3 edi. Barcha tracked Hono importlari npm:hono@4.13.3 ga mahkamlandi. Lokal full entrypoint check0, Deno242/242 va quality47 PASS. Bu Hono5 migratsiyasi emas, tekshirilgan runtime’ni takrorlanadigan qilish. Production hali44/v78; backup schema/data va v78 source olindi. CI qayta tekshirilmaguncha deploy yo‘q.
+
+Files: Hono imports in server/index.ts, middleware/{auth,tenant,resource-authorization}.ts, routes/{hr-candidate,risk-scan,support-access}.ts, services/{api-response{,.test},audit.test,resource-access.test}.ts; four-language DEVLOG/STATUS. Previous user duplicates are preserved.
+
 ## 2026-12-29 — G1-07 release — push/deploy ruxsati
 
 Owner G1-07 audit/redaction/KPI va backend typecheck tuzatishlarini GitHubga push, production deploy va smoke-test bilan chiqarishni tasdiqladi. Oldingi local-only cheklovi aynan shu release uchun bekor. Release branch CI/preview -> private schema/data backup -> main/Netlify frontend guards -> bitta audit migration -> bright-api -> authenticated smoke va fixture cleanup. Full backend typecheck0, Deno242, frontend164, pgTAP159, local Auth42/WS28/JIT40/Storage6 oldingi tekshirilgan dalillar. Production preflight ACTIVE_HEALTHY,44 migrations,bright-api78; business counts3 tasks/2 documents/4 Inbox/15 notifications. Natijalar hali PENDING; yakunda yangi entry bilan qayd etiladi.

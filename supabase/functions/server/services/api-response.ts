@@ -1,4 +1,4 @@
-import type { Context } from "npm:hono";
+import type { Context } from "npm:hono@4.13.3";
 
 export function apiSuccess(
   c: Pick<Context, "json">,

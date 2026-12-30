@@ -1,5 +1,11 @@
 # Development Log — AI Business Concierge
 
+## 2026-12-29 — Release CI — Hono major drift fixed
+
+CI52576593044 stopped with119 JSON-body diagnostics: unversioned npm:hono resolved Hono5.0.6, while the locally verified graph used4.13.3. All tracked Hono imports now pin npm:hono@4.13.3. Local full entrypoint check0, Deno242/242 and quality47 PASS. This stabilizes the verified runtime rather than migrating to Hono5. Production remains44/v78; schema/data and v78 source backups obtained. Deployment waits for a green rerun.
+
+Files: Hono imports in server/index.ts, middleware/{auth,tenant,resource-authorization}.ts, routes/{hr-candidate,risk-scan,support-access}.ts, services/{api-response{,.test},audit.test,resource-access.test}.ts; four-language DEVLOG/STATUS. Previous user duplicates are preserved.
+
 ## 2026-12-29 — G1-07 release — push/deploy authorized
 
 The owner authorized publishing G1-07 audit/redaction/KPI and backend typecheck fixes to GitHub and production, followed by smoke tests. Previous local-only restrictions are superseded for this release. Release CI/preview -> private schema/data backup -> main/Netlify frontend guards -> single audit migration -> bright-api -> authenticated smoke and fixture cleanup. Retained local evidence: full check0,Deno242,frontend164,pgTAP159,Auth42/WS28/JIT40/Storage6. Production preflight ACTIVE_HEALTHY,44 migrations,bright-api78; business counts3 tasks/2 documents/4 Inbox/15 notifications. Rollout outcomes PENDING; a new entry will record them.

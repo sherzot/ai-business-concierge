@@ -1,6 +1,6 @@
 import { apiSuccess } from "./services/api-response.ts";
-import { Hono } from "npm:hono";
-import { cors } from "npm:hono/cors";
+import { Hono } from "npm:hono@4.13.3";
+import { cors } from "npm:hono@4.13.3/cors";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 import { Webhook } from "npm:svix@1.17.0";
 import { logRequest, logAI, logError, truncate } from "../_shared/logging.ts";

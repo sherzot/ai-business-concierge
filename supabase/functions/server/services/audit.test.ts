@@ -1,4 +1,4 @@
-import { Hono } from "npm:hono";
+import { Hono } from "npm:hono@4.13.3";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 import {
   appendAudit,

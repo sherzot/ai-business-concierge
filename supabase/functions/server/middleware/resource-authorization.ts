@@ -1,5 +1,5 @@
 import { appendAudit } from "../services/audit.ts";
-import type { Context, Next } from "npm:hono";
+import type { Context, Next } from "npm:hono@4.13.3";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 import {
   canManageResource,
