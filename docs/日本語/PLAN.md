@@ -1,10 +1,10 @@
 # AI Business Concierge — Active Plan
 
-> 2026-12-30: 実 LP・ロール別ワークデスクは local 実装済み。Push/deploy なし。[STATUS](STATUS.md), [BUSINESS_OS_DESIGN](../BUSINESS_OS_DESIGN.md)。
+> 2026-12-30: LP・role dashboard は production。PR18/Netlify6b34be2a17f35e9e3212f10e、smoke59/59 +16/16 +4 public variants PASS。 [STATUS](STATUS.md).
 
 ## P0 — 次の review
 
-- [ ] Owner が localhost:5173 で LP・7ロールを確認し、feedback を acceptance criteria にする。Local 実装/test は完了、release は別承認。
+- [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。
 - [ ] G0: target/ADR/docs に関する残りの owner 判断。
 

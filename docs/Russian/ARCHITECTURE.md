@@ -2,7 +2,7 @@
 
 ## 2026-12-30 — LP и ролевые рабочие столы — реальный локальный frontend
 
-Public LP demo использует только synthetic local data без private Auth/report API. Native рабочие столы используют существующие scoped API через useDashboard/useScopedData; фильтр frontend не заменяет server ACL. Platform admin использует metadata API; unknown/platform role не загружает native dashboard. Изоляция token/user/tenant/role и error/empty сохранены. Finance/planned KPI не выдумываются. Это локальная frontend граница, не remote rollout.
+Public LP demo использует только synthetic local data без private Auth/report API. Native рабочие столы используют существующие scoped API через useDashboard/useScopedData; фильтр frontend не заменяет server ACL. Platform admin использует metadata API; unknown/platform role не загружает native dashboard. Изоляция token/user/tenant/role и error/empty сохранены. Finance/planned KPI не выдумываются. Frontend граница выпущена; runtime evidence в STATUS.
 
 [STATUS](STATUS.md).
 

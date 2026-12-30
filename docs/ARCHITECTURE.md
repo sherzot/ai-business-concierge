@@ -2,7 +2,7 @@
 
 ## 2026-12-30 — LP va rol ish stollari — haqiqiy lokal frontend
 
-Public LP demo faqat synthetic lokal ma’lumot: private Auth/report API yo‘q. Native ish stollari useDashboard/useScopedData orqali mavjud scoped APIlardan foydalanadi; frontend rol/action filtri server ACL o‘rnini bosmaydi. Platform admin faqat metadata API; native dashboard unknown/platform rolga yuklanmaydi. Token/user/tenant/rol cache isolation va error/empty mavjud. Finance va planned KPIlar o‘ylab topilmaydi. Bu lokal frontend chegarasi, remote rollout emas.
+Public LP demo faqat synthetic lokal ma’lumot: private Auth/report API yo‘q. Native ish stollari useDashboard/useScopedData orqali mavjud scoped APIlardan foydalanadi; frontend rol/action filtri server ACL o‘rnini bosmaydi. Platform admin faqat metadata API; native dashboard unknown/platform rolga yuklanmaydi. Token/user/tenant/rol cache isolation va error/empty mavjud. Finance va planned KPIlar o‘ylab topilmaydi. Frontend chegarasi productionga chiqarildi; runtime dalili STATUSda.
 
 [STATUS](STATUS.md).
 

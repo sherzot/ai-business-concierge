@@ -2,7 +2,7 @@
 
 ## 2026-12-30 — LP・ロール別ワークデスク — 実際のローカル frontend
 
-Public LP demo は synthetic local data のみで private Auth/report API は呼ばない。Native は useDashboard/useScopedData 経由の既存 scoped API を使い、frontend role/action filter は server ACL を代替しない。Platform admin は metadata API のみ、unknown/platform role は native dashboard を load しない。Token/user/tenant/role 分離と error/empty を維持し finance/planned KPI を捏造しない。Local frontend 境界で remote rollout ではない。
+Public LP demo は synthetic local data のみで private Auth/report API は呼ばない。Native は useDashboard/useScopedData 経由の既存 scoped API を使い、frontend role/action filter は server ACL を代替しない。Platform admin は metadata API のみ、unknown/platform role は native dashboard を load しない。Token/user/tenant/role 分離と error/empty を維持し finance/planned KPI を捏造しない。この frontend 境界は deploy 済み。Runtime 証跡は STATUS。
 
 [STATUS](STATUS.md).
 

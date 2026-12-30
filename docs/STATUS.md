@@ -1,5 +1,27 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-30 — LP va rol dashboardlari productionga chiqarildi
+
+Owner push/deploy/smoke ruxsati bajarildi. Oldin LP va native/platform dashboardlar faqat lokalda edi.45-faylli release6311e192d56630d95c3e03b44be17e32bafaf016 [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) orqali main’ga dd84ec62085358b1fc9e56bfa6469c76d8c05ea5 bilan merge qilindi. Release branch saqlandi; unrelated owner diagrammalari, * 2.* nusxalar va supabase/.branches o‘zgarmadi. Avvalgi local-only/pending qaydlar tarixiy.
+
+Production: UZ/EN/RU/JA LP, aniq synthetic public role demo, native contact/login, haqiqiy task/Inbox/HR manbali5 native ish stoli va alohida Super/Sub Admin metadata dashboardlari. Server ACL vakolat manbai; Finance/Payroll/Messenger/editorlar hali Rejada. Public Telegram CTA olib tashlandi, backend sunset bajarilmadi. Font OFL shartlari saqlanib, bitta trailing whitespace tozalandi. Backend/schema/env/secret/provider yoki Telegram activation o‘zgarishi yo‘q: Supabase46 migrations, bright-api80 ACTIVE/verify_jwt=false qayta tasdiqlandi.
+
+GitHub [PR CI52709863134](https://github.com/sherzot/ai-business-concierge/actions/runs/52709863134) va [main CI52710342261](https://github.com/sherzot/ai-business-concierge/actions/runs/52710342261) SUCCESS: frontend40 files/222/222, Deno251/251, focused PGlite75/75, full frontend/backend typecheck0, fmt/check/lint, deploy-env14/14, production audit0 high/critical, build/security12 files PASS. O‘zgarmagan lokal51-role-check va oldingi pgTAP dalillari qayta ishlatildi; yangi full DB replay da’vo qilinmaydi.
+
+[Netlify production6b34be2a17f35e9e3212f10e](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b34be2a17f35e9e3212f10e) ready/published2026-12-30T08:18:15.657Z, commitdd84ec6, Git CD/manual_deploy=false,27s; secrets scan87612 files/matches0. Old deploy6b34791b237126f3a5ea6f6a. Live index-BUgLf660.js / index-Duik9eNc.css. Keyingi docs-only commit application artifactni o‘zgartirmaydi.
+
+Production smoke:16/16 route/asset/CSP/HSTS/endpoint-isolation/no-secret/health checks PASS. Public LP4 locale/theme/viewport variants PASS, private API calls0, Inter yuklandi, runtime errors0/overflow0. Haqiqiy Chromium/Supabase Auth/Edge/PostgreSQL bilan7 rol59/59 PASS: role sarlavhalari, scoped APIga teng3 metric, authorized task, employee private-task isolation, HR directory, foreign-tenant/native-platform deny, admin metadata-only endpointlar va Sub menu chegarasi; desktop1440×1000/mobile390×844, employee dark EN/RU/JA va native task navigation. Production mobile screenshot ko‘rildi. Bu barcha eski modul/JIT/provider/mutationlarning full E2E regressiyasi emas; yangi company-status UI guard unit test bilan tekshirilgan.
+
+Retained diagnostics: preview addInitScript Netlify sandbox iframe’da localStorage SecurityError berdi; helper asosiy oynaga cheklangach4 variant PASS. Birinchi artifact smoke umumiy alphabet substringini synthetic project-ref deb topdi; mavjud endpoint extractor bilan final16/16 PASS. Birinchi role run /dashboard denial uchun403 kutdi; amaldagi requireTenant kontrakti401 bo‘lgani sabab kutilma moslashtirildi, final59/59 PASS. Bular harness tuzatishlari, application kodida release’dan keyingi patch yo‘q; muvaffaqiyatsiz log/prooflar saqlandi. Existing chunk/dynamic-import/Browserslist warninglar qolgan.
+
+Cleanup mustaqil SQL bilan tasdiqlandi: ikki urinishdagi jami14 synthetic Auth user,4 tenant va ularga tegishli memberships/employee_profiles/tasks/docs/chunks/Inbox/notifications/Realtime hints qoldig‘i0. Immutable audit saqlandi. Yakuniy haqiqiy business counts preflightga teng: tasks3/docs2/Inbox4/notifications18/tenants10. Credentials/private payload hujjatga yozilmadi.
+
+R-023/R-030 Partial — deployed; to‘liq native onboarding/workflow, Messenger/editor/Finance/Payroll qolgan. R-031 Planned, faqat public CTA retirement chiqarilgan. Next action: owner production LP va rol ekranlarini review qiladi, feedbackni keyingi acceptancega aylantiradi; G1 recovery/legacy mapping/retention va G2/G3/G4 backlog [PLAN](PLAN.md)da. Yangi scope alohida ruxsat bilan.
+
+Files: approved45-file frontend/docs release in PR18; closeout docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-release-20261230/{pr-ci,main-ci,preview-public-final,production-public,production-workdesks-final,artifact-verified}.log; {deploy-proof,artifact-proof,public-proof,workdesk-final-proof,cleanup-proof,committed-manifest,preserved-files}.json; production screenshots. Failed harness logs/proofs retained; no credentials in Git.
+
 ## 2026-12-30 — LP/workdesk release — owner push/deploy ruxsati
 
 Owner yangi LP va rolga mos dashboardlarni GitHubga push, production deploy va undan keyingi smoke-test bilan chiqarishni tasdiqladi. Oldingi local-only cheklovi aynan shu45 faylli frontend/docs release uchun bekor. Baseline main@3af9e2f; release branch/PR CI → main/Netlify Git CD → haqiqiy production public va7 rol browser/Auth/API smoke → synthetic cleanup. Backend/schema/env/secret/provider va Telegram activation o‘zgarishi yo‘q. Preflight production46 migrations, bright-api80 oldingi release, Netlify6b34791b237126f3a5ea6f6a; tasks3/docs2/Inbox4/notifications18/tenants10. Lokal dalillar222 tests/51 role checks/4 public variants PASS qayta ishlatiladi; yangi CI/deploy/smoke natijasi PENDING. Unrelated nusxalar/diagrammalar saqlanadi.

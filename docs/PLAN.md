@@ -1,10 +1,10 @@
 # AI Business Concierge — faol reja
 
-> 2026-12-30: LP va rol ish stollari lokalda amalga oshirildi; push/deploy yo‘q. [STATUS](STATUS.md), [BUSINESS_OS_DESIGN](BUSINESS_OS_DESIGN.md).
+> 2026-12-30: LP va rol dashboardlari productionda; PR18/Netlify6b34be2a17f35e9e3212f10e, smoke59/59 +16/16 +4 public variant PASS. [STATUS](STATUS.md).
 
 ## P0 — keyingi review
 
-- [ ] Owner localhost:5173 da LP va7 rol ko‘rinishini review qiladi; feedbackdan aniq acceptance tuziladi. Lokal implementatsiya/testlar bajarilgan, release uchun alohida ruxsat kerak.
+- [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.
 - [ ] G0: target/ADR va documentation review bo‘yicha qolgan owner qarorlari.
 

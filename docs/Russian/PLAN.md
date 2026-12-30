@@ -1,10 +1,10 @@
 # AI Business Concierge — активный план
 
-> 2026-12-30: реальный LP и ролевые рабочие столы реализованы локально; push/deploy не было. [STATUS](STATUS.md), [BUSINESS_OS_DESIGN](../BUSINESS_OS_DESIGN.md).
+> 2026-12-30: LP и ролевые dashboard в production; PR18/Netlify6b34be2a17f35e9e3212f10e, smoke59/59 +16/16 +4 public variants PASS. [STATUS](STATUS.md).
 
 ## P0 — следующий review
 
-- [ ] Владелец смотрит LP и7 ролей на localhost:5173; оформить feedback в acceptance criteria. Локальная реализация/тесты закончены, релиз требует отдельного разрешения.
+- [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.
 - [ ] G0: оставшиеся решения владельца по target/ADR/docs.
 

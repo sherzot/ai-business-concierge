@@ -1,5 +1,27 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-30 — LP и ролевые dashboard выпущены в production
+
+Разрешённые владельцем push/deploy/smoke выполнены. Ранее новый LP и native/platform dashboard были только локально. Release6311e192d56630d95c3e03b44be17e32bafaf016 (45 файлов) через [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) merge в main dd84ec62085358b1fc9e56bfa6469c76d8c05ea5. Release branch сохранена; старые owner diagrams, * 2.* и supabase/.branches не изменены. Прежние local-only/pending записи исторические.
+
+В production доступны LP UZ/EN/RU/JA, явно synthetic public demo, native contact/login, пять native рабочих столов на реальных task/Inbox/HR API и отдельные Super/Sub Admin metadata dashboard. Server ACL — источник полномочий; Finance/Payroll/Messenger/editor остаются в планах. Public Telegram CTA удалены, backend retirement не выполнен. У OFL убран один trailing whitespace без изменения условий. Backend/schema/env/secret/provider и Telegram activation не менялись:46 migrations, bright-api80 ACTIVE/verify_jwt=false подтверждены.
+
+[PR CI52709863134](https://github.com/sherzot/ai-business-concierge/actions/runs/52709863134) и [main CI52710342261](https://github.com/sherzot/ai-business-concierge/actions/runs/52710342261) SUCCESS: frontend40 files/222/222, Deno251/251, focused PGlite75/75, full frontend/backend typecheck0, fmt/check/lint, deploy-env14/14, production audit0 high/critical, build/security12 files PASS. Локальные51 role checks и прежний pgTAP использованы повторно; новый full DB replay не заявлен.
+
+[Netlify production6b34be2a17f35e9e3212f10e](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b34be2a17f35e9e3212f10e) ready/published2026-12-30T08:18:15.657Z, commitdd84ec6, Git CD/manual_deploy=false,27s; secrets scan87612 files/matches0. Прежний deploy6b34791b237126f3a5ea6f6a. Live index-BUgLf660.js / index-Duik9eNc.css. Последующие docs-only commit не меняют application artifact.
+
+Production smoke16/16 route/asset/CSP/HSTS/endpoint-isolation/no-secret/health PASS. Public LP4 locale/theme/viewport variants PASS, private API calls0, Inter загружен, runtime errors0/overflow0. Реальные Chromium/Supabase Auth/Edge/PostgreSQL:7 ролей59/59 PASS — заголовки ролей,3 метрики равны scoped API, authorized task, employee private-task isolation, HR directory, foreign-tenant/native-platform deny, metadata-only admin endpoints и Sub menu limits; desktop1440×1000/mobile390×844, employee dark EN/RU/JA и native task navigation. Production mobile screenshot просмотрен. Это не полный E2E всех legacy module/JIT/provider/mutation; company-status UI guard проверен unit тестами.
+
+Диагностика сохранена: preview addInitScript вызвал localStorage в sandbox iframe Netlify; helper ограничен top frame, после чего4 variants PASS. Первый artifact smoke ошибочно нашёл synthetic ref в alphabet substring; существующий endpoint extractor дал16/16 PASS. Первый role run ожидал403 для /dashboard deny, тогда как requireTenant возвращает401; после согласования контракта59/59 PASS. Это изменения harness, без post-release application patch. Старые chunk/dynamic-import/Browserslist warnings остаются.
+
+Независимый SQL cleanup: удалены14 synthetic Auth users и4 tenant за две попытки; matching memberships/employee_profiles/tasks/docs/chunks/Inbox/notifications/Realtime hints —0. Immutable audit сохранён. Business counts равны preflight: tasks3/docs2/Inbox4/notifications18/tenants10. Credentials/private payload в документах нет.
+
+R-023/R-030 Partial — deployed; полный native onboarding/workflow, Messenger/editors/Finance/Payroll остаются. R-031 Planned, выпущено только удаление public CTA. Следующий шаг: owner review production LP/ролей и acceptance по feedback; остаток G1 recovery/legacy mapping/retention и G2/G3/G4 в [PLAN](PLAN.md). Новый scope требует отдельного разрешения.
+
+Files: approved45-file frontend/docs release in PR18; closeout docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-release-20261230/{pr-ci,main-ci,preview-public-final,production-public,production-workdesks-final,artifact-verified}.log; {deploy-proof,artifact-proof,public-proof,workdesk-final-proof,cleanup-proof,committed-manifest,preserved-files}.json; production screenshots. Failed harness logs/proofs retained; no credentials in Git.
+
 ## 2026-12-30 — LP/workdesk release — разрешение владельца на push/deploy
 
 Владелец разрешил GitHub push, production deploy и smoke после deploy для нового LP и dashboard. Прежнее local-only ограничение снято для этого45-файлового frontend/docs release. Baseline main@3af9e2f; release branch/PR CI → main/Netlify Git CD → настоящий production public и7-role browser/Auth/API smoke → synthetic cleanup. Backend/schema/env/secret/provider и Telegram activation не меняются. Production preflight46 migrations, прежний bright-api80, Netlify6b34791b237126f3a5ea6f6a; tasks3/docs2/Inbox4/notifications18/tenants10. Локальные222 tests/51 role checks/4 public variants PASS используются повторно; новые CI/deploy/smoke PENDING. Посторонние копии/диаграммы сохранены.

@@ -6,14 +6,14 @@
 
 | ID | Capability | Status | Acceptance / scope |
 |---|---|---|---|
-| R-023 | Role-Based Workspace | Partial — local | 5 native rol va platform metadata dashboard lokalda; mavjud scoped API/ACL. To‘liq native workflow qolgan. |
+| R-023 | Role-Based Workspace | Partial — deployed | 5 native rol va alohida platform metadata dashboard productionda, scoped API/ACL; real browser59/59 PASS. To‘liq native workflow qolgan. |
 | R-024 | Native collaboration | Planned | Messenger, e’lonlar, Inbox, notification, approval; member-only realtime |
 | R-025 | Digital Workplace editors | Planned | Docs version/ACL/review, xavfsiz spreadsheet, export va workflow |
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, real browser/Auth smoke36/36; UI enrollment/step-up, JIT request/independent approval/revoke va explicit unowned-resource review. Real owner mapping, recovery/removal, retention va umumiy atomic actor/outcome qolgan. |
-| R-030 | Landing UX 3.0 | Partial — local | Haqiqiy4 tildagi LP va synthetic demo lokalda; owner review va release qolgan. |
+| R-030 | Landing UX 3.0 | Partial — deployed | 4 tildagi LP va synthetic demo productionda, public4 variant PASS; to‘liq native onboarding va keyingi UX feedback qolgan. |
 | R-031 | Telegram sunset | Planned | Public LP/contact CTA olib tashlandi; backend dependency retirement hali bajarilmadi. |
 
 [BUSINESS_OS_DESIGN.md](BUSINESS_OS_DESIGN.md) · [ADR-001](adr/ADR-001-native-workplace.md) · [ADR-002](adr/ADR-002-privileged-access.md) · [ADR-003](adr/ADR-003-finance-erp.md)

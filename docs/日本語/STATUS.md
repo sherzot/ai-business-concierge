@@ -1,5 +1,27 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-30 — LP・ロール別 dashboard を production に反映
+
+Owner 承認の push/deploy/smoke を完了。以前は新 LP・native/platform dashboard は local のみ。45ファイル release6311e192d56630d95c3e03b44be17e32bafaf016 を [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) で main dd84ec62085358b1fc9e56bfa6469c76d8c05ea5 に merge。Release branch を保持し、無関係な owner diagram、* 2.*、supabase/.branches は維持。以前の local-only/pending 記録は履歴。
+
+Production は UZ/EN/RU/JA LP、synthetic 明示の public role demo、native contact/login、実 task/Inbox/HR API の5 native ワークデスク、分離した Super/Sub Admin metadata dashboard を提供。Server ACL が権限の根拠。Finance/Payroll/Messenger/editor は計画中。Public Telegram CTA は削除したが backend retirement は未実施。OFL の trailing whitespace1箇所のみ整形し license 条件は保持。Backend/schema/env/secret/provider・Telegram activation 変更なし。46 migrations、bright-api80 ACTIVE/verify_jwt=false を再確認。
+
+[PR CI52709863134](https://github.com/sherzot/ai-business-concierge/actions/runs/52709863134) と [main CI52710342261](https://github.com/sherzot/ai-business-concierge/actions/runs/52710342261) SUCCESS: frontend40 files/222/222、Deno251/251、focused PGlite75/75、full frontend/backend typecheck0、fmt/check/lint、deploy-env14/14、production audit0 high/critical、build/security12 files PASS。未変更 local51 role checks・以前の pgTAP 証跡を再利用。新 full DB replay は主張しない。
+
+[Netlify production6b34be2a17f35e9e3212f10e](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b34be2a17f35e9e3212f10e) ready/published2026-12-30T08:18:15.657Z、commitdd84ec6、Git CD/manual_deploy=false、27s。Secrets scan87612 files/matches0。以前は6b34791b237126f3a5ea6f6a。Live index-BUgLf660.js / index-Duik9eNc.css。後続 docs-only commit は application artifact を変更しない。
+
+Production smoke16/16 route/asset/CSP/HSTS/endpoint-isolation/no-secret/health PASS。Public LP4 locale/theme/viewport variants PASS、private API calls0、Inter load、runtime errors0/overflow0。実 Chromium/Supabase Auth/Edge/PostgreSQL で7ロール59/59 PASS: role heading、scoped API と3指標一致、authorized task、employee private-task isolation、HR directory、foreign-tenant/native-platform deny、admin metadata-only endpoint、Sub menu 境界。Desktop1440×1000/mobile390×844、employee dark EN/RU/JA、native task navigation。Production mobile screenshot を確認。全 legacy module/JIT/provider/mutation の full E2E ではない。Company-status UI guard は unit test で検証。
+
+診断を保持: preview addInitScript が Netlify sandbox iframe の localStorage を読み SecurityError。Top frame に制限後4 variants PASS。最初の artifact smoke は alphabet substring を synthetic ref と誤認し、既存 endpoint extractor 使用で16/16 PASS。最初の role run は /dashboard deny に403を期待したが既存 requireTenant は401。契約に合わせ最終59/59 PASS。これらは harness 修正で release 後 application patch はない。既存 chunk/dynamic-import/Browserslist warning は残る。
+
+独立 SQL cleanup:2回で14 synthetic Auth user・4 tenant を除去し、matching memberships/employee_profiles/tasks/docs/chunks/Inbox/notifications/Realtime hints は0。Immutable audit は保持。Business counts は preflight と一致: tasks3/docs2/Inbox4/notifications18/tenants10。Credentials/private payload は文書化しない。
+
+R-023/R-030 Partial — deployed。完全な native onboarding/workflow、Messenger/editors/Finance/Payroll は残る。R-031 Planned、public CTA のみ削除済み。次は owner が production LP/role を review し feedback を acceptance にする。残り G1 recovery/legacy mapping/retention と G2/G3/G4 は [PLAN](PLAN.md)。新 scope は別承認。
+
+Files: approved45-file frontend/docs release in PR18; closeout docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-release-20261230/{pr-ci,main-ci,preview-public-final,production-public,production-workdesks-final,artifact-verified}.log; {deploy-proof,artifact-proof,public-proof,workdesk-final-proof,cleanup-proof,committed-manifest,preserved-files}.json; production screenshots. Failed harness logs/proofs retained; no credentials in Git.
+
 ## 2026-12-30 — LP/workdesk release — owner push/deploy 承認
 
 Owner は新 LP・ロール別 dashboard の GitHub push、production deploy、deploy 後 smoke を承認した。前回 local-only 制限はこの45ファイル frontend/docs release に限り解除。Baseline main@3af9e2f。Release branch/PR CI → main/Netlify Git CD → 実 production public・7-role browser/Auth/API smoke → synthetic cleanup。Backend/schema/env/secret/provider と Telegram activation は変更しない。Preflight46 migrations、既存 bright-api80、Netlify6b34791b237126f3a5ea6f6a、tasks3/docs2/Inbox4/notifications18/tenants10。検証済 local222 tests/51 role checks/4 public variants PASS を再利用。新 CI/deploy/smoke は PENDING。無関係な複製・diagram は保持。

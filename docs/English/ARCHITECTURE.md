@@ -2,7 +2,7 @@
 
 ## 2026-12-30 — LP and role work desks — real local frontend
 
-Public LP demo uses synthetic local data only, without private Auth/report API calls. Native work desks use existing scoped APIs through useDashboard/useScopedData; frontend role/action filtering never replaces server ACL. Platform admin uses metadata APIs; unknown/platform roles do not mount native dashboard loading. Token/user/tenant/role cache isolation and error/empty states are preserved. No invented finance or planned KPIs. This is a local frontend boundary, not remote rollout.
+Public LP demo uses synthetic local data only, without private Auth/report API calls. Native work desks use existing scoped APIs through useDashboard/useScopedData; frontend role/action filtering never replaces server ACL. Platform admin uses metadata APIs; unknown/platform roles do not mount native dashboard loading. Token/user/tenant/role cache isolation and error/empty states are preserved. No invented finance or planned KPIs. This frontend boundary is deployed; see STATUS for runtime evidence.
 
 [STATUS](STATUS.md).
 

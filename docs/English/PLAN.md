@@ -1,10 +1,10 @@
 # AI Business Concierge — Active Plan
 
-> 2026-12-30: real LP and role work desks implemented locally, no push/deploy. [STATUS](STATUS.md), [BUSINESS_OS_DESIGN](../BUSINESS_OS_DESIGN.md).
+> 2026-12-30: LP and role dashboards are in production; PR18/Netlify6b34be2a17f35e9e3212f10e, smoke59/59 +16/16 +4 public variants PASS. [STATUS](STATUS.md).
 
 ## P0 — next review
 
-- [ ] Owner reviews LP and7 role screens at localhost:5173; turn feedback into explicit acceptance criteria. Local implementation/tests are complete; release needs separate authorization.
+- [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.
 - [ ] G0: remaining owner target/ADR/documentation review decisions.
 
