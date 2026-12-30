@@ -1,5 +1,7 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+> 2026-12-29 G1-07 local contract: 新規 DB audit は before/after 全行 snapshot ではなく metadata のみ。append-only とし service UPDATE/DELETE/TRUNCATE を剥奪。Application actor は検証済み Auth context のみから取得。DB service change の人間 actor を owner から推測せず unattributed/database と明記。Trace はサーバー UUID、path は route template。X-User-Id/X-Trace-Id を actor/trace の根拠にせず raw IP/user-agent を保存しない。拒否された要求でも検証済み Auth subject を記録し、許可されない tenant header を canonical scope にしない。新規 AI logs は input/output/context/tool content と raw provider error を除外し metadata allowlist を適用。Supabase が返す error も audit failure として扱う。 HR/document/task read、document search/polish/export、resource mutation intent audit は fail-closed。Member mutation attempt、認可済み role/password intent、MFA 認可済み platform write を監査し、audit outage 時は role/password side effect 前に503。通常 request/outcome logs は best-effort で、commit 済み処理の rollback を装わない。既存 private atomic JIT read+audit は維持。 KPI sources/availability and remaining boundaries: [AUDIT_KPI_CONTRACT](AUDIT_KPI_CONTRACT.md). No remote deployment.
+
 ## 2026-12-29 — G1-06 local Realtime境界
 
 Raw business tablesはbrowser/publicationに非公開。BrowserはAuthとrecipient/session RLS付きcoalesced realtime_invalidationsのみ。Business payloadはAPI snapshotで再承認。Inbox ACL/current task-document-HR notification scope/native session必須。Poll 15s/access timeout 5s/reconnect snapshot/token-tenant-scope cache isolation。Source RLS保持、production rollout未実施。[契約](REALTIME_ACCESS.md)。

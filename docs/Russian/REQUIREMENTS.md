@@ -11,8 +11,8 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-025 | Digital Workplace editors | Planned | Версии/ACL/согласование документов, безопасные таблицы, экспорт/workflow |
 | R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
-| R-028 | Verified reports & decisions | Planned | Происхождение KPI, реестр решений, human approval AI COO/CFO |
-| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён. |
+| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | Локальные G1-07 fixes/tests/docs завершены; rollout не одобрен. JIT/MFA UI, browser acceptance, legacy ownership, historical retention и atomic actor/outcome audit — следующий отдельный scope. |
 | R-030 | Landing UX 3.0 | Planned | Честное интерактивное role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Внутренняя замена и отдельно согласованный полный вывод активных зависимостей |
 
@@ -59,8 +59,8 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | ID | Требование | Описание | Модуль |
 |----|------------|----------|--------|
 | R-001 | Интеграция реального inbox | Email (Resend) webhook – частично ✅ | Inbox |
-| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership, rollout остаются. |
-| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
+| R-002 | Supabase Realtime | Done (MVP) / G1-06 deployed | Previous production release44/v78; local G1-07 regression28/28 WS PASS. [STATUS](STATUS.md). |
+| R-015 | Task assignment notifications | Done (MVP) / G1-06 deployed | Scoped task/document/HR notification permissions; latest local G1-07 regression PASS; no new production change. |
 | R-016 | HR Candidate Analysis | Partial; provider-independent и mocked-provider boundaries, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting и frontend готовы (backend HR 101/101; frontend 12/12). Остаются live smoke, active route и full flow | HR |
 | R-017 | AI rate limiting | Partial; polishing daily reservation и HR tenant minute/day/concurrency lease race-safe в service-role-only PostgreSQL; HR denial/success/error/cleanup lease lifecycle проверен с `finally`, staging HR pgTAP runner 22 cases success. Остаются production rollout, unified policy для остальных endpoints и `Retry-After` | Backend |
 | R-018 | AI cost tracking | Partial; logging есть, tenant dashboard/enforcement остаётся | Backend |
@@ -69,7 +69,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-021 | AI Документовед binary output | Production / authenticated acceptance green; real PDF/DOCX, embedded Noto Sans JP, O(n) PDF wrap, binary-before-DB publish, private immutable Storage, lease/CAS, restrictive RLS и 60s signed URL работают. Authenticated DOCX/PDF downloads green; direct Storage `400`, cross-tenant `404`, delete `200`, authoritative residue 0/0/0 и final fixture 0/0/0/0/0. Smart CDN invalidation может занять до 60 секунд | Docs |
 | R-022 | Polishing preview AI Документолога | Partial; tenant-scoped endpoint, current-draft input, untrusted-data prompt, full-body timeout, atomic quota, stale-draft protection, viewport scrolling, scoped cache и four-locale UX local/CI green; frontend в production, staging 37/37 и `bright-api` v11. Real-provider smoke возвращает `503 AI_UNAVAILABLE`, потому что в staging нет `ANTHROPIC_API_KEY`; остаются secret setup и production backend rollout | Docs |
 | R-003 | Биллинг/Платежи | Подписка, планы, история платежей | Новый |
-| R-004 | Просмотр журнала аудита | Admin audit log страница и backend endpoint ✅ | Settings |
+| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-005 | Экспорт/Импорт | Excel, CSV экспорт; массовый импорт | Reports, Tasks |
 
 ### 2.2 Средний приоритет
@@ -86,7 +86,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 |----|------------|----------|--------|
 | R-011 | SSO / OAuth | Вход через Google, Microsoft | Auth |
 | R-012 | 2FA | Двухфакторная аутентификация | Auth |
-| R-013 | Расширенная аналитика | Кастомные отчёты, графики | Reports |
+| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
 | R-014 | Исходящие вебхуки | Отправка событий во внешние системы | Integrations |
 
 ---

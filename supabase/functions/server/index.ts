@@ -1,8 +1,9 @@
-import { Hono } from "npm:hono";
-import { cors } from "npm:hono/cors";
+import { apiSuccess } from "./services/api-response.ts";
+import { Hono } from "npm:hono@4.13.3";
+import { cors } from "npm:hono@4.13.3/cors";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 import { Webhook } from "npm:svix@1.17.0";
-import { logRequest, logAudit, logAI, truncate } from "../_shared/logging.ts";
+import { logRequest, logAI, logError, truncate } from "../_shared/logging.ts";
 import { OPENAPI_SPEC, renderScalarHtml } from "./openapi.ts";
 import { callClaude, classifyComplexity } from "./services/llm-router.ts";
 import {
@@ -71,6 +72,9 @@ import { supportAccessRoutes } from "./routes/support-access.ts";
 import { resourceAuthorization } from "./middleware/resource-authorization.ts";
 import { resolveResourceActor, ResourceAccessError, resourceReadFilter, projectEmployeeProfile, employeeProfileColumns, isTenantManager, type ResourceActor, type WorkResource } from "./services/resource-access.ts";
 
+import { appendAudit, AuditUnavailable, requestRoute } from "./services/audit.ts";
+import { loadDashboard, loadAnalytics, loadPlatformHealth, unavailableAIReply, DATA_TRUTH_POLICY, ReportingUnavailable } from "./services/reporting.ts";
+
 const app = new Hono<{ Variables: {
   [key: string]: unknown;
   trace_id: string;
@@ -83,43 +87,6 @@ const app = new Hono<{ Variables: {
 const BASE_PATH = "/make-server-6c2837d6";
 const V1_PATH = `${BASE_PATH}/v1`;
 const GATEWAY_PREFIX = "/bright-api";
-
-// B-011: Structured JSON request logging middleware
-app.use("*", async (c, next) => {
-  const start = Date.now();
-  const traceId = c.req.header("X-Trace-Id") ?? crypto.randomUUID();
-  const tenantId = c.req.header("X-Tenant-Id") ?? "";
-  const userId = c.req.header("X-User-Id") ?? "";
-  c.set("trace_id" as never, traceId);
-
-  await next();
-
-  const duration = Date.now() - start;
-  const status = c.res.status;
-  const level =
-    status >= 500
-      ? "error"
-      : status >= 400
-        ? "warn"
-        : duration > 2000
-          ? "warn"
-          : "info";
-
-  logRequest({
-    level,
-    message: `${c.req.method} ${c.req.path} → ${status} (${duration}ms)`,
-    traceId,
-    tenantId: tenantId || undefined,
-    userId: userId || undefined,
-    data: {
-      method: c.req.method,
-      path: c.req.path,
-      status,
-      duration_ms: duration,
-      ...(duration > 2000 ? { slow_query: true } : {}),
-    },
-  });
-});
 
 app.use(
   "/*",
@@ -315,11 +282,8 @@ const getTraceId = (c: any) => c.get(TRACE_ID_KEY) ?? crypto.randomUUID();
 const getTenantId = (c: any) =>
   c.get(TENANT_ID_KEY) ?? c.get(TENANT_CTX_KEY)?.tenantId;
 
-const success = (c: any, data: any, meta: Record<string, unknown> = {}) =>
-  c.json({
-    data,
-    meta: { success: true, trace_id: getTraceId(c), ...meta },
-  });
+const success = (c: any, data: any, meta: Record<string, unknown> = {}, status: 200 | 201 = 200) =>
+  apiSuccess(c, data, getTraceId(c), meta, status);
 
 const failure = (
   c: any,
@@ -422,6 +386,7 @@ const getTenantContext = async (c: any): Promise<TenantContext | null> => {
   const auth = c.req.header("authorization");
   if (auth?.startsWith("Bearer ")) {
     const session = await requireAuthenticatedSession(supabase, auth);
+    c.set("verified_user_id", session.userId);
     const { data: live, error: sessionError } = await supabase.rpc("native_session_active", {p_actor: session.userId, p_session: session.sessionId});
     if (sessionError) throw new PlatformAccessError(503,"ACCESS_UNAVAILABLE");
     if (!live) return null;
@@ -495,6 +460,7 @@ const requirePlatformAdmin = async (
     return failure(c, 401, "UNAUTHORIZED", "Token noto'g'ri.");
   }
 
+  c.set("verified_user_id", user.id);
   const { data: assignments, error: assignmentError } = await supabase
     .from("user_tenants")
     .select("tenant_id, role")
@@ -537,43 +503,11 @@ const requirePlatformAdmin = async (
   };
 };
 
-const writeAuditLog = async (
-  ctx: TenantContext,
-  entry: {
-    event_type: string;
-    entity_type?: string;
-    entity_id?: string;
-    trace_id: string;
-    payload?: Record<string, unknown>;
-  },
-) => {
-  const row = {
-    tenant_id: ctx.tenantId,
-    user_id: ctx.userId ?? null,
-    event_type: entry.event_type,
-    entity_type: entry.entity_type ?? null,
-    entity_id: entry.entity_id ?? null,
-    trace_id: entry.trace_id,
-    payload: entry.payload ?? {},
-    action: entry.event_type,
-  };
-  try {
-    await supabase.from("audit_logs").insert(row);
-    logAudit({
-      message: entry.event_type,
-      traceId: entry.trace_id,
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      category: "audit",
-      data: { entity_type: entry.entity_type, entity_id: entry.entity_id },
-    });
-  } catch (e) {
-    logError({
-      message: "audit_log insert failed",
-      traceId: entry.trace_id,
-      data: { err: String(e) },
-    });
-  }
+const writeAuditLog = async (ctx: TenantContext, entry: Parameters<typeof appendAudit>[2]) => {
+  // Business mutations are already committed; do not report a false rollback.
+  // Mandatory sensitive reads below use appendAudit directly and fail closed.
+  try { await appendAudit(supabase, ctx, entry); }
+  catch { logError({ message: "audit_write_failed", traceId: entry.trace_id }); }
 };
 
 /** Vazifa biriktirilganda mas'ulga bildirishnoma yaratish */
@@ -593,7 +527,7 @@ const createTaskAssignmentNotification = async (
       task_id: taskId,
     });
   } catch (e) {
-    console.error("createTaskAssignmentNotification error:", e);
+    logError({ message: "createTaskAssignmentNotification error:" });
   }
 };
 
@@ -613,7 +547,7 @@ const createDocAssignmentNotification = async (
       message: `"${docTitle}" hujjati sizga biriktirildi. Iltimos ko'rib chiqing.`,
     });
   } catch (e) {
-    console.error("createDocAssignmentNotification error:", e);
+    logError({ message: "createDocAssignmentNotification error:" });
   }
 };
 
@@ -641,7 +575,7 @@ const createHrSetupCompleteNotification = async (
     }));
     await supabase.from("notifications").insert(rows);
   } catch (e) {
-    console.error("createHrSetupCompleteNotification error:", e);
+    logError({ message: "createHrSetupCompleteNotification error:" });
   }
 };
 
@@ -660,7 +594,7 @@ const createEmployeeConfirmedNotification = async (
         "HR xodimi siz tasdiqladi. Endi platformaning barcha imkoniyatlaridan foydalanishingiz mumkin.",
     });
   } catch (e) {
-    console.error("createEmployeeConfirmedNotification error:", e);
+    logError({ message: "createEmployeeConfirmedNotification error:" });
   }
 };
 
@@ -689,16 +623,17 @@ const writeAiInteraction = async (
     prompt_name: entry.prompt_name,
     prompt_version: entry.prompt_version,
     locale: entry.locale,
-    input_excerpt: truncate(entry.input_excerpt ?? "", 500),
-    output_excerpt: truncate(entry.output_excerpt ?? "", 500),
-    tools_used: entry.tools_used ?? [],
+    input_excerpt: "",
+    output_excerpt: "",
+    tools_used: [],
     success_flag: entry.success_flag,
-    error_code: entry.error_code ?? null,
+    error_code: entry.error_code ? "AI_ERROR" : null,
     latency_ms: entry.latency_ms,
     trace_id: entry.trace_id,
   };
   try {
-    await supabase.from("ai_interactions").insert(row);
+    const { error } = await supabase.from("ai_interactions").insert(row);
+    if (error) throw new Error("AI_LOG_UNAVAILABLE");
     logAI({
       message: `AI ${entry.prompt_name} ${entry.success_flag ? "ok" : "error"}`,
       traceId: entry.trace_id,
@@ -758,61 +693,46 @@ const insertAiUsageLog = async (entry: AiUsageLogEntry): Promise<void> => {
       latency_ms: entry.latencyMs,
       trace_id: entry.traceId,
     });
-    if (error) console.error("[ai_usage_log] insert error:", error.message);
+    if (error) logError({ message: "[ai_usage_log] insert error:" });
   } catch (error) {
-    console.error(
-      "[ai_usage_log] insert failed:",
-      error instanceof Error ? error.message : String(error),
-    );
+    logError({ message: "[ai_usage_log] insert failed:" });
   }
 };
 
 app.use("*", async (c, next) => {
-  const traceId = c.req.header("x-trace-id") ?? crypto.randomUUID();
+  const traceId = crypto.randomUUID();
   c.set(TRACE_ID_KEY, traceId);
   const startedAt = Date.now();
-  try {
-    await next();
-  } finally {
-    // Logging must not replace an already committed JIT result on DB outage.
-    const ctx = await getTenantContext(c).catch(() => null);
+  try { await next(); }
+  finally {
+    const ctx = c.get(TENANT_CTX_KEY) as TenantContext | undefined;
+    const admin = c.get("platform_admin_context") as PlatformAdminContext | undefined;
     const durationMs = Date.now() - startedAt;
-    const statusCode = c.res?.status ?? 200;
-    const logEntry = {
-      trace_id: traceId,
-      method: c.req.method,
-      path: c.req.path,
-      status_code: statusCode,
-      duration_ms: durationMs,
-      tenant_id: ctx?.tenantId ?? null,
-      user_id: ctx?.userId ?? null,
-      ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip") ?? null,
-      user_agent: c.req.header("user-agent") ?? null,
-      extra: {},
-    };
+    const statusCode = c.res?.status ?? 500;
+    const path = requestRoute(c.req.path);
+    const actor = ctx ?? admin;
     try {
-      await supabase.from("request_logs").insert(logEntry);
-      logRequest({
-        message: `${c.req.method} ${c.req.path}`,
-        traceId,
-        tenantId: ctx?.tenantId,
-        userId: ctx?.userId,
-        data: { status_code: statusCode, duration_ms: durationMs },
+      const { error } = await supabase.from("request_logs").insert({
+        trace_id: traceId, method: c.req.method, path,
+        status_code: statusCode, duration_ms: durationMs,
+        tenant_id: actor?.tenantId ?? null, user_id: actor?.userId ?? c.get("verified_user_id") ?? null,
+        ip: null, user_agent: null, extra: {},
       });
-    } catch (e) {
-      logError({
-        message: "request_log insert failed",
-        traceId,
-        data: { err: String(e) },
-      });
+      if (error) throw new Error("REQUEST_LOG_UNAVAILABLE");
+    } catch { logError({ message: "request_log_write_failed", traceId }); }
+    if (actor?.userId && !["GET","HEAD","OPTIONS"].includes(c.req.method)) {
+      await writeAuditLog(actor, {event_type:statusCode < 400 ? "api.mutation_succeeded" : "api.mutation_denied",entity_type:"api",trace_id:traceId,payload:{success:statusCode < 400}});
     }
+    logRequest({ level: statusCode >= 500 ? "error" : statusCode >= 400 ? "warn" : "info", message: "http_request", traceId, tenantId: actor?.tenantId, userId: actor?.userId ?? c.get("verified_user_id") as string | undefined,
+      data: { method: c.req.method, path, status_code: statusCode, duration_ms: durationMs } });
   }
 });
 
 app.onError((err, c) => {
+  if (err instanceof AuditUnavailable || err instanceof ReportingUnavailable) return failure(c, 503, err.message, "Ma’lumot vaqtincha mavjud emas.");
   if (err instanceof PlatformAccessError) return failure(c, err.status, err.code, err.code);
   if (err instanceof ResourceAccessError) return failure(c, err.status, err.code, err.message);
-  console.error(err);
+  logError({ message: "backend_operation_failed" });
   return failure(c, 500, "INTERNAL_ERROR", "Kutilmagan xatolik yuz berdi.");
 });
 
@@ -852,113 +772,7 @@ const getMockInbox = () => [
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const computeDashboardStats = (
-  tasks: any[],
-  inboxItems: any[],
-  documents: { metadata?: { expiry_date?: string } }[] = [],
-) => {
-  const dueDate = (t: any) => t.due_date ?? t.dueDate;
-  const overdue = tasks.filter((task) => {
-    const d = dueDate(task);
-    return d && new Date(d) < new Date() && task.status !== "done";
-  }).length;
-  const doneCount = tasks.filter((t) => t.status === "done").length;
-  const pendingApprovals = inboxItems.filter(
-    (item) => item.category === "HR" || item.category === "Billing",
-  ).length;
-  const healthScore = Math.max(
-    60,
-    Math.min(100, 100 - overdue * 5 - pendingApprovals * 3),
-  );
-  const monthlyRevenue = 40000 + doneCount * 500 - overdue * 200;
-
-  const now = new Date();
-  const chartData = DAY_LABELS.map((day, i) => {
-    const dayScore = Math.max(
-      60,
-      Math.min(100, healthScore - (6 - i) * 2 + (i % 2)),
-    );
-    return { day, score: dayScore };
-  });
-
-  const insights: {
-    type: "danger" | "warning" | "info";
-    title: string;
-    desc: string;
-  }[] = [];
-
-  if (overdue > 0 || inboxItems.some((i) => i.category === "Billing")) {
-    insights.push({
-      type: "danger",
-      title: "Kassadagi yetishmovchilik xavfi",
-      desc:
-        overdue > 0
-          ? `${overdue} ta muddati o'tgan vazifa. Joriy xarajatlar sur'ati bilan 15-sana uchun kutilayotgan balans manfiy bo'lishi mumkin.`
-          : "Billing xabarlari kutilmoqda. Joriy xarajatlar sur'ati bilan 15-sana uchun kutilayotgan balans manfiy bo'lishi mumkin.",
-    });
-  }
-
-  const hrCount = inboxItems.filter((i) => i.category === "HR").length;
-  if (hrCount >= 2 || pendingApprovals > 0) {
-    insights.push({
-      type: "warning",
-      title: "HR: Diqqat talab qiladi",
-      desc:
-        hrCount >= 2
-          ? `Oxirgi so'rovnomalarda Marketing bo'limida stress darajasi oshgan. ${hrCount} ta HR xabari kutilmoqda.`
-          : `${pendingApprovals} ta tasdiqlash kutilmoqda. Oxirgi so'rovnomalarda stress darajasi oshgan bo'lishi mumkin.`,
-    });
-  }
-
-  const expiringDocs = documents.filter((d) => {
-    const exp = d.metadata?.expiry_date;
-    if (!exp) return false;
-    const expDate = new Date(exp);
-    const daysLeft = Math.ceil((expDate.getTime() - now.getTime()) / 86400000);
-    return daysLeft > 0 && daysLeft <= 14;
-  });
-  if (expiringDocs.length > 0) {
-    const d = expiringDocs[0];
-    const exp = d.metadata?.expiry_date;
-    const daysLeft = exp
-      ? Math.ceil((new Date(exp).getTime() - now.getTime()) / 86400000)
-      : 0;
-    insights.push({
-      type: "info",
-      title: "Shartnoma muddati tugamoqda",
-      desc: `Shartnoma ${daysLeft} kundan keyin tugaydi. Avto-yangilash o'chiq.`,
-    });
-  }
-
-  if (insights.length === 0) {
-    insights.push({
-      type: "info",
-      title: "Hammasi yaxshi",
-      desc: "Hozircha diqqat talab qiladigan masalalar yo'q. Davom eting!",
-    });
-  }
-
-  const prevOverdue = Math.max(0, overdue - 1);
-  const trendOverdue = overdue - prevOverdue;
-  const trendHealth =
-    healthScore >= 95 ? "+2%" : healthScore >= 85 ? "+1%" : "0%";
-  const trendRevenue =
-    doneCount > 0 ? `+${Math.min(15, doneCount * 2)}%` : "0%";
-
-  return {
-    healthScore,
-    monthlyRevenue,
-    tasksOverdue: overdue,
-    pendingApprovals,
-    chartData,
-    insights,
-    trendHealth,
-    trendRevenue,
-    trendOverdue: trendOverdue <= 0 ? `${trendOverdue}` : `+${trendOverdue}`,
-    trendApprovals: pendingApprovals > 0 ? `${pendingApprovals}` : "0",
-  };
-};
-
+const computeDashboardStats = () => ({ healthScore: null, monthlyRevenue: null, chartData: [], insights: [], status: "unavailable" });
 
 const ROLE_ACCESS: Record<string, string[]> = {
   // Platforma darajasi — faqat platforma paneli
@@ -1000,7 +814,7 @@ async function checkContactRateLimit(ip: string): Promise<boolean> {
   });
   if (error) {
     // DB xatosi bo'lsa — fail open (ruxsat berish)
-    console.warn("[rate-limit] DB check failed, allowing request:", error.message);
+    logError({ message: "[rate-limit] DB check failed, allowing request:" });
     return true;
   }
   return data === true;
@@ -1019,7 +833,7 @@ async function checkAiRateLimit(
     p_limit: AI_LIMIT,
   });
   if (error) {
-    console.error("[rate-limit] AI DB check failed:", error.message);
+    logError({ message: "[rate-limit] AI DB check failed:" });
     return "unavailable";
   }
   return data === true ? "allowed" : "limited";
@@ -1032,10 +846,7 @@ async function sendCompanyInviteEmail(
   token: string,
 ): Promise<void> {
   if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
-    console.warn(
-      "[invite] RESEND_API_KEY yoki RESEND_FROM_EMAIL yo'q, email yuborilmadi. Link:",
-      `${APP_URL}/register?token=${token}`,
-    );
+    logError({ message: "[invite] RESEND_API_KEY yoki RESEND_FROM_EMAIL yo\"q, email yuborilmadi. Link:" });
     return;
   }
   const link = `${APP_URL}/register?token=${token}`;
@@ -1068,10 +879,10 @@ async function sendCompanyInviteEmail(
 </div>`,
       }),
     });
-    if (!res.ok) console.warn("[invite] Resend error:", await res.text());
-    else console.info(`[invite] Email sent to ${to}`);
+    if (!res.ok) logError({ message: "[invite] Resend error:" });
+    else logRequest({ message: "email_sent" });
   } catch (e) {
-    console.warn("[invite] Email yuborishda xatolik:", e);
+    logError({ message: "[invite] Email yuborishda xatolik:" });
   }
 }
 
@@ -1083,9 +894,7 @@ async function sendResendEmail(
   tag: string,
 ): Promise<void> {
   if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
-    console.warn(
-      `[${tag}] RESEND_API_KEY yoki RESEND_FROM_EMAIL yo'q, email yuborilmadi.`,
-    );
+    logError({ message: "backend_operation_failed" });
     return;
   }
   try {
@@ -1102,10 +911,10 @@ async function sendResendEmail(
         html,
       }),
     });
-    if (!res.ok) console.warn(`[${tag}] Resend error:`, await res.text());
-    else console.info(`[${tag}] Email sent to ${to}`);
+    if (!res.ok) logError({ message: "backend_operation_failed" });
+    else logRequest({ message: "email_sent" });
   } catch (e) {
-    console.warn(`[${tag}] Email yuborishda xatolik:`, e);
+    logError({ message: "backend_operation_failed" });
   }
 }
 
@@ -1276,6 +1085,17 @@ const registerRoutes = (prefix: string) => {
       c.req.path.slice(prefix.length), c.req.header("authorization"),
     );
     c.set("platform_admin_context", admin);
+    if (c.req.method !== "GET") await appendAudit(supabase, admin, {event_type:"platform.mutation_authorized",entity_type:"platform",trace_id:getTraceId(c)});
+    await next();
+  });
+  app.use(`${prefix}/*`, async (c, next) => {
+    const path = c.req.path.slice(prefix.length);
+    if (!["GET","HEAD","OPTIONS"].includes(c.req.method) && /^\/tenants\/[^/]+\/members(?:\/|$)/.test(path)) {
+      const actor = await requireTenant(c);
+      if (actor instanceof Response) return actor;
+      // This records an attempt, never a claim that later role checks succeeded.
+      await appendAudit(supabase, actor, {event_type:"member.mutation_attempt",entity_type:"user_tenants",trace_id:getTraceId(c)});
+    }
     await next();
   });
 
@@ -1390,7 +1210,7 @@ const registerRoutes = (prefix: string) => {
     });
 
     if (dbErr) {
-      console.error("[contact] db error:", dbErr);
+      logError({ message: "[contact] db error:" });
       return c.json(
         {
           error: {
@@ -1524,198 +1344,10 @@ const registerRoutes = (prefix: string) => {
   });
 
   app.get(`${prefix}/dashboard`, async (c) => {
-    const ctx = await requireTenant(c);
-    if (!(ctx as any).tenantId) return ctx;
-
-    const { data: documents } = await supabase
-      .from("documents")
-      .select("id, title, metadata")
-      .eq("tenant_id", ctx.tenantId)
-      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
-      .limit(100);
-
-    const safeDocs = documents ?? [];
-    const { data: scopedTasks, error: scopedTaskError } = await supabase.from("tasks")
-      .select("status, due_date").eq("tenant_id", ctx.tenantId)
-      .or(resourceReadFilter(c.get("resource_actor"), "tasks"));
-    if (scopedTaskError) return failure(c, 500, "DB_ERROR", "Tasks yuklanmadi.");
-    const overdue = (scopedTasks ?? []).filter((task) => task.status !== "done" && task.due_date && new Date(task.due_date) < new Date()).length;
-    const doneCount = (scopedTasks ?? []).filter((task) => task.status === "done").length;
-    const {data: scopedInbox, error: inboxError} = await supabase.from("inbox_items").select("is_read,tags,category")
-      .eq("tenant_id",ctx.tenantId).or(resourceReadFilter(c.get("resource_actor"),"documents"));
-    if(inboxError) return failure(c,500,"DB_ERROR","Inbox yuklanmadi.");
-    const pendingApprovals = (scopedInbox ?? []).filter(item => (item.tags ?? []).includes("Approval")).length;
-    const healthScore = Math.max(
-      60,
-      Math.min(100, 100 - overdue * 5 - pendingApprovals * 3),
-    );
-    const monthlyRevenue = 40000 + doneCount * 500 - overdue * 200;
-
-    const chartData = DAY_LABELS.map((day, i) => ({
-      day,
-      score: Math.max(60, Math.min(100, healthScore - (6 - i) * 2 + (i % 2))),
-    }));
-
-    const insights: {
-      type: "danger" | "warning" | "info";
-      title: string;
-      desc: string;
-    }[] = [];
-    if (overdue > 0 || pendingApprovals > 0) {
-      insights.push({
-        type: "danger",
-        title: "Kassadagi yetishmovchilik xavfi",
-        desc:
-          overdue > 0
-            ? `${overdue} ta muddati o'tgan vazifa. Joriy xarajatlar sur'ati bilan 15-sana uchun kutilayotgan balans manfiy bo'lishi mumkin.`
-            : "Billing xabarlari kutilmoqda. Joriy xarajatlar sur'ati bilan 15-sana uchun kutilayotgan balans manfiy bo'lishi mumkin.",
-      });
-    }
-    const hrCount = (scopedInbox ?? []).filter(item => !item.is_read && item.category === "HR").length;
-    if (hrCount >= 2 || pendingApprovals > 0) {
-      insights.push({
-        type: "warning",
-        title: "HR: Diqqat talab qiladi",
-        desc:
-          hrCount >= 2
-            ? `Oxirgi so'rovnomalarda Marketing bo'limida stress darajasi oshgan. ${hrCount} ta HR xabari kutilmoqda.`
-            : `${pendingApprovals} ta tasdiqlash kutilmoqda. Oxirgi so'rovnomalarda stress darajasi oshgan bo'lishi mumkin.`,
-      });
-    }
-    const now = new Date();
-    const expiringDocs = safeDocs.filter((d: any) => {
-      const exp = d.metadata?.expiry_date;
-      if (!exp) return false;
-      const daysLeft = Math.ceil(
-        (new Date(exp).getTime() - now.getTime()) / 86400000,
-      );
-      return daysLeft > 0 && daysLeft <= 14;
-    });
-    if (expiringDocs.length > 0) {
-      const d = expiringDocs[0];
-      const exp = d.metadata?.expiry_date;
-      const daysLeft = exp
-        ? Math.ceil((new Date(exp).getTime() - now.getTime()) / 86400000)
-        : 0;
-      insights.push({
-        type: "info",
-        title: "Shartnoma muddati tugamoqda",
-        desc: `Shartnoma ${daysLeft} kundan keyin tugaydi. Avto-yangilash o'chiq.`,
-      });
-    }
-    if (insights.length === 0) {
-      insights.push({
-        type: "info",
-        title: "Hammasi yaxshi",
-        desc: "Hozircha diqqat talab qiladigan masalalar yo'q. Davom eting!",
-      });
-    }
-
-    const trendOverdue = overdue - Math.max(0, overdue - 1);
-    const trendHealth =
-      healthScore >= 95 ? "+2%" : healthScore >= 85 ? "+1%" : "0%";
-    const trendRevenue =
-      doneCount > 0 ? `+${Math.min(15, doneCount * 2)}%` : "0%";
-
-    const stats = {
-      healthScore,
-      monthlyRevenue,
-      tasksOverdue: overdue,
-      pendingApprovals,
-      chartData,
-      insights,
-      trendHealth,
-      trendRevenue,
-      trendOverdue: trendOverdue <= 0 ? `${trendOverdue}` : `+${trendOverdue}`,
-      trendApprovals: pendingApprovals > 0 ? `${pendingApprovals}` : "0",
-    };
-    return success(c, stats);
+    return success(c, await loadDashboard(supabase, c.get("resource_actor")));
   });
-
-  // ─── GET /analytics — real DB aggregation for reports/charts ───────────────
   app.get(`${prefix}/analytics`, async (c) => {
-    const ctx = await requireTenant(c);
-    if (!(ctx as any).tenantId) return ctx;
-    const tenantId = ctx.tenantId;
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000).toISOString();
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
-
-    // 1) Task status counts
-    const { data: taskRows } = await supabase
-      .from("tasks")
-      .select("status, created_at, due_date")
-      .eq("tenant_id", tenantId)
-      .or(resourceReadFilter(c.get("resource_actor"), "tasks"))
-      .is("deleted_at", null);
-
-    const tasks = taskRows ?? [];
-    const taskStats = {
-      total: tasks.length,
-      todo: tasks.filter((t) => t.status === "todo").length,
-      in_progress: tasks.filter((t) => t.status === "in_progress").length,
-      done: tasks.filter((t) => t.status === "done").length,
-      overdue: tasks.filter(
-        (t) => t.status !== "done" && t.due_date && new Date(t.due_date) < now,
-      ).length,
-    };
-
-    // 2) Tasks created per day (last 7 days)
-    const taskTrend: { day: string; created: number; done: number }[] = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 86400000);
-      const label = d.toLocaleDateString("uz-UZ", { weekday: "short" });
-      const dayStr = d.toISOString().slice(0, 10);
-      taskTrend.push({
-        day: label,
-        created: tasks.filter((t) => t.created_at?.slice(0, 10) === dayStr)
-          .length,
-        done: tasks.filter(
-          (t) => t.status === "done" && t.created_at?.slice(0, 10) === dayStr,
-        ).length,
-      });
-    }
-
-    // 3) Inbox volume by category (last 30 days)
-    const { data: inboxRows } = await supabase
-      .from("inbox_items")
-      .select("category")
-      .or(resourceReadFilter(c.get("resource_actor"), "documents"))
-      .eq("tenant_id", tenantId)
-      .gte("timestamp", thirtyDaysAgo);
-
-    const inboxByCategory: Record<string, number> = {};
-    for (const r of inboxRows ?? []) {
-      const cat = r.category ?? "Other";
-      inboxByCategory[cat] = (inboxByCategory[cat] ?? 0) + 1;
-    }
-    const inboxCategories = Object.entries(inboxByCategory)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // 4) Employee counts (active vs pending)
-    const { data: memberRows } = await supabase
-      .from("user_tenants")
-      .select("status, created_at")
-      .eq("tenant_id", tenantId);
-
-    const members = memberRows ?? [];
-    const employeeStats = {
-      total: members.length,
-      active: members.filter((m) => m.status === "active").length,
-      pending: members.filter(
-        (m) => m.status !== "active" && m.status !== "terminated",
-      ).length,
-      recent_joins: members.filter((m) => m.created_at >= sevenDaysAgo).length,
-    };
-
-    return success(c, {
-      taskStats,
-      taskTrend,
-      inboxCategories,
-      employeeStats,
-      generatedAt: now.toISOString(),
-    });
+    return success(c, await loadAnalytics(supabase, c.get("resource_actor")));
   });
 
   app.get(`${prefix}/inbox`, async (c) => {
@@ -1803,7 +1435,7 @@ const registerRoutes = (prefix: string) => {
     }
 
     if (!RESEND_WEBHOOK_SECRET) {
-      console.error("[SECURITY] RESEND_WEBHOOK_SECRET sozlanmagan — webhook rad etildi");
+      logError({ message: "[SECURITY] RESEND_WEBHOOK_SECRET sozlanmagan \u2014 webhook rad etildi" });
       return failure(c, 503, "CONFIG_ERROR", "Webhook tekshiruvi sozlanmagan.");
     }
     try {
@@ -1871,17 +1503,9 @@ const registerRoutes = (prefix: string) => {
         .single();
       if (defaultTenant?.id) {
         mapping = { tenant_id: defaultTenant.id };
-        console.warn(
-          "Resend webhook: mapping yo'q, default tenant ishlatildi, to=",
-          toAddrs,
-        );
+        logError({ message: "Resend webhook: mapping yo\"q, default tenant ishlatildi, to=" });
       } else {
-        console.warn(
-          "Resend webhook: tenant topilmadi, to=",
-          toAddrs,
-          "mapErr=",
-          mapErr,
-        );
+        logError({ message: "Resend webhook: tenant topilmadi, to=" });
         return c.json({ received: true }, 200);
       }
     }
@@ -1923,7 +1547,7 @@ const registerRoutes = (prefix: string) => {
 
     const { error } = await supabase.from("inbox_items").insert(newItem);
     if (error) {
-      console.error("Resend webhook insert error:", error);
+      logError({ message: "Resend webhook insert error:" });
       return failure(c, 500, "DB_ERROR", "Inbox saqlashda xatolik.");
     }
 
@@ -1999,7 +1623,7 @@ const registerRoutes = (prefix: string) => {
       .update(updates)
       .eq("user_id", userId)
       .eq("tenant_id", tenantId);
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
 
     return success(c, { ...updates });
   });
@@ -2082,7 +1706,7 @@ const registerRoutes = (prefix: string) => {
       .eq("id", tenantId)
       .select()
       .single();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     return success(c, data);
   });
 
@@ -2184,7 +1808,7 @@ const registerRoutes = (prefix: string) => {
       )
       .select()
       .single();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     return success(c, result);
   });
 
@@ -2282,6 +1906,7 @@ const registerRoutes = (prefix: string) => {
       const result = await updateManagedMember(
         supabase, ctx, c.req.param("userId"),
         await c.req.json().catch(() => null),
+        () => appendAudit(supabase, ctx, {event_type:"member.update_authorized",entity_type:"user_tenants",entity_id:c.req.param("userId"),trace_id:getTraceId(c)}),
       );
       return success(c, result);
     } catch (error) {
@@ -2405,7 +2030,7 @@ const registerRoutes = (prefix: string) => {
       .update({ status })
       .eq("user_id", targetUserId)
       .eq("tenant_id", tenantId);
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     return success(c, { user_id: targetUserId, status });
   });
 
@@ -2423,6 +2048,7 @@ const registerRoutes = (prefix: string) => {
       const result = await resetManagedMemberPassword(
         supabase, ctx, c.req.param("userId"),
         await c.req.json().catch(() => null), APP_URL,
+        () => appendAudit(supabase, ctx, {event_type:"member.password_reset_authorized",entity_type:"user_tenants",entity_id:c.req.param("userId"),trace_id:getTraceId(c)}),
       );
       return success(c, result);
     } catch (error) {
@@ -2532,7 +2158,7 @@ const registerRoutes = (prefix: string) => {
         authUserDeleted = true;
       } catch (e) {
         // Auth deletion fail bo'lsa ham unlink muvaffaqiyatli edi — log qilamiz
-        console.error("auth.admin.deleteUser failed", e);
+        logError({ message: "auth.admin.deleteUser failed" });
       }
     }
 
@@ -2806,7 +2432,7 @@ const registerRoutes = (prefix: string) => {
       .in("status", ["password_pending"]);
 
     if (error) {
-      console.warn("[setup-complete] DB update error:", error.message);
+      logError({ message: "[setup-complete] DB update error:" });
     }
 
     // Send welcome email + HR notification (non-blocking)
@@ -3222,7 +2848,7 @@ const registerRoutes = (prefix: string) => {
     // Sanitizatsiya qilingan va xavfsiz xabar ishlatiladi
     const safeMessage = safety.sanitized;
 
-    const locale = (reqLocale ?? "uz") as string;
+    const locale = ["uz","ru","en","ja"].includes(reqLocale) ? reqLocale : "uz";
     const promptVersion = "v2";
     const inputExcerpt = truncate(safeMessage, 500);
     const traceId = getTraceId(c);
@@ -3233,26 +2859,7 @@ const registerRoutes = (prefix: string) => {
     const promptName = `ai_coo_${complexity}`;
 
     // Statik fallback (AI mavjud bo'lmasa)
-    const buildFallbackReply = (input: string): string => {
-      const m = input.toLowerCase();
-      if (
-        m.includes("xarajat") ||
-        m.includes("expense") ||
-        m.includes("budget")
-      ) {
-        return locale === "ru"
-          ? "Расходы за январь составили $12,400. Это на 15% меньше прошлого месяца."
-          : "Yanvar oyi xarajatlari $12,400 ni tashkil etdi. Bu o'tgan oyga nisbatan 15% kamroq.";
-      }
-      if (m.includes("task") || m.includes("vazifa") || m.includes("задача")) {
-        return locale === "ru"
-          ? "У вас сегодня 3 важные задачи."
-          : "Sizda bugun 3 ta muhim vazifa bor.";
-      }
-      return locale === "ru"
-        ? "Понятно. Изучу этот вопрос."
-        : "Tushunarli. Buni o'rganib chiqaman.";
-    };
+    const buildFallbackReply = (_input: string): string => unavailableAIReply(locale);
 
     let reply = buildFallbackReply(safeMessage);
     let llmProvider = "fallback";
@@ -3289,6 +2896,7 @@ const registerRoutes = (prefix: string) => {
     if (ANTHROPIC_API_KEY) {
       try {
         const claudeRes = await callClaude(ANTHROPIC_API_KEY, {
+          systemPrompt: DATA_TRUTH_POLICY,
           message: wrapUserMessage(safeMessage),
           context: kbContext || undefined,
           locale,
@@ -3319,7 +2927,7 @@ const registerRoutes = (prefix: string) => {
                 {
                   role: "system",
                   content:
-                    "Sen AI Business Concierge. Javoblar qisqa, amaliy va foydali bo'lsin.",
+                    DATA_TRUTH_POLICY,
                 },
                 { role: "user", content: wrapUserMessage(safeMessage) },
               ],
@@ -3354,7 +2962,7 @@ const registerRoutes = (prefix: string) => {
             {
               role: "system",
               content:
-                "Sen AI Business Concierge. Javoblar qisqa, amaliy va foydali bo'lsin.",
+                DATA_TRUTH_POLICY,
             },
             { role: "user", content: wrapUserMessage(safeMessage) },
           ],
@@ -3391,8 +2999,8 @@ const registerRoutes = (prefix: string) => {
       input_excerpt: inputExcerpt,
       output_excerpt: truncate(reply, 500),
       tools_used: toolsUsedArr,
-      success_flag: llmError === null,
-      error_code: llmError ?? null,
+      success_flag: llmProvider !== "fallback" && llmError === null,
+      error_code: llmProvider === "fallback" ? "AI_UNAVAILABLE" : llmError ? "AI_ERROR" : null,
       latency_ms: latencyMs,
       trace_id: traceId,
     });
@@ -3417,7 +3025,7 @@ const registerRoutes = (prefix: string) => {
     recordUsage(supabase, (ctx as any).tenantId, (ctx as any).userId ?? null, {
       ai_requests: 1,
       ai_tokens: inputTokens + outputTokens,
-    }).catch((e: unknown) => console.error("recordUsage failed", e));
+    }).catch((e: unknown) => logError({ message: "recordUsage failed" }));
 
     // Disclaimer — KB topilmasa yoki past similarity
     if (!kbFound || kbSimilarity < 0.85) {
@@ -3484,7 +3092,7 @@ const registerRoutes = (prefix: string) => {
 
     if (error) {
       return failure(c, 500, "DB_ERROR", "Feedbackni saqlab bo'lmadi.", {
-        details: error.message,
+        details: "DB_OPERATION_FAILED",
       });
     }
 
@@ -3585,13 +3193,13 @@ const registerRoutes = (prefix: string) => {
 
     const { data, error } = await query;
     if (error) {
-      console.error("Doc templates list error", error);
+      logError({ message: "Doc templates list error" });
       return failure(
         c,
         500,
         "DB_ERROR",
         documentMessage(locale, "loadTemplates"),
-        { details: error.message },
+        { details: "DB_OPERATION_FAILED" },
       );
     }
 
@@ -3659,7 +3267,7 @@ const registerRoutes = (prefix: string) => {
     const { data: templateData, error: templateError } =
       await templateQuery.maybeSingle();
     if (templateError || !templateData) {
-      if (templateError) console.error("Doc template fetch error", templateError);
+      if (templateError) logError({ message: "Doc template fetch error" });
       return failure(
         c,
         404,
@@ -3722,7 +3330,7 @@ const registerRoutes = (prefix: string) => {
         format,
       });
     } catch (error) {
-      console.error("Document binary generation error", error);
+      logError({ message: "Document binary generation error" });
       const code = error instanceof DocumentBinaryError
         ? error.code
         : "GENERATION_FAILED";
@@ -3748,12 +3356,12 @@ const registerRoutes = (prefix: string) => {
       .single();
 
     if (documentError || !document) {
-      console.error("Generated document insert error", documentError);
+      logError({ message: "Generated document insert error" });
       const { error: cleanupError } = await supabase.storage
         .from(storedBinary.storageBucket)
         .remove([storedBinary.storagePath]);
       if (cleanupError) {
-        console.error("Generated document insert cleanup error", cleanupError);
+        logError({ message: "Generated document insert cleanup error" });
       }
       return failure(c, 500, "DB_ERROR", "Hujjatni saqlab bo'lmadi.", {
         details: documentError?.message,
@@ -3783,7 +3391,7 @@ const registerRoutes = (prefix: string) => {
       .single();
 
     if (generatedError || !generated) {
-      console.error("doc_generated insert error", generatedError);
+      logError({ message: "doc_generated insert error" });
       const { data: deletedDocument, error: deleteError } = await supabase
         .from("documents")
         .delete()
@@ -3792,13 +3400,13 @@ const registerRoutes = (prefix: string) => {
         .select("id")
         .maybeSingle();
       if (deleteError || !deletedDocument) {
-        console.error("doc_generated compensation delete error", deleteError);
+        logError({ message: "doc_generated compensation delete error" });
       } else {
         const { error: cleanupError } = await supabase.storage
           .from(storedBinary.storageBucket)
           .remove([storedBinary.storagePath]);
         if (cleanupError) {
-          console.error("doc_generated compensation cleanup error", cleanupError);
+          logError({ message: "doc_generated compensation cleanup error" });
         }
       }
       return failure(c, 500, "DB_ERROR", "Generatsiya tarixini saqlab bo'lmadi.", {
@@ -3817,7 +3425,7 @@ const registerRoutes = (prefix: string) => {
       .filter((chunk) => chunk.content.length > 0);
     if (chunks.length) {
       const { error: chunkError } = await supabase.from("doc_chunks").insert(chunks);
-      if (chunkError) console.error("Generated document chunks insert error", chunkError);
+      if (chunkError) logError({ message: "Generated document chunks insert error" });
     }
 
     const { data: signed, error: signedError } = await supabase.storage
@@ -3828,7 +3436,7 @@ const registerRoutes = (prefix: string) => {
         { download: safeDownloadName(generatedTitle, format) },
       );
     if (signedError || !signed?.signedUrl) {
-      console.error("Generated document signed URL error", signedError);
+      logError({ message: "Generated document signed URL error" });
       const { data: deletedDocument, error: deleteError } = await supabase
         .from("documents")
         .delete()
@@ -3837,13 +3445,13 @@ const registerRoutes = (prefix: string) => {
         .select("id")
         .maybeSingle();
       if (deleteError || !deletedDocument) {
-        console.error("Generated document signed URL compensation error", deleteError);
+        logError({ message: "Generated document signed URL compensation error" });
       } else {
         const { error: cleanupError } = await supabase.storage
           .from(storedBinary.storageBucket)
           .remove([storedBinary.storagePath]);
         if (cleanupError) {
-          console.error("Generated document signed URL cleanup error", cleanupError);
+          logError({ message: "Generated document signed URL cleanup error" });
         }
       }
       return failure(
@@ -3863,7 +3471,7 @@ const registerRoutes = (prefix: string) => {
       .select("id")
       .maybeSingle();
     if (generatedLeaseError || !generatedLease) {
-      console.error("Generated document final lease error", generatedLeaseError);
+      logError({ message: "Generated document final lease error" });
       const { data: deletedDocument, error: deleteError } = await supabase
         .from("documents")
         .delete()
@@ -3872,13 +3480,13 @@ const registerRoutes = (prefix: string) => {
         .select("id")
         .maybeSingle();
       if (deleteError || !deletedDocument) {
-        console.error("Generated document lease compensation error", deleteError);
+        logError({ message: "Generated document lease compensation error" });
       } else {
         const { error: cleanupError } = await supabase.storage
           .from(storedBinary.storageBucket)
           .remove([storedBinary.storagePath]);
         if (cleanupError) {
-          console.error("Generated document lease cleanup error", cleanupError);
+          logError({ message: "Generated document lease cleanup error" });
         }
       }
       return failure(c, 500, "DB_ERROR", "Yuklab olish muddati saqlanmadi.");
@@ -3943,9 +3551,9 @@ const registerRoutes = (prefix: string) => {
 
     const { data, error } = await query;
     if (error) {
-      console.error("Docs list error", error);
+      logError({ message: "Docs list error" });
       return failure(c, 500, "DB_ERROR", "Docs list xatoligi.", {
-        details: error.message,
+        details: "DB_OPERATION_FAILED",
       });
     }
 
@@ -3960,7 +3568,7 @@ const registerRoutes = (prefix: string) => {
         .eq("tenant_id", ctx.tenantId)
         .in("document_id", documentIds);
       if (generatedFilesError) {
-        console.error("Docs file metadata error", generatedFilesError);
+        logError({ message: "Docs file metadata error" });
         return failure(c, 500, "DB_ERROR", "Fayl metadata yuklanmadi.");
       }
       for (const file of generatedFiles ?? []) {
@@ -4005,7 +3613,7 @@ const registerRoutes = (prefix: string) => {
 
     if (error || !data) {
       if (error) {
-        console.error("Docs detail error", error);
+        logError({ message: "Docs detail error" });
       }
       return failure(c, 404, "NOT_FOUND", "Document topilmadi.");
     }
@@ -4017,7 +3625,7 @@ const registerRoutes = (prefix: string) => {
       .eq("document_id", id)
       .maybeSingle();
     if (generatedFileError) {
-      console.error("Docs detail file metadata error", generatedFileError);
+      logError({ message: "Docs detail file metadata error" });
       return failure(c, 500, "DB_ERROR", "Fayl metadata yuklanmadi.");
     }
 
@@ -4102,7 +3710,7 @@ const registerRoutes = (prefix: string) => {
       .eq("id", id)
       .maybeSingle();
     if (documentError || !document) {
-      if (documentError) console.error("Document polish fetch error", documentError);
+      if (documentError) logError({ message: "Document polish fetch error" });
       return failure(
         c,
         404,
@@ -4291,7 +3899,7 @@ const registerRoutes = (prefix: string) => {
         latency_ms: latencyMs,
         trace_id: traceId,
       });
-      console.error("Document polish AI error", errorCode);
+      logError({ message: "Document polish AI error" });
 
       if (error instanceof DocumentPolishValidationError) {
         return failure(c, 502, error.code, error.message);
@@ -4343,11 +3951,11 @@ const registerRoutes = (prefix: string) => {
       ]);
 
     if (documentError || !document) {
-      if (documentError) console.error("Document export fetch error", documentError);
+      if (documentError) logError({ message: "Document export fetch error" });
       return failure(c, 404, "NOT_FOUND", "Document topilmadi.");
     }
     if (generatedResult.error) {
-      console.error("Document export metadata fetch error", generatedResult.error);
+      logError({ message: "Document export metadata fetch error" });
       return failure(c, 500, "DB_ERROR", "Fayl metadata yuklanmadi.");
     }
 
@@ -4391,7 +3999,7 @@ const registerRoutes = (prefix: string) => {
         format,
       });
     } catch (error) {
-      console.error("Document export generation error", error);
+      logError({ message: "Document export generation error" });
       const code = error instanceof DocumentBinaryError
         ? error.code
         : "GENERATION_FAILED";
@@ -4442,13 +4050,13 @@ const registerRoutes = (prefix: string) => {
     }
 
     if (generatedWrite.error || !generatedWrite.data) {
-      console.error("Document export metadata write error", generatedWrite.error);
+      logError({ message: "Document export metadata write error" });
       if (previous?.storage_path !== storedBinary.storagePath) {
         const { error: cleanupError } = await supabase.storage
           .from(storedBinary.storageBucket)
           .remove([storedBinary.storagePath]);
         if (cleanupError) {
-          console.error("Failed document export cleanup error", cleanupError);
+          logError({ message: "Failed document export cleanup error" });
         }
       }
       if (!generatedWrite.error && previous?.id) {
@@ -4498,7 +4106,7 @@ const registerRoutes = (prefix: string) => {
           .maybeSingle();
 
       if (rollback.error || !rollback.data) {
-        console.error("Document export metadata rollback error", rollback.error);
+        logError({ message: "Document export metadata rollback error" });
         const { data: owningDocument, error: owningDocumentError } =
           await supabase
             .from("documents")
@@ -4509,7 +4117,7 @@ const registerRoutes = (prefix: string) => {
             .maybeSingle();
         if (owningDocumentError || owningDocument) {
           if (owningDocumentError) {
-            console.error("Document export owner rollback check error", owningDocumentError);
+            logError({ message: "Document export owner rollback check error" });
           }
           return false;
         }
@@ -4518,7 +4126,7 @@ const registerRoutes = (prefix: string) => {
         .from(storedBinary.storageBucket)
         .remove([storedBinary.storagePath]);
       if (cleanupError) {
-        console.error("Document export binary rollback error", cleanupError);
+        logError({ message: "Document export binary rollback error" });
       }
       return true;
     };
@@ -4532,7 +4140,7 @@ const registerRoutes = (prefix: string) => {
         { download: fileName },
       );
     if (signedError || !signed?.signedUrl) {
-      console.error("Document export signed URL error", signedError);
+      logError({ message: "Document export signed URL error" });
       await rollbackGeneratedWrite();
       return failure(c, 503, "SIGNED_URL_ERROR", "Yuklab olish havolasi yaratilmadi.");
     }
@@ -4546,7 +4154,7 @@ const registerRoutes = (prefix: string) => {
       .select("id")
       .maybeSingle();
     if (leaseError || !leaseWrite) {
-      console.error("Document export final lease error", leaseError);
+      logError({ message: "Document export final lease error" });
       await rollbackGeneratedWrite();
       return failure(c, 500, "DB_ERROR", "Yuklab olish muddati saqlanmadi.");
     }
@@ -4569,7 +4177,7 @@ const registerRoutes = (prefix: string) => {
       .select("id")
       .maybeSingle();
     if (metadataError || !metadataWrite) {
-      console.error("Document export metadata sync error", metadataError);
+      logError({ message: "Document export metadata sync error" });
       await rollbackGeneratedWrite();
       if (!metadataError) {
         return failure(
@@ -4593,7 +4201,7 @@ const registerRoutes = (prefix: string) => {
         .from(GENERATED_DOCUMENTS_BUCKET)
         .remove([previous.storage_path]);
       if (previousCleanupError) {
-        console.error("Superseded document export cleanup error", previousCleanupError);
+        logError({ message: "Superseded document export cleanup error" });
       }
     }
 
@@ -4651,7 +4259,7 @@ const registerRoutes = (prefix: string) => {
 
     if (fetchError || !existing) {
       if (fetchError) {
-        console.error("Docs update fetch error", fetchError);
+        logError({ message: "Docs update fetch error" });
       }
       return failure(c, 404, "NOT_FOUND", "Document topilmadi.");
     }
@@ -4683,7 +4291,7 @@ const registerRoutes = (prefix: string) => {
 
     if (updateError || !updated) {
       if (updateError) {
-        console.error("Docs update error", updateError);
+        logError({ message: "Docs update error" });
       }
       if (!updateError) {
         return failure(
@@ -4746,7 +4354,7 @@ const registerRoutes = (prefix: string) => {
       .eq("id", id)
       .maybeSingle();
     if (existingError || !existing) {
-      if (existingError) console.error("Docs delete fetch error", existingError);
+      if (existingError) logError({ message: "Docs delete fetch error" });
       return failure(c, 404, "NOT_FOUND", "Document topilmadi.");
     }
 
@@ -4757,7 +4365,7 @@ const registerRoutes = (prefix: string) => {
       .eq("document_id", id)
       .maybeSingle();
     if (generatedFileError) {
-      console.error("Docs delete file metadata error", generatedFileError);
+      logError({ message: "Docs delete file metadata error" });
       return failure(c, 500, "DB_ERROR", "Fayl metadata yuklanmadi.");
     }
 
@@ -4777,7 +4385,7 @@ const registerRoutes = (prefix: string) => {
 
     if (error || !data) {
       if (error) {
-        console.error("Docs delete error", error);
+        logError({ message: "Docs delete error" });
       }
       if (!error) {
         return failure(
@@ -4800,7 +4408,7 @@ const registerRoutes = (prefix: string) => {
         // The document is already gone and direct bucket access is denied.
         // Keep the API idempotent; the remaining object is an inaccessible
         // cleanup orphan rather than a broken user-visible document.
-        console.error("Docs delete Storage cleanup error", storageError);
+        logError({ message: "Docs delete Storage cleanup error" });
       }
     }
 
@@ -4884,9 +4492,9 @@ const registerRoutes = (prefix: string) => {
       .select("*")
       .single();
     if (error) {
-      console.error("Docs index error", error);
+      logError({ message: "Docs index error" });
       return failure(c, 500, "DB_ERROR", "Document saqlashda xatolik.", {
-        details: error.message,
+        details: "DB_OPERATION_FAILED",
       });
     }
 
@@ -4947,9 +4555,9 @@ const registerRoutes = (prefix: string) => {
       .limit(limit);
 
     if (error) {
-      console.error("Docs search error", error);
+      logError({ message: "Docs search error" });
       return failure(c, 500, "DB_ERROR", "Search xatoligi.", {
-        details: error.message,
+        details: "DB_OPERATION_FAILED",
       });
     }
 
@@ -4997,7 +4605,7 @@ const registerRoutes = (prefix: string) => {
       q = q.eq("status", statusFilter);
 
     const { data: tenants, error } = await q;
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
 
     // Har tenant uchun member count
     const ids = (tenants ?? []).map((t: any) => t.id);
@@ -5055,7 +4663,7 @@ const registerRoutes = (prefix: string) => {
       .order("created_at", { ascending: false })
       .limit(500);
 
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
 
     const result = (rows ?? []).map((r: any) => platformUser({
       id: r.id,
@@ -5107,7 +4715,7 @@ const registerRoutes = (prefix: string) => {
     if (status && status !== "all") q = q.eq("status", status);
 
     const { data, error } = await q;
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     return success(c, data ?? []);
   });
 
@@ -5132,79 +4740,7 @@ const registerRoutes = (prefix: string) => {
     if (!ut)
       return failure(c, 403, "FORBIDDEN", "Faqat super_admin / sub_admin.");
 
-    const t0 = Date.now();
-
-    const [
-      { count: totalTenants },
-      { count: activeTenants },
-      { count: pendingTenants },
-      { count: totalUsers },
-      { count: activeUsers },
-      { count: pendingUsers },
-      { count: totalContacts },
-      { count: pendingContacts },
-      { count: totalNotifications },
-      { count: unreadNotifications },
-    ] = await Promise.all([
-      supabase.from("tenants").select("*", { count: "exact", head: true }),
-      supabase
-        .from("tenants")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "active"),
-      supabase
-        .from("tenants")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "pending_approval"),
-      supabase.from("user_tenants").select("*", { count: "exact", head: true }),
-      supabase
-        .from("user_tenants")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "active"),
-      supabase
-        .from("user_tenants")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "password_pending"),
-      supabase
-        .from("contact_requests")
-        .select("*", { count: "exact", head: true }),
-      supabase
-        .from("contact_requests")
-        .select("*", { count: "exact", head: true })
-        .in("status", ["new", "contacted"]),
-      supabase
-        .from("notifications")
-        .select("*", { count: "exact", head: true }),
-      supabase
-        .from("notifications")
-        .select("*", { count: "exact", head: true })
-        .is("read_at", null),
-    ]);
-
-    const dbLatencyMs = Date.now() - t0;
-
-    return success(c, {
-      status: "ok",
-      checked_at: new Date().toISOString(),
-      db_latency_ms: dbLatencyMs,
-      tenants: {
-        total: totalTenants ?? 0,
-        active: activeTenants ?? 0,
-        pending_approval: pendingTenants ?? 0,
-      },
-      users: {
-        total: totalUsers ?? 0,
-        active: activeUsers ?? 0,
-        pending_setup: pendingUsers ?? 0,
-      },
-      contacts: {
-        total: totalContacts ?? 0,
-        needs_action: pendingContacts ?? 0,
-      },
-      notifications: {
-        total: totalNotifications ?? 0,
-        unread: unreadNotifications ?? 0,
-      },
-    });
+    return success(c, await loadPlatformHealth(supabase));
   });
 
   // ─── GET /v1/admin/ai-stats — AI foydalanish statistikasi (super_admin) ──────
@@ -5555,7 +5091,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .eq("id", id)
       .select()
       .single();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
 
     // H-009: Audit log for admin contact status change
     const contactTraceId = c.get(TRACE_ID_KEY) ?? crypto.randomUUID();
@@ -5810,7 +5346,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .from("tenants")
       .update({ status: body.status })
       .eq("id", tenantId);
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
 
     // H-009: Audit log for admin tenant status change
     const traceId = c.get(TRACE_ID_KEY) ?? crypto.randomUUID();
@@ -5851,37 +5387,20 @@ Be concise, professional, and data-driven. You can help with: user management, c
 
   // ─── GET /admin/audit — audit log viewer ───────────────────────────────────
   app.get(`${prefix}/admin/audit`, async (c) => {
-    const auth = c.req.header("authorization");
-    if (!auth?.startsWith("Bearer "))
-      return failure(c, 401, "UNAUTHORIZED", "Token kerak.");
-    const {
-      data: { user },
-      error: authErr,
-    } = await supabase.auth.getUser(auth.slice(7));
-    if (authErr || !user)
-      return failure(c, 401, "UNAUTHORIZED", "Token noto'g'ri.");
-    const { data: ut } = await supabase
-      .from("user_tenants")
-      .select("role")
-      .eq("user_id", user.id)
-      .in("role", ["super_admin", "sub_admin"])
-      .limit(1)
-      .single();
-    if (!ut)
-      return failure(c, 403, "FORBIDDEN", "Faqat super_admin / sub_admin.");
-
+    const admin = c.get("platform_admin_context") as PlatformAdminContext;
+    await appendAudit(supabase, admin, { event_type: "platform.audit.read", entity_type: "audit_logs", trace_id: getTraceId(c) });
     const tenant_id = c.req.query("tenant_id");
     const entity_type = c.req.query("entity_type");
     const action = c.req.query("action");
     const from_date = c.req.query("from");
     const to_date = c.req.query("to");
     const limit_str = c.req.query("limit") ?? "100";
-    const limit = Math.min(parseInt(limit_str) || 100, 500);
+    const limit = Math.max(1, Math.min(Number.parseInt(limit_str) || 100, 500));
 
     let q = supabase
       .from("audit_logs")
       .select(
-        "id, tenant_id, user_id, action, event_type, entity_type, entity_id, created_at",
+        "id, tenant_id, user_id, actor_kind, source, action, event_type, entity_type, entity_id, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -5893,7 +5412,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
     if (to_date) q = q.lte("created_at", to_date);
 
     const { data, error } = await q;
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Audit yuklanmadi.");
     return success(c, (data ?? []).map(platformAudit));
   });
 
@@ -5956,7 +5475,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
     if (is_active !== undefined) q = q.eq("is_active", is_active === "true");
 
     const { data, error } = await q;
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     return success(c, data ?? []);
   });
 
@@ -6008,8 +5527,8 @@ Be concise, professional, and data-driven. You can help with: user management, c
       })
       .select()
       .single();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
-    return success(c, data, 201);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
+    return success(c, data, {}, 201);
   });
 
   // PUT /admin/kb/:id — update article
@@ -6058,7 +5577,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .is("tenant_id", null)
       .select()
       .maybeSingle();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     if (!data) return failure(c, 404, "NOT_FOUND", "Maqola topilmadi.");
     return success(c, data);
   });
@@ -6092,7 +5611,7 @@ Be concise, professional, and data-driven. You can help with: user management, c
       .is("tenant_id", null)
       .select("id")
       .maybeSingle();
-    if (error) return failure(c, 500, "DB_ERROR", error.message);
+    if (error) return failure(c, 500, "DB_ERROR", "Ma’lumotlar bazasi amali bajarilmadi.");
     if (!data) return failure(c, 404, "NOT_FOUND", "Maqola topilmadi.");
     return success(c, { deleted: id });
   });

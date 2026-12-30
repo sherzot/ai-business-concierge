@@ -11,8 +11,8 @@ AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Da
 | R-025 | Digital Workplace editors | Planned | Document versions/ACL/review, safe spreadsheets/export/workflow |
 | R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
 | R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
-| R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Next: G1-07 actor/audit redaction and verified KPI-source acceptance matrix. JIT/MFA UI, full browser acceptance and legacy Inbox/document ownership review remain; further coding needs separate approval. R-029 is Partial; the whole G1 gate is not complete. |
+| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | G1-07 local fixes/tests/docs complete; rollout not approved. JIT/MFA UI, browser acceptance, legacy ownership, historical retention and atomic actor/outcome audit decisions remain separate scope. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
 
@@ -59,8 +59,8 @@ This document defines project requirements and future directions. Refer to this 
 | ID | Requirement | Description | Module |
 |----|-------------|-------------|--------|
 | R-001 | Real inbox integration | Email (Resend) webhook – partially done ✅ | Inbox |
-| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06 hardening: minimal scoped hints, reconnect, logout/session/membership revoke and stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership and rollout remain. |
-| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
+| R-002 | Supabase Realtime | Done (MVP) / G1-06 deployed | Previous production release44/v78; local G1-07 regression28/28 WS PASS. [STATUS](STATUS.md). |
+| R-015 | Task assignment notifications | Done (MVP) / G1-06 deployed | Scoped task/document/HR notification permissions; latest local G1-07 regression PASS; no new production change. |
 | R-016 | HR Candidate Analysis | Partial; provider-independent and mocked-provider boundaries, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting, and frontend are ready (backend HR 101/101; frontend 12/12). Live smoke, active route, and full flow remain | HR |
 | R-017 | AI rate limiting | Partial; polishing daily reservation and HR tenant minute/day/concurrency leases are race-safe in service-role-only PostgreSQL; HR denial/success/error/cleanup lease lifecycle is verified with `finally`, and staging HR's 22-case pgTAP runner succeeded. Production rollout, unified policy for other endpoints, and `Retry-After` remain | Backend |
 | R-018 | AI cost tracking | Partial; logging exists, tenant usage dashboard/enforcement remains | Backend |
@@ -69,7 +69,7 @@ This document defines project requirements and future directions. Refer to this 
 | R-021 | AI Document Maker binary output | Production / authenticated acceptance green; real PDF/DOCX, embedded Noto Sans JP, O(n) PDF wrap, binary-before-DB publish, private immutable Storage, lease/CAS, restrictive RLS, and 60s signed URLs are live. Authenticated DOCX/PDF downloads are green; direct Storage `400`, cross-tenant `404`, delete `200`, authoritative residue 0/0/0, and final fixture 0/0/0/0/0. Smart CDN invalidation can take up to 60 seconds | Docs |
 | R-022 | AI Document Assistant polishing preview | Partial; tenant-scoped endpoint, current-draft input, untrusted-data prompt, full-body timeout, atomic quota, stale-draft protection, viewport scrolling, scoped cache, and four-locale UX are local/CI green; frontend is in production, staging is at 37/37 and `bright-api` v11. Real-provider smoke returns `503 AI_UNAVAILABLE` because staging lacks `ANTHROPIC_API_KEY`; setting the secret and production backend rollout remain | Docs |
 | R-003 | Billing/Payments | Subscription, plans, payment history | New |
-| R-004 | Audit log view | Admin audit log page and backend endpoint ✅ | Settings |
+| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-005 | Export/Import | Excel, CSV export; bulk import | Reports, Tasks |
 
 ### 2.2 Medium Priority
@@ -86,7 +86,7 @@ This document defines project requirements and future directions. Refer to this 
 |----|-------------|-------------|--------|
 | R-011 | SSO / OAuth | Google, Microsoft login | Auth |
 | R-012 | 2FA | Two-factor authentication | Auth |
-| R-013 | Advanced analytics | Custom reports, charts | Reports |
+| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
 | R-014 | Webhook output | Send events to external systems | Integrations |
 
 ---

@@ -11,8 +11,8 @@
 | R-025 | Digital Workplace editors | Planned | Docs version/ACL/review, xavfsiz spreadsheet, export va workflow |
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
-| R-028 | Verified reports & decisions | Planned | Metric provenance, decision register, AI COO/CFO human approval |
-| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. Keyingi ish: G1-07 actor/audit redaction va haqiqiy KPI manbalari uchun acceptance matritsasi. JIT/MFA UI, full browser acceptance va legacy Inbox/document ownership review qolgan; yangi coding alohida tasdiq bilan. R-029 Partial; butun G1 yakunlandi deyilmaydi. |
+| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | G1-07 lokal tuzatishlar/test/docs yakunlandi; rollout tasdiqlanmagan. JIT/MFA UI, browser acceptance, legacy ownership, historical log retention va atomic actor/outcome audit qarorlari keyingi scope. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 
@@ -29,7 +29,7 @@
 |---|---|---|
 | Supabase Auth | Done | Email/password, reset va setup oqimlari |
 | Multi-tenant va RBAC | Done | Tenant membership, role guards va tenant switcher |
-| Reports | Done | KPI, health score va chartlar |
+| Reports | Partial — local source truth verified | Current operational counts/provenance; unavailable finance/health/trends are not substituted with demo values. No immutable report history yet. |
 | Inbox | Partial | UI/API mavjud; real Resend delivery qayta tasdiqlanishi kerak |
 | Tasks | Done | Board/list CRUD, Realtime, assignment notification va acknowledge |
 | HR employee management | Done | Employee profile/invite/status oqimlari |
@@ -47,8 +47,8 @@
 | ID | Talab | Holat | Keyingi aniq ish |
 |---|---|---|---|
 | R-001 | Real email inbox | Partial | Resend receiving, signature, mapping va real delivery smoke-test |
-| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | G1-06 lokal hardening: minimal scoped hints, reconnect, logout/session/membership revoke va stale-cache guard; 136/136 pgTAP, 28/28 WS, 197/197 Deno, 143/143 frontend PASS. G1-07 audit/KPI, UI/browser/ownership va rollout qolgan. |
-| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
+| R-002 | Supabase Realtime | Done (MVP) / G1-06 deployed | Previous production release44/v78; local G1-07 regression28/28 WS PASS. [STATUS](STATUS.md). |
+| R-015 | Task assignment notifications | Done (MVP) / G1-06 deployed | Scoped task/document/HR notification permissions; latest local G1-07 regression PASS; no new production change. |
 | R-016 | HR Candidate Analysis | Partial | Provider-independent va mocked-provider boundarylar, typed `AI_UNAVAILABLE`, 30s deadline, quota/accounting va frontend tayyor (backend HR 101/101; frontend 12/12); live smoke, active route va full-flow qolgan |
 | R-017 | AI rate limiting | Partial | Polishing daily reservation va HR tenant minute/day/concurrency lease service-role-only PostgreSQLda race-safe; HR lease denial/success/error/cleanup lifecycle'i `finally` bilan testlangan, staging pgTAP 22-case success. Production rollout, qolgan endpointlar uchun yagona quota siyosati va `Retry-After` qolgan |
 | R-018 | AI cost tracking | Partial | Log wiring mavjud; usage API, tenant dashboard va plan enforcement |
@@ -57,7 +57,7 @@
 | R-021 | AI Hujjatchi binary output | Production / authenticated acceptance green | Real PDF/DOCX, embedded Noto Sans JP, O(n) PDF wrap, binary-before-DB publish, private immutable Storage, lease/CAS, restrictive RLS va 60s signed URL productionda. Authenticated DOCX/PDF download green; direct Storage `400`, cross-tenant `404`, delete `200`, authoritative residue 0/0/0 va final fixture 0/0/0/0/0. Smart CDN invalidatsiyasi 60 soniyagacha tarqalishi mumkin |
 | R-022 | AI Hujjatchi polishing preview | Partial | Tenant-scoped endpoint, current-draft input, untrusted-data prompt, full-body timeout, atomic quota, stale-draft himoyasi, viewport scroll, scoped cache va 4-locale UX local/CI green; frontend productionda, staging 37/37 va `bright-api` v11. Stagingda `ANTHROPIC_API_KEY` yo'qligi sabab real-provider smoke `503 AI_UNAVAILABLE`; secret o'rnatish va production backend rollout qolgan |
 | R-003 | Billing/To'lovlar | Planned | Click/Payme, subscription lifecycle va idempotency |
-| R-004 | Audit log ko'rinishi | Done | Retention va filterlarni keyin kengaytirish |
+| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-005 | Export/Import | Planned | Reports/Tasks CSV/Excel va bulk import |
 
 ### O'rta prioritet
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | R-011 | SSO/OAuth | Planned | Google/Microsoft |
 | R-012 | 2FA | Planned | Auth hardening |
-| R-013 | Advanced analytics | Partial | Asosiy chartlar bor; custom analytics va biznes drilldown yo'q |
+| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
 | R-014 | Outbound webhooks | Planned | Tashqi tizimlarga event yuborish |
 
 ## Talab qo'shish qoidasi

@@ -197,10 +197,10 @@ function RoleHighlight({
       <AlertTriangle size={20} className="text-status-warning mt-0.5 shrink-0" />
       <div>
         <p className="text-sm font-semibold text-[var(--status-warning-fg)]">
-          {translate(`dashboard.role.${role}.highlight.title`)}
+          {translate("dashboard.businessStatus")}
         </p>
         <p className="mt-1 text-sm text-[var(--status-warning-fg)] opacity-90">
-          {translate(`dashboard.role.${role}.highlight.body`)}
+          {translate("reports.authorizedScope")}
         </p>
       </div>
     </div>

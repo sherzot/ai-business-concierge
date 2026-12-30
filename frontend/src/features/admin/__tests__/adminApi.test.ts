@@ -65,15 +65,17 @@ describe("updateCompanyStatus", () => {
   });
 });
 
+const healthFixture = {status:"ok",db_latency_ms:12,checked_at:"2026-12-29T12:00:00Z",provenance:{calculation_version:"g1-07-v1"},tenants:{total:0,active:0,pending_approval:0},users:{total:0,active:0,pending_setup:0},contacts:{total:0,needs_action:0},notifications:{total:null,unread:null}};
+
 describe("getAdminHealth", () => {
   it("to'g'ri endpointga murojaat qiladi", async () => {
-    mockApiRequest.mockResolvedValue({ status: "ok", db_latency_ms: 12 });
+    mockApiRequest.mockResolvedValue(healthFixture);
     await getAdminHealth();
     expect(mockApiRequest).toHaveBeenCalledWith("/admin/health");
   });
 
   it("health statusini to'g'ri qaytaradi", async () => {
-    const mockHealth = { status: "degraded", db_latency_ms: 500, checked_at: "2026-05-15T10:00:00Z" };
+    const mockHealth = { ...healthFixture, status: "degraded", db_latency_ms: 500 };
     mockApiRequest.mockResolvedValue(mockHealth);
     const result = await getAdminHealth();
     expect(result.status).toBe("degraded");
@@ -100,22 +102,13 @@ describe("getAdminAiStats", () => {
     expect(result.daily[0].cost_usd).toBe(0.01);
   });
 
-  it("qisman javobda raqamlarni nolga normallashtiradi", async () => {
+  it("qisman javobdagi missing manbani nolga aylantirmaydi", async () => {
     mockApiRequest.mockResolvedValue({
       by_model: [{ model: "legacy-model" }],
       top_tenants: [],
       daily: [],
     });
 
-    const result = await getAdminAiStats(7);
-
-    expect(result.period_days).toBe(7);
-    expect(result.total_cost_usd).toBe(0);
-    expect(result.by_model[0]).toMatchObject({
-      model: "legacy-model",
-      requests: 0,
-      tokens: 0,
-      cost_usd: 0,
-    });
+    await expect(getAdminAiStats(7)).rejects.toThrow("REPORTING_UNAVAILABLE");
   });
 });

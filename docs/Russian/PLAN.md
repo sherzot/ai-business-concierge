@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-29 — Full backend typecheck — исправлены 8 старых ошибок. Full check PASS; local only, no push/deploy. [STATUS](STATUS.md).
+> 2026-12-29 — G1-07 — локальный audit/redaction и источники KPI. Local only; no push/deploy. [STATUS](STATUS.md).
 > 2026-12-29 — G1 выпущен в production. [STATUS](STATUS.md).
 
 
@@ -8,7 +10,7 @@
 ## P0 — Локальная приёмка и следующие design gates
 
 - [ ] G0: review владельцем целевого scope, ADR и docs PR; без кода/production изменений.
-- [ ] G1-07: Далее: G1-07 — actor/audit redaction и матрица проверки реальных источников KPI. Остаются JIT/MFA UI, полная браузерная проверка и review владельцев старых Inbox/document. Новый код требует отдельного одобрения. R-029 Partial; весь G1 не завершён.
+- [ ] G1 follow-up: Локальные G1-07 fixes/tests/docs завершены; rollout не одобрен. JIT/MFA UI, browser acceptance, legacy ownership, historical retention и atomic actor/outcome audit — следующий отдельный scope.
 - [ ] G2: дизайн Finance A и ERP B, примеры и сверка с бухгалтером, правила страны/зарплаты.
 - [ ] G3: дизайн workspaces, Messenger, редакторов, решений, landing; инвентаризация Telegram и приёмка замены.
 - [ ] G4: API/DB/invariants/migrations/rollback/test plan, явное разрешение на код.

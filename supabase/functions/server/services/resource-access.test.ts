@@ -1,4 +1,4 @@
-import { Hono } from "npm:hono";
+import { Hono } from "npm:hono@4.13.3";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 import { resourceAuthorization } from "../middleware/resource-authorization.ts";
 import {
@@ -85,6 +85,10 @@ function database(
       const filters: Record<string, unknown> = {};
       const query = {
         select: (_columns: string) => query,
+        insert: (_row: unknown) =>
+          Promise.resolve({
+            error: options.error ? { message: "private error" } : null,
+          }),
         eq: (key: string, value: unknown) => {
           filters[key] = value;
           return query;

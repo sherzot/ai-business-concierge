@@ -11,8 +11,8 @@
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
-| R-028 | Verified reports & decisions | Planned | 指標根拠、意思決定台帳、AI COO/CFO人承認 |
-| R-029 | Security & permission design | Partial — production hardening deployed | G1-01/02/03/04/05/06 deployed; 44 migrations, bright-api v78, production functional18/18 PASS. 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。 |
+| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | G1-07 ローカル fixes/tests/docs 完了、rollout は未承認。JIT/MFA UI、browser acceptance、legacy ownership、historical retention、atomic actor/outcome audit は次の別 scope。 |
 | R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
 | R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
 
@@ -59,8 +59,8 @@
 | ID | 要件 | 説明 | モジュール |
 |----|------|------|----------|
 | R-001 | リアル受信ボックス統合 | Email（Resend）webhook – 部分実装済み ✅ | Inbox |
-| R-002 | Supabase Realtime | Done (MVP) / local G1-06 verified | Local G1-06: minimal scoped hints/reconnect/logout/session/membership revoke/stale-cache guard。136/136 pgTAP、28/28 WS、197/197 Deno、143/143 frontend PASS。G1-07 audit/KPI、UI/browser/ownership、rolloutは残件。 |
-| R-015 | Task assignment notifications | Done (MVP) / local hardening verified | Current task/document/HR permissions enforced; reconnect and update signals; rollout pending. |
+| R-002 | Supabase Realtime | Done (MVP) / G1-06 deployed | Previous production release44/v78; local G1-07 regression28/28 WS PASS. [STATUS](STATUS.md). |
+| R-015 | Task assignment notifications | Done (MVP) / G1-06 deployed | Scoped task/document/HR notification permissions; latest local G1-07 regression PASS; no new production change. |
 | R-016 | HR Candidate Analysis | Partial。Provider-independent/mock-provider boundaries、typed `AI_UNAVAILABLE`、30s deadline、quota/accounting、frontendはready（backend HR 101/101、frontend 12/12）。Live smoke、active route、full flowが残る | HR |
 | R-017 | AI rate limiting | Partial。Polishing daily reservationとHR tenant minute/day/concurrency leaseはservice-role-only PostgreSQLでrace-safe。HR denial/success/error/cleanup lease lifecycleを`finally`で検証し、staging HR pgTAP 22-case runner success。Production rollout、他endpointのunified policy、`Retry-After`が残る | Backend |
 | R-018 | AI cost tracking | Partial; loggingあり、tenant dashboard/enforcementが残る | Backend |
@@ -69,7 +69,7 @@
 | R-021 | AI書類メーカーbinary output | Production / authenticated acceptance green。実PDF/DOCX、embedded Noto Sans JP、O(n) PDF wrap、binary-before-DB publish、private immutable Storage、lease/CAS、restrictive RLS、60s signed URLは稼働中。Authenticated DOCX/PDF downloadsはgreen、direct Storage `400`、cross-tenant `404`、delete `200`、authoritative residue 0/0/0、final fixture 0/0/0/0/0。Smart CDN invalidationには最大60秒かかり得る | Docs |
 | R-022 | AI文書作成polishing preview | Partial。Tenant-scoped endpoint、current-draft input、untrusted-data prompt、full-body timeout、atomic quota、stale-draft protection、viewport scrolling、scoped cache、4-locale UXはlocal/CI green。Frontendはproduction、stagingは37/37・`bright-api` v11。Stagingに`ANTHROPIC_API_KEY`がなくreal-provider smokeは`503 AI_UNAVAILABLE`。Secret設定とproduction backend rolloutが残る | Docs |
 | R-003 | 課金/支払い | サブスクリプション、プラン、支払い履歴 | 新規 |
-| R-004 | 監査ログ表示 | Admin audit logページとbackend endpoint ✅ | Settings |
+| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-005 | エクスポート/インポート | Excel、CSVエクスポート、一括インポート | Reports、Tasks |
 
 ### 2.2 中優先度
@@ -86,7 +86,7 @@
 |----|------|------|----------|
 | R-011 | SSO / OAuth | Google、Microsoftログイン | Auth |
 | R-012 | 2FA | 二要素認証 | Auth |
-| R-013 | 高度な分析 | カスタムレポート、グラフ | Reports |
+| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
 | R-014 | Webhook送信 | 外部システムへのイベント送信 | Integrations |
 
 ---

@@ -1,7 +1,7 @@
 /**
  * AdminAuditPage — audit log viewer for super admins.
  * Filters: tenant_id, entity_type, action, date range.
- * Shows payload in expandable JSON view.
+ * Shows metadata and explicit actor attribution; business payload is excluded.
  */
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -238,7 +238,8 @@ export function AdminAuditPage() {
                           entity_id: log.entity_id,
                           user_id: log.user_id,
                           tenant_id: log.tenant_id,
-                          payload: log.payload,
+                          actor_kind: log.actor_kind,
+                          source: log.source,
                         },
                         null,
                         2

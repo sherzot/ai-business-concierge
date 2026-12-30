@@ -10,7 +10,7 @@
  *     app.route(`${V1_PATH}/hr/candidates`, hrCandidateRoutes);
  */
 
-import { Hono } from "npm:hono";
+import { Hono } from "npm:hono@4.13.3";
 import { analyzeCandidate } from "../services/hr-candidate/index.ts";
 import { parseHrCandidateMultipartRequest } from "../services/hr-candidate/http-adapter.ts";
 

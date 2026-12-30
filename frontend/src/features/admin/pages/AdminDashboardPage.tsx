@@ -5,6 +5,7 @@ import {
   RefreshCw, Clock, CheckCircle2, AlertCircle, TrendingUp,
   ShieldCheck, Zap, DollarSign, Bot,
 } from "lucide-react";
+import { useI18n } from "../../../app/providers/I18nProvider";
 import {
   getAdminHealth, getAdminCompanies, getAdminAiStats,
   type HealthStats, type Company, type AiStats,
@@ -320,6 +321,7 @@ function AiCostBarChart({ daily }: { daily: { date: string; cost_usd: number }[]
 // AiStatsPanel
 // ─────────────────────────────────────────────────────────────────────────────
 function AiStatsPanel({ stats }: { stats: AiStats | null }) {
+  const {translate} = useI18n();
   const fmtCost = (v: number) =>
     v < 0.01 ? `$${(v * 100).toFixed(3)}¢` : `$${v.toFixed(3)}`;
   const fmtNum  = (v: number) => v.toLocaleString("uz-UZ");
@@ -339,9 +341,9 @@ function AiStatsPanel({ stats }: { stats: AiStats | null }) {
       {/* Summary row */}
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          { icon: Zap,         label: "So'rovlar",  value: fmtNum(stats?.total_requests ?? 0),    accent: "text-indigo-600" },
-          { icon: Activity,    label: "Tokenlar",   value: fmtNum(stats?.total_tokens ?? 0),      accent: "text-sky-600" },
-          { icon: DollarSign,  label: "Xarajat",    value: fmtCost(stats?.total_cost_usd ?? 0),   accent: "text-emerald-600" },
+          { icon: Zap,         label: "So'rovlar",  value: stats ? fmtNum(stats.total_requests) : translate("reports.unavailable"),    accent: "text-indigo-600" },
+          { icon: Activity,    label: "Tokenlar",   value: stats ? fmtNum(stats.total_tokens) : translate("reports.unavailable"),      accent: "text-sky-600" },
+          { icon: DollarSign,  label: "Xarajat",    value: stats ? fmtCost(stats.total_cost_usd) : translate("reports.unavailable"),   accent: "text-emerald-600" },
         ].map(({ icon: Icon, label, value, accent }) => (
           <div key={label} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
             <Icon size={16} className={`${accent} mx-auto mb-1`} />
@@ -430,14 +432,17 @@ function QuickLink({ to, icon: Icon, label, desc }: {
 // AdminDashboardPage
 // ─────────────────────────────────────────────────────────────────────────────
 export function AdminDashboardPage() {
+  const {translate} = useI18n();
   const navigate = useNavigate();
   const [health, setHealth]       = useState<HealthStats | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [aiStats, setAiStats]     = useState<AiStats | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading]     = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async (isRefresh = false) => {
+    setLoadError(false);
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     try {
@@ -450,7 +455,8 @@ export function AdminDashboardPage() {
       setCompanies(c);
       setAiStats(ai);
     } catch {
-      // each section shows its own state
+      setLoadError(true); setHealth(null); setCompanies([]); setAiStats(null);
+      // Failed loads must not leave apparently current KPI values.
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -485,6 +491,8 @@ export function AdminDashboardPage() {
     { value: suspended, color: "#f97316", label: "To'xtatilgan" },
     { value: blocked,   color: "#ef4444", label: "Bloklangan" },
   ];
+
+  if (loadError) return <div role="alert" className="p-6">{translate("reports.unavailable")} <button onClick={() => load()}>{translate("common.retry")}</button></div>;
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -532,8 +540,8 @@ export function AdminDashboardPage() {
             }`}>
               {health.status === "ok" ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
               <span>
-                Tizim holati: <strong>{health.status === "ok" ? "Yaxshi" : "Muammo bor"}</strong>
-                {" · "}DB kechikish: <strong>{health.db_latency_ms} ms</strong>
+                {translate("reports.databaseStatus")}: <strong>{health.status === "ok" ? "Yaxshi" : "Muammo bor"}</strong>
+                {" · "}{translate("reports.queryDuration")}: <strong>{health.db_latency_ms} ms</strong>
               </span>
             </div>
           )}
@@ -541,20 +549,20 @@ export function AdminDashboardPage() {
           {/* Stat cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <StatCard
-              label="Jami kompaniyalar" value={total}
-              sub={pending ? `${pending} tasdiqqacha kutmoqda` : "Barcha faol"}
+              label="Jami kompaniyalar" value={health?.tenants.total ?? "—"}
+              sub={health ? `${health.tenants.pending_approval} tasdiqqacha kutmoqda` : undefined}
               icon={Building2} accent="bg-indigo-500"
-              trend={{ value: weekNew, label: "bu hafta yangi" }}
+
               onClick={() => navigate("/admin/companies")}
             />
             <StatCard
-              label="Faol kompaniyalar" value={active}
-              sub={`${suspended} to'xtatilgan, ${blocked} bloklangan`}
+              label="Faol kompaniyalar" value={health?.tenants.active ?? "—"}
+              sub={translate("reports.platformSubset")}
               icon={TrendingUp} accent="bg-emerald-500"
               onClick={() => navigate("/admin/companies?status=active")}
             />
             <StatCard
-              label="Foydalanuvchilar" value={health?.users.total ?? "—"}
+              label={translate("reports.memberships")} value={health?.users.total ?? "—"}
               sub={health ? `${health.users.active} faol · ${health.users.pending_setup} setup kutmoqda` : undefined}
               icon={Users} accent="bg-sky-500"
             />

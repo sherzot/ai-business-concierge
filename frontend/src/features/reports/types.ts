@@ -14,8 +14,16 @@ export type DeptScores = {
 };
 
 export type DashboardStats = {
-  healthScore: number;
-  deptScores: DeptScores;
+  healthScore: number | null;
+  deptScores: DeptScores | null;
+  monthlyRevenue: number | null;
+  tasksOverdue: number;
+  pendingApprovals: number | null;
+  chartData: {day: string; score: number}[];
+  generatedAt: string;
+  trendHealth: string | null; trendRevenue: string | null; trendOverdue: string | null; trendApprovals: string | null;
+  counts: {inbox: number; unreadInbox: number; activeTasks: number; completedTasks: number; docsReview: number};
+  provenance: Record<string, unknown>;
   insights: Insight[];
 };
 
@@ -26,7 +34,7 @@ export type DashboardData = {
   activeTasks: number;
   overdueTasks: number;
   docsReviewCount: number;
-  aiHandledCount: number;
+  aiHandledCount: number | null;
   recentInbox: unknown[];
   recentTasks: unknown[];
 };

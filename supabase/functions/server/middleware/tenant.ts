@@ -8,7 +8,7 @@
  *   });
  */
 
-import type { Context, Next } from "npm:hono";
+import type { Context, Next } from "npm:hono@4.13.3";
 
 export async function tenantMiddleware(c: Context, next: Next) {
   const tenantId = c.req.header("X-Tenant-Id");

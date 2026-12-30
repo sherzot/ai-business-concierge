@@ -12,8 +12,9 @@
  *   app.route(`${V1_PATH}/admin/risk`, riskScanRoutes);
  */
 
-import { Hono } from "npm:hono";
-import { createClient } from "npm:@supabase/supabase-js@2.49.8";
+import { Hono } from "npm:hono@4.13.3";
+import { riskProbeResult, riskQueryData } from "../services/risk-probe.ts";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 
 const router = new Hono();
 
@@ -64,7 +65,7 @@ interface StaticCheck {
 }
 
 interface ScanContext {
-  supabase: ReturnType<typeof createClient>;
+  supabase: SupabaseClient;
   sbUrl: string;
   sbAnonKey: string;
 }
@@ -79,14 +80,13 @@ const STATIC_CHECKS: StaticCheck[] = [
     location: "supabase/migrations → barcha jadvallar",
     remediation: "Har bir jadval uchun: ALTER TABLE {table} ENABLE ROW LEVEL SECURITY; va FORCE ROW LEVEL SECURITY;",
     async test({ supabase }) {
-      const { data } = await supabase.rpc("query_rls_disabled_tables").catch(() => ({ data: null }));
+      const { data } = await riskQueryData(() => supabase.rpc("query_rls_disabled_tables"));
       // Fallback: pg_class orqali tekshirish
-      const { data: tables } = await supabase
+      const { data: tables } = await riskQueryData(() => supabase
         .from("pg_tables")
         .select("tablename")
         .eq("schemaname", "public")
-        .limit(1)
-        .catch(() => ({ data: null }));
+        .limit(1));
       // Agar RPC mavjud bo'lmasa — advisory'ga ishoniladi
       if (!data && !tables) return false;
       return Array.isArray(data) && data.length > 0;
@@ -215,14 +215,14 @@ const STATIC_CHECKS: StaticCheck[] = [
     location: "supabase/migrations/20260514000000_ai_usage_and_doc_vector.sql",
     remediation: "CREATE EXTENSION vector SCHEMA extensions; — extensions sxemasiga ko'chiring. search_path ni yangilang.",
     async test({ supabase }) {
-      const { data } = await supabase
+      const { data } = await riskQueryData(() => supabase
         .from("pg_extension")
         .select("extname, extnamespace")
         .eq("extname", "vector")
-        .single()
-        .catch(() => ({ data: null }));
+        .single());
       // namespace 2200 = public sxema
-      return data?.extnamespace === 2200;
+      return data !== null && typeof data === "object" &&
+        "extnamespace" in data && data.extnamespace === 2200;
     },
   },
 
@@ -263,7 +263,7 @@ const STATIC_CHECKS: StaticCheck[] = [
 // ---------------------------------------------------------------------------
 // Supabase Security Advisor natijalarini olish
 // ---------------------------------------------------------------------------
-async function fetchAdvisorFindings(supabase: ReturnType<typeof createClient>): Promise<
+async function fetchAdvisorFindings(supabase: SupabaseClient): Promise<
   Array<{ level: string; title: string; description: string; metadata?: any }>
 > {
   try {
@@ -288,7 +288,7 @@ async function fetchAdvisorFindings(supabase: ReturnType<typeof createClient>): 
     });
 
     // 2. RLS o'chirilgan jadvallar
-    const { data: rlsCheck } = await supabase
+    const { data: rlsCheck } = await riskQueryData(() => supabase
       .rpc("exec_sql", {
         sql: `
           SELECT tablename
@@ -298,8 +298,7 @@ async function fetchAdvisorFindings(supabase: ReturnType<typeof createClient>): 
             AND (pc.relrowsecurity = false OR pc.relrowsecurity IS NULL)
           LIMIT 10
         `,
-      })
-      .catch(() => ({ data: null }));
+      }));
 
     if (Array.isArray(rlsCheck) && rlsCheck.length > 0) {
       advisorResults.push({
@@ -351,7 +350,7 @@ router.post("/scan", async (c) => {
   // Statik tekshiruvlarni parallel ishga tushirish
   const staticResults = await Promise.allSettled(
     STATIC_CHECKS.map(async (check) => {
-      const found = await check.test(ctx).catch(() => false);
+      const found = await riskProbeResult(() => check.test(ctx));
       return { check, found };
     })
   );

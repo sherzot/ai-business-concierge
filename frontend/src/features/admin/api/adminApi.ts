@@ -48,11 +48,18 @@ export type HealthStats = {
   tenants: { total: number; active: number; pending_approval: number };
   users: { total: number; active: number; pending_setup: number };
   contacts: { total: number; needs_action: number };
-  notifications: { total: number; unread: number };
+  notifications: { total: number | null; unread: number | null };
 };
 
 export async function getAdminHealth(): Promise<HealthStats> {
-  return apiRequest<HealthStats>("/admin/health");
+  const data = await apiRequest<HealthStats & {provenance?: {calculation_version?: string}}>("/admin/health");
+  if (data?.provenance?.calculation_version !== "g1-07-v1" ||
+    !["ok","degraded"].includes(data.status) || !Number.isFinite(Date.parse(data.checked_at))) throw new Error("REPORTING_UNAVAILABLE");
+  for (const value of [data.tenants?.total,data.tenants?.active,data.tenants?.pending_approval,
+    data.users?.total,data.users?.active,data.users?.pending_setup,data.contacts?.total,data.contacts?.needs_action,data.db_latency_ms]) {
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new Error("REPORTING_UNAVAILABLE");
+  }
+  return {...data,notifications:{total:null,unread:null}};
 }
 
 export async function sendAdminAIMessage(message: string, locale = "uz"): Promise<{ reply: string }> {
@@ -100,15 +107,16 @@ type RawAiStats = Partial<Omit<AiStats, "by_model" | "top_tenants" | "daily">> &
 };
 
 function finiteNumber(value: unknown): number {
-  const number = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(number) ? number : 0;
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new Error("REPORTING_UNAVAILABLE");
+  return value;
 }
 
 export async function getAdminAiStats(days = 30): Promise<AiStats> {
   const stats = await apiRequest<RawAiStats>(`/admin/ai-stats?days=${days}`);
+  if (!stats || !Array.isArray(stats.by_model) || !Array.isArray(stats.top_tenants) || !Array.isArray(stats.daily) || !Number.isInteger(stats.period_days) || (stats.period_days ?? 0) < 1) throw new Error("REPORTING_UNAVAILABLE");
 
   return {
-    period_days: finiteNumber(stats.period_days) || days,
+    period_days: finiteNumber(stats.period_days),
     total_requests: finiteNumber(stats.total_requests),
     total_tokens: finiteNumber(stats.total_tokens),
     total_cost_usd: finiteNumber(stats.total_cost_usd),

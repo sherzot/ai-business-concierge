@@ -1,5 +1,55 @@
 # Development Log — AI Business Concierge
 
+## 2026-12-29 — Release CI — Hono major drift fixed
+
+CI52576593044 stopped with119 JSON-body diagnostics: unversioned npm:hono resolved Hono5.0.6, while the locally verified graph used4.13.3. All tracked Hono imports now pin npm:hono@4.13.3. Local full entrypoint check0, Deno242/242 and quality47 PASS. This stabilizes the verified runtime rather than migrating to Hono5. Production remains44/v78; schema/data and v78 source backups obtained. Deployment waits for a green rerun.
+
+Files: Hono imports in server/index.ts, middleware/{auth,tenant,resource-authorization}.ts, routes/{hr-candidate,risk-scan,support-access}.ts, services/{api-response{,.test},audit.test,resource-access.test}.ts; four-language DEVLOG/STATUS. Previous user duplicates are preserved.
+
+## 2026-12-29 — G1-07 release — push/deploy authorized
+
+The owner authorized publishing G1-07 audit/redaction/KPI and backend typecheck fixes to GitHub and production, followed by smoke tests. Previous local-only restrictions are superseded for this release. Release CI/preview -> private schema/data backup -> main/Netlify frontend guards -> single audit migration -> bright-api -> authenticated smoke and fixture cleanup. Retained local evidence: full check0,Deno242,frontend164,pgTAP159,Auth42/WS28/JIT40/Storage6. Production preflight ACTIVE_HEALTHY,44 migrations,bright-api78; business counts3 tasks/2 documents/4 Inbox/15 notifications. Rollout outcomes PENDING; a new entry will record them.
+
+Scope: approved G1-07/typecheck files only; existing duplicate files/diagrams and supabase/.branches preserved. No Telegram activation, provider setup, JIT UI or historical log purge.
+
+## 2026-12-29 — Full backend typecheck — 8 legacy errors resolved
+
+The owner approved local full-backend typecheck fixes, tests and documentation. Baseline main@612c94e plus prior uncommitted G1-07 work; all preserved. Rechecking reproduced exactly8 diagnostics.
+
+KB create passed201 as metadata. The apiSuccess helper separates HTTP status from metadata: existing responses keep200 and the same envelope/trace/meta; KB creation now returns the intended201. Four PostgREST PromiseLike queries use riskQueryData with await; rejection, builder exceptions and resolved errors use the no-data fallback. riskProbeResult supports synchronous and async boolean checks. SDK SupabaseClient replaces the generic factory ReturnType, and unknown pg_extension data is narrowed by a runtime object/field guard. Platform deny rules are unchanged; risk-scan routes remain closed and no Telegram probe was run.
+
+VERIFIED local (Deno2.1.14 / Node22.18.0): `npm exec --yes --package=deno@2.1.14 -- deno check supabase/functions/server/index.ts supabase/functions/bright-api/index.ts` exit0, diagnostics0. New regression tests14/14; targeted set including existing platform-scope tests41/41 PASS; full CI backend list242/242 PASS (previous228 +14). CI fmt/check/lint47 files PASS; git diff --check PASS. New explicit CI step `Full backend type check` covers both entrypoints, alongside the new tests/quality paths. These are local commands; no new remote CI, build/deploy version or production smoke.
+
+The first correction left one extnamespace/never inference diagnostic; narrowing unknown data at runtime resolved it. This batch verifies typechecking and adapters; authenticated KB/MFA flow and DB/Storage/Realtime/provider/browser acceptance were not rerun. No schema/dependency/frontend changes or new frontend build.
+
+The full-typecheck blocker is closed. Next: JIT/MFA UI, browser acceptance, legacy ownership and historical retention/atomic actor-outcome decisions; [PLAN](PLAN.md). No push/deploy is authorized now. The whole G1 gate remains partial.
+
+Files: .github/workflows/ci.yml; supabase/functions/server/index.ts; supabase/functions/server/routes/risk-scan.ts; supabase/functions/server/services/{api-response,risk-probe}{,.test}.ts; docs/{DEVLOG,STATUS,PLAN,AUDIT_KPI_CONTRACT}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-backend-types-20261229/{before,after,targeted,ci-tests,ci-quality,full-check-verified}.log. Baseline patch retained privately. Existing user duplicates/diagrams, local fixtures and uncommitted G1-07 work preserved; no commit/push/deploy or remote DB/Auth/env/secret changes.
+
+
+## 2026-12-29 — G1-07 — local audit/redaction and KPI sources
+
+The owner approved G1-07 inspection, local fixes, tests and documentation. Baseline main@612c94e; prior production evidence for G1-01/02/03/04/05/06 is preserved. This batch has no commit/push/deploy, remote migration or secret changes.
+
+New DB audits contain metadata instead of full before/after snapshots; audits are append-only and service UPDATE/DELETE/TRUNCATE is revoked. Application actors come only from verified Auth context. DB service changes never infer a human from owner fields: unattributed/database. Request traces are server UUIDs, paths are route templates; X-User-Id/X-Trace-Id are not actor/trace authority; raw IP/user-agent are omitted. Denied requests retain a verified Auth subject, never an unauthorized tenant header as canonical scope. New AI logs omit input/output/context/tool content and raw provider errors; structured metadata is allowlisted. Resolved Supabase errors are recognized as audit failures.
+
+HR/document/task reads, document search/polish/export and resource mutation intent audits fail closed. Member mutation attempts, authorized role/password intents and MFA-authorized platform writes are audited; audit outage returns 503 before role/password side effects. Ordinary request/outcome logs remain best-effort and never imply rollback of committed work. Existing private atomic JIT read+audit behavior is preserved.
+
+Invented revenue, health/department scores, percentage trends, cash/burnout/contract claims and hardcoded role tips were removed. Missing sources are null/unavailable; successful empty results are zero; query failures return 503. ACL/deleted_at counts page to completion, with explicit 503 beyond 10,000 rows per source. API provenance includes source/scope/period/unit/as_of/version. Done tasks do not prove AI execution; created_at is not completion time, so completion trends are unavailable. Membership counts are not people/employment starts and use self/department/tenant scope. Platform health checks exact metadata counts/errors and excludes tenant notification counts. Denied AI-stats data is unavailable, not zero. Provider-free AI fallback invents no figures and is not recorded as successful AI execution. Tenant/token changes and API failure clear frontend KPI/export state; four-locale empty states are synchronized.
+
+VERIFIED local: 44 -> 45 migrations (upgrade; no fresh 45-migration reset/replay claim), pgTAP 7 files/159/159 PASS (23 new), PGlite64/64 PASS. Real Auth/Edge/PostgreSQL audit+KPI42/42 PASS; JIT40/40, Realtime WS28/28 and Storage6/6 scenarios PASS. Deno CI list228/228 PASS (31 added); targeted fmt/check/lint PASS. Frontend Node22.18.0 typecheck PASS, 35 files/164/164 PASS (21 added), deploy-env14/14, production audit0 high/critical, Vite6.4.3 build/security10 files PASS: index-B0LH8t1i.js, index-D89KpE6v.css. This is a local build, not a deployment. Full server/index.ts check still FAILS with8 pre-existing diagnostics (previous15 minus7 logging diagnostics resolved); targeted CI does not check the full entrypoint. Browser visual/full UI E2E and live provider calls NOT RUN.
+
+Retained failures: initial audit HTTP test stubs lacked row_version/native manager scope; reporting fixture nullability and admin effect placement type errors were corrected before final checks. New wire-validation tests first rejected legacy admin mocks; their fixtures now include the required versioned provenance, and the partial AI-stats regression expects rejection instead of fabricated zeros. First WS run timed out waiting for a hint; unchanged retry28/28 passed. Harness now additionally waits for PostgreSQL system readiness rather than only channel SUBSCRIBED; final28/28 PASS with a bounded15s window. Timeout root cause was not independently established. Local-only synthetic fixtures remain for review; audit INSERT grant temporarily revoked during outage checks was restored in finally. No real user/email/provider/remote changes.
+
+Limits: historical audit/AI/request records are neither rewritten nor deleted; retention/redaction requires an owner policy. Unattributed DB mutations remain explicitly unattributed, linked with application intent/outcome; no claim of atomic human attribution/outbox for all CRUD. Read audit records authorized intent, not completed delivery/download. KPI pages are live reads, not immutable/transactional report snapshots; concurrent writes can change the collection. Finance ledger/currency/basis, approved health model, approval state, completion history and AI execution provenance remain absent. JIT/MFA UI, full browser E2E/visual acceptance and legacy ownership review remain. The whole G1 gate is not complete.
+
+Next: review acceptance for JIT/MFA UI and legacy Inbox/document ownership; decide historical log retention and transactional actor/outcome audit. G1-07 rollout needs separate later owner approval; no push/deploy now.
+
+Files: .github/workflows/ci.yml; supabase/migrations/20261229165113_audit_redaction_contract.sql; supabase/functions/_shared/logging.ts; supabase/functions/server/{index.ts,middleware/resource-authorization.ts,routes/support-access.ts,services/audit{,.test}.ts,services/reporting{,.test}.ts,services/member-management{,.test}.ts,services/platform-access.ts,services/resource-access.test.ts}; supabase/tests/{database/audit_redaction_contract.test.sql,integration/audit_reporting.test.mjs,integration/realtime_authorization.test.mjs}; frontend/src/app/i18n.ts; frontend/src/features/{reports,admin} changed APIs/hooks/pages/tests; docs/{README,DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,AUDIT_KPI_CONTRACT}.md and translated closeout. Evidence: /tmp/ai-concierge-g1-07/{ci-tests-verified,ci-quality-verified,pgtap-verified,live-verified,jit,realtime-verified,storage,frontend-final,frontend-types-final-green,build,security,index-final}.log. Existing user duplicate files, diagrams and supabase/.branches preserved.
+
+> Client rollout contract: dashboard/analytics/platform-health reject responses without g1-07-v1 provenance; unsupported v1 finance/health/history claims stay unavailable. Partial AI-stat numbers are rejected, not converted to zero. New wire tests10/10 PASS.
+
+
 ## 2026-12-29 — G1 production release completed
 
 The owner-approved G1-01/02/03/04/05/06 and minimal service_role grants are deployed. Earlier local-only/pending rollout notes are historical; this entry is current. PR #15 merged to main as 607178fd671a06520e7f02206e5eb719898e1679.

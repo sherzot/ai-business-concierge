@@ -9,6 +9,8 @@ export interface AuditLog {
   id: string;
   tenant_id: string | null;
   user_id: string | null;
+  actor_kind: string | null;
+  source: string | null;
   action: string;
   event_type: string | null;
   entity_type: string | null;

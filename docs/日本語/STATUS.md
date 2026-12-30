@@ -1,5 +1,55 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-29 — Release CI — Hono major drift 修正
+
+CI52576593044 で JSON-body diagnostic119件。バージョン未固定 npm:hono が Hono5.0.6 を取得し、ローカル検証の4.13.3と不一致。Tracked Hono imports を npm:hono@4.13.3 に固定。ローカル full check0、Deno242/242、quality47 PASS。Hono5移行ではなく検証済み runtime の固定。Production44/v78、schema/data と v78 source backup 済み。Green CI まで deploy しない。
+
+Files: Hono imports in server/index.ts, middleware/{auth,tenant,resource-authorization}.ts, routes/{hr-candidate,risk-scan,support-access}.ts, services/{api-response{,.test},audit.test,resource-access.test}.ts; four-language DEVLOG/STATUS. Previous user duplicates are preserved.
+
+## 2026-12-29 — G1-07 release — push/deploy 承認
+
+所有者が G1-07 audit/redaction/KPI と backend typecheck 修正の GitHub push、production deploy、smoke-test を承認。この release について以前の local-only 制限を解除。CI/preview -> private schema/data backup -> main/Netlify frontend guards -> audit migration1件 -> bright-api -> authenticated smoke と fixture cleanup。ローカル evidence: full check0,Deno242,frontend164,pgTAP159,Auth42/WS28/JIT40/Storage6。Production preflight ACTIVE_HEALTHY、44 migrations、bright-api78、business counts3 tasks/2 documents/4 Inbox/15 notifications。Rollout は PENDING、結果は新規記録に追記。
+
+Scope: approved G1-07/typecheck files only; existing duplicate files/diagrams and supabase/.branches preserved. No Telegram activation, provider setup, JIT UI or historical log purge.
+
+## 2026-12-29 — Full backend typecheck — 既存8件のエラーを解消
+
+所有者が full backend typecheck のローカル修正、テスト、文書更新を承認。Baseline main@612c94e と既存 uncommitted G1-07 作業を保持。再検証で8件の diagnostic を再現。
+
+KB create は201を metadata 引数に渡していた。apiSuccess で HTTP status と metadata を分離し、既存応答は200と envelope/trace/meta を維持、KB 作成は意図した201を返す。4件の PostgREST PromiseLike query は riskQueryData 内で await し、reject、builder exception、resolved error を no-data fallback にする。riskProbeResult は同期/async boolean check に対応。Generic factory ReturnType を SDK SupabaseClient に置き換え、unknown pg_extension 応答を runtime object/field guard で絞り込む。Platform deny rule は変更せず risk-scan route は閉じたまま、Telegram probe は実行していない。
+
+VERIFIED local (Deno2.1.14 / Node22.18.0): `npm exec --yes --package=deno@2.1.14 -- deno check supabase/functions/server/index.ts supabase/functions/bright-api/index.ts` exit0, diagnostics0. New regression tests14/14; targeted set including existing platform-scope tests41/41 PASS; full CI backend list242/242 PASS (previous228 +14). CI fmt/check/lint47 files PASS; git diff --check PASS. New explicit CI step `Full backend type check` covers both entrypoints, alongside the new tests/quality paths. These are local commands; no new remote CI, build/deploy version or production smoke.
+
+初回修正後に extnamespace/never inference diagnostic が1件残ったが、unknown data の runtime narrowing で解消。本 batch は typecheck と adapter の検証。Authenticated KB/MFA flow、DB/Storage/Realtime/provider/browser acceptance は再実行していない。Schema/dependency/frontend の変更、新規 frontend build はない。
+
+Full typecheck blocker は解消。次は JIT/MFA UI、browser acceptance、legacy ownership、historical retention/atomic actor-outcome の方針確認。[PLAN](PLAN.md)。現在 push/deploy は未承認。G1 全体は partial。
+
+Files: .github/workflows/ci.yml; supabase/functions/server/index.ts; supabase/functions/server/routes/risk-scan.ts; supabase/functions/server/services/{api-response,risk-probe}{,.test}.ts; docs/{DEVLOG,STATUS,PLAN,AUDIT_KPI_CONTRACT}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-backend-types-20261229/{before,after,targeted,ci-tests,ci-quality,full-check-verified}.log. Baseline patch retained privately. Existing user duplicates/diagrams, local fixtures and uncommitted G1-07 work preserved; no commit/push/deploy or remote DB/Auth/env/secret changes.
+
+
+## 2026-12-29 — G1-07 — ローカル audit/redaction と KPI データ源
+
+所有者が G1-07 の調査、ローカル修正、テスト、文書更新を承認。Baseline main@612c94e。既存 G1-01/02/03/04/05/06 の production evidence は保持。本 batch に commit/push/deploy、リモート migration、secret 変更はない。
+
+新規 DB audit は before/after 全行 snapshot ではなく metadata のみ。append-only とし service UPDATE/DELETE/TRUNCATE を剥奪。Application actor は検証済み Auth context のみから取得。DB service change の人間 actor を owner から推測せず unattributed/database と明記。Trace はサーバー UUID、path は route template。X-User-Id/X-Trace-Id を actor/trace の根拠にせず raw IP/user-agent を保存しない。拒否された要求でも検証済み Auth subject を記録し、許可されない tenant header を canonical scope にしない。新規 AI logs は input/output/context/tool content と raw provider error を除外し metadata allowlist を適用。Supabase が返す error も audit failure として扱う。
+
+HR/document/task read、document search/polish/export、resource mutation intent audit は fail-closed。Member mutation attempt、認可済み role/password intent、MFA 認可済み platform write を監査し、audit outage 時は role/password side effect 前に503。通常 request/outcome logs は best-effort で、commit 済み処理の rollback を装わない。既存 private atomic JIT read+audit は維持。
+
+架空の revenue、health/dept scores、割合 trend、cash/burnout/contract の断定、固定 role tips を除去。データ源なしは null/unavailable、正常な空結果は0、query error は503。ACL/deleted_at を適用して全ページ取得し、各 source が10,000行超なら明示的503。Provenance は source/scope/period/unit/as_of/version を示す。Done task は AI 実行の証拠ではなく、created_at は完了日時ではないため completion trend は unavailable。Membership counts は人数や入社日ではなく self/department/tenant scope。Platform health は exact metadata count/error を確認し tenant notification count を除外。利用不可 AI-stats を0にしない。Provider-free fallback は数値を創作せず AI execution success と記録しない。Tenant/token 変更や API error で古い KPI/export state を消去し4言語を同期。
+
+VERIFIED local: 44 -> 45 migrations (upgrade; no fresh 45-migration reset/replay claim), pgTAP 7 files/159/159 PASS (23 new), PGlite64/64 PASS. Real Auth/Edge/PostgreSQL audit+KPI42/42 PASS; JIT40/40, Realtime WS28/28 and Storage6/6 scenarios PASS. Deno CI list228/228 PASS (31 added); targeted fmt/check/lint PASS. Frontend Node22.18.0 typecheck PASS, 35 files/164/164 PASS (21 added), deploy-env14/14, production audit0 high/critical, Vite6.4.3 build/security10 files PASS: index-B0LH8t1i.js, index-D89KpE6v.css. This is a local build, not a deployment. Full server/index.ts check still FAILS with8 pre-existing diagnostics (previous15 minus7 logging diagnostics resolved); targeted CI does not check the full entrypoint. Browser visual/full UI E2E and live provider calls NOT RUN.
+
+Retained failures: initial audit HTTP test stubs lacked row_version/native manager scope; reporting fixture nullability and admin effect placement type errors were corrected before final checks. New wire-validation tests first rejected legacy admin mocks; their fixtures now include the required versioned provenance, and the partial AI-stats regression expects rejection instead of fabricated zeros. First WS run timed out waiting for a hint; unchanged retry28/28 passed. Harness now additionally waits for PostgreSQL system readiness rather than only channel SUBSCRIBED; final28/28 PASS with a bounded15s window. Timeout root cause was not independently established. Local-only synthetic fixtures remain for review; audit INSERT grant temporarily revoked during outage checks was restored in finally. No real user/email/provider/remote changes.
+
+制限: historical audit/AI/request records は変更・削除していない。Retention/redaction には所有者の方針が必要。人間を特定できない DB mutation は unattributed とし application intent/outcome と関連付けるが、全 CRUD の atomic human actor/outbox は未実装。Read audit は認可された intent で、配信や download 完了の証拠ではない。KPI は paginated live read で immutable/transactional snapshot ではなく、取得中の並行更新の影響がある。Finance ledger/currency/basis、承認済み health model、approval state、completion history、AI execution provenance は未提供。JIT/MFA UI、全体 browser E2E/visual acceptance、legacy ownership review は残る。G1 全体の完了ではない。
+
+次は JIT/MFA UI と旧 Inbox/document owner の acceptance review、および historical retention と transactional actor/outcome audit の方針決定。G1-07 rollout は後日別途所有者承認が必要。現在 push/deploy は行わない。
+
+Files: .github/workflows/ci.yml; supabase/migrations/20261229165113_audit_redaction_contract.sql; supabase/functions/_shared/logging.ts; supabase/functions/server/{index.ts,middleware/resource-authorization.ts,routes/support-access.ts,services/audit{,.test}.ts,services/reporting{,.test}.ts,services/member-management{,.test}.ts,services/platform-access.ts,services/resource-access.test.ts}; supabase/tests/{database/audit_redaction_contract.test.sql,integration/audit_reporting.test.mjs,integration/realtime_authorization.test.mjs}; frontend/src/app/i18n.ts; frontend/src/features/{reports,admin} changed APIs/hooks/pages/tests; docs/{README,DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,AUDIT_KPI_CONTRACT}.md and translated closeout. Evidence: /tmp/ai-concierge-g1-07/{ci-tests-verified,ci-quality-verified,pgtap-verified,live-verified,jit,realtime-verified,storage,frontend-final,frontend-types-final-green,build,security,index-final}.log. Existing user duplicate files, diagrams and supabase/.branches preserved.
+
+> Client rollout 契約: dashboard/analytics/platform-health は g1-07-v1 provenance のない応答を拒否し、v1 で未提供の finance/health/history は unavailable。部分的な AI-stat 数値を0にせず拒否。新規 wire tests10/10 PASS。
+
+
 ## 2026-12-29 — G1 production リリース完了
 
 所有者が承認した G1-01/02/03/04/05/06 と最小限の service_role grants を production に反映。以前の local-only/pending 記録は履歴であり、本記録が最新。PR #15 を main に統合: 607178fd671a06520e7f02206e5eb719898e1679。

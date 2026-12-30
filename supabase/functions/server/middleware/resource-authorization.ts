@@ -1,4 +1,5 @@
-import type { Context, Next } from "npm:hono";
+import { appendAudit } from "../services/audit.ts";
+import type { Context, Next } from "npm:hono@4.13.3";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 import {
   canManageResource,
@@ -138,6 +139,46 @@ export function resourceAuthorization(
       if (path === "/docs/index") {
         c.set("safe_doc_metadata", safeDocumentMetadata(body.metadata));
       }
+    }
+    if (
+      !["GET", "HEAD", "OPTIONS"].includes(c.req.method) &&
+      (selected || Boolean(selectedHr) || path === "/inbox/ingest")
+    ) {
+      await appendAudit(db, actor, {
+        event_type: "resource.mutation_authorized",
+        entity_type: selectedHr
+          ? "employee_profile"
+          : path.startsWith("/tasks")
+          ? "tasks"
+          : path.startsWith("/inbox")
+          ? "inbox_items"
+          : "documents",
+        entity_id: detail?.[2],
+        trace_id: c.get("trace_id") ?? crypto.randomUUID(),
+      });
+    }
+    const sensitiveRead = c.req.method === "GET" &&
+      (Boolean(selectedHr) || Boolean(directory) ||
+        selected && path !== "/docs/api");
+    const sensitiveExport = c.req.method === "POST" &&
+      /^\/docs\/[^/]+\/export$/.test(path);
+    if (
+      sensitiveRead || sensitiveExport ||
+      c.req.method === "POST" &&
+        (path === "/docs/search" || detail?.[3] === "polish")
+    ) {
+      await appendAudit(db, actor, {
+        event_type: sensitiveExport
+          ? "resource.export_authorized"
+          : "resource.read_authorized",
+        entity_type: selectedHr || directory
+          ? "employee_profile"
+          : path.startsWith("/tasks")
+          ? "tasks"
+          : "documents",
+        entity_id: detail?.[2],
+        trace_id: c.get("trace_id") ?? crypto.randomUUID(),
+      });
     }
     await next();
   };

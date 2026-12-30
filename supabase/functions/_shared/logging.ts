@@ -6,7 +6,7 @@
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
 export type LogPayload = {
-  level: LogLevel;
+  level?: LogLevel;
   message: string;
   traceId?: string;
   tenantId?: string;
@@ -15,15 +15,36 @@ export type LogPayload = {
   data?: Record<string, unknown>;
 };
 
-function formatLog(p: LogPayload): string {
+const SAFE_DATA = new Set([
+  "method",
+  "path",
+  "status",
+  "status_code",
+  "duration_ms",
+  "latency_ms",
+  "success",
+  "slow_query",
+  "cached",
+  "prompt_tokens",
+  "completion_tokens",
+]);
+export function formatLog(p: LogPayload): string {
+  const data = Object.fromEntries(
+    Object.entries(p.data ?? {}).filter(([key, value]) =>
+      SAFE_DATA.has(key) &&
+      (typeof value === "boolean" ||
+        typeof value === "number" && Number.isFinite(value) ||
+        typeof value === "string" && /^[a-zA-Z0-9_/:.-]{1,160}$/.test(value))
+    ),
+  );
   return JSON.stringify({
-    level: p.level,
-    message: p.message,
+    level: p.level ?? "info",
+    message: p.message.slice(0, 160),
     traceId: p.traceId,
     tenantId: p.tenantId,
     userId: p.userId,
     category: p.category,
-    ...(p.data && Object.keys(p.data).length > 0 ? { data: p.data } : {}),
+    ...(Object.keys(data).length ? { data } : {}),
     timestamp: new Date().toISOString(),
   });
 }
@@ -41,7 +62,9 @@ export function logAI(p: LogPayload): void {
 }
 
 export function logError(p: LogPayload): void {
-  console.error(formatLog({ ...p, level: "error", category: p.category ?? "error" }));
+  console.error(
+    formatLog({ ...p, level: "error", category: p.category ?? "error" }),
+  );
 }
 
 export function truncate(str: string, maxLen: number): string {

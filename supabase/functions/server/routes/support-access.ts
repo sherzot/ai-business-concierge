@@ -1,4 +1,4 @@
-import { type Context, Hono } from "npm:hono";
+import { type Context, Hono } from "npm:hono@4.13.3";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
 import {
   PlatformAccessError,
@@ -17,6 +17,7 @@ export function supportAccessRoutes(db: SupabaseClient) {
           db,
           c.req.header("authorization"),
         );
+        c.set("verified_user_id", session.userId);
         if (
           c.req.header("content-length") &&
           Number(c.req.header("content-length")) > 8192
