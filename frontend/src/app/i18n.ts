@@ -1,6 +1,7 @@
 import { reviewFixTranslations } from "./reviewFixTranslations";
 import { securityTranslations } from "./securityTranslations";
 import { financeTranslations } from "./financeTranslations";
+import { accountsTranslations } from "./accountsTranslations";
 import { workplaceTranslations } from "./workplaceTranslations";
 
 export const defaultLocale = "uz";
@@ -2456,6 +2457,7 @@ for (const locale of supportedLocales) {
   Object.assign(translations[locale], reviewFixTranslations[locale]);
   Object.assign(translations[locale], Object.fromEntries(Object.entries(securityTranslations[locale]).map(([key, value]) => [`security.${key}`, value])));
   Object.assign(translations[locale], Object.fromEntries(Object.entries(financeTranslations[locale]).map(([key, value]) => [`finance.${key}`, value])));
+  Object.assign(translations[locale], Object.fromEntries(Object.entries(accountsTranslations[locale]).map(([key, value]) => [`financeAccounts.${key}`, value])));
   Object.assign(translations[locale], Object.fromEntries(Object.entries(workplaceTranslations[locale]).map(([key, value]) => [`workplace.${key}`, value])));
 }
 

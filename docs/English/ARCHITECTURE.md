@@ -1,5 +1,7 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+> 2026-12-30 · Local Finance boundary: private finance_accounts/openings/initial_balances/cutovers/events/versions/receipts, FORCE RLS, no direct browser/service table DML; service-only finance_accounts_command via verified Edge. Atomic independent approval/initial effect/actor-audit, session/role/MFA recheck and IAM statement advisory guard. UZS openings only; foreign drafts, no finance JIT/export/ledger. Local47 migrations, production recorded46 unchanged. Local accounts+UZS openings: native tenant/action/maker-checker/MFA, atomic audit/idempotency, private DB, freeze/archive; backend305/frontend269/pgTAP275/live45 PASS. Production only read-only estimator; no new rollout. [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
+
 ## 2026-12-30 — Local Finance estimator boundary
 
 POST /finance/estimate verifies native Auth subject/session, native_session_active, active DB tenant/membership and platform exclusion. Allowed: leader/company_admin/accounting/accountant; HR/employee/department_head/manager/platform/unknown denied. Tenant header is membership-checked; identity/role/rate/date never come from body. Strict amount/currency body1024 bytes/3s, no-store and fail-closed metadata audit using server trace, without amounts/body. Auth/session/tenant/role are rechecked after provider fetch. ACCOUNTANT alias gains finance only; no other grants, RLS or migrations.

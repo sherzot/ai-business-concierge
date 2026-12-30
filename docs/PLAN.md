@@ -4,8 +4,8 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-05-01: AB-D05 — finance MFA siyosati, keyin AB-D06…08. AB-D01…04 tasdiqlangan; aniq cutover/source/checker identity va professional review ochiq. [Hisoblar rejasi](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] FA-05-02/03 →04…09: permission/API/DB/atomic audit kontraktini yakunlash; faqat alohida coding ruxsati bilan lokal account + UZS opening/approval + UI/recovery/testlar. FX FA-05-10 alohida, bank import/simulator deferred; production estimator review ham saqlanadi.
+- [ ] Owner lokal accounts/UZS opening oqimini review: own draft → source/date → mustaqil fresh-MFA approval → freeze/archive. Tegishli local acceptance o‘tgan. [Kontrakt](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] Real-data gate: pilot cutover/source/checker identity/professional review, linked correction/reversal, backup/restore va fresh full replay. FX opening alohida; bank import/simulator/transactions hozir deferred. Push/deploy uchun alohida ko‘rsatma kerak.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

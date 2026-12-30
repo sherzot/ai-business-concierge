@@ -4,8 +4,8 @@
 
 ## P0 — 次の review
 
-- [ ] FA-05-01: AB-D05 finance MFA、その後 AB-D06…08。AB-D01…04 承認済み、cutover/source/checker identity/professional review 未完了。[口座計画](FINANCE_A_ACCOUNTS_OPENING.md)。
-- [ ] FA-05-02/03 →04…09: permission/API/DB/atomic audit 契約、別 coding 承認後に local accounts+UZS opening/approval+UI/recovery/tests。FX FA-05-10 は別、bank import/simulator 延期。Production estimator review も継続。
+- [ ] Owner が local accounts/UZS opening を review: own draft/source/date → independent fresh-MFA approval → freeze/archive。Local acceptance PASS。[契約](FINANCE_A_ACCOUNTS_OPENING.md)。
+- [ ] Real-data gate: pilot cutover/source/checker/professional review、linked correction/reversal、backup/restore/fresh full replay。FX 別、bank import/simulator/transactions 延期。Push/deploy 別指示。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。
