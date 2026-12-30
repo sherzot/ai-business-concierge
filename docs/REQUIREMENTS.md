@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. Qolgan: JIT/MFA UI va full browser acceptance, legacy ownership review, historical log retention va atomic human actor/outcome modeli; moliyaviy ledger/model/source hamda immutable snapshots hali yo‘q. G1 gate to‘liq yopildi deyilmaydi. Birinchi keyingi action — shu UI/ownership/audit follow-up acceptance matritsasini review qilish; yangi implementation scope alohida tasdiq bilan. |
+| R-029 | Security & permission design | Partial — G1-01..07 deployed; JIT/MFA/ownership UI local only | Lokal TOTP/step-up, JIT request/approval/revoke va explicit unowned-resource review; browser23/23, frontend183/183, backend251/251, pgTAP194/194. Production baseline45 migrations/bright-api79; bu batch remote emas. Real owner mapping, recovery, retention va umumiy atomic actor/outcome qolgan. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 
@@ -75,7 +75,7 @@
 | ID | Talab | Holat | Izoh |
 |---|---|---|---|
 | R-011 | SSO/OAuth | Planned | Google/Microsoft |
-| R-012 | 2FA | Planned | Auth hardening |
+| R-012 | MFA / 2FA | Partial — local only | TOTP enrollment/step-up UI va haqiqiy AAL2 acceptance; factor recovery/removal va rollout qolgan. |
 | R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Outbound webhooks | Planned | Tashqi tizimlarga event yuborish |
 

@@ -1,5 +1,13 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー
+
+20261230025626_ownership_review.sql と GET/POST /ownership/review は有効な native leader/company_admin と fresh MFA が必要。service-only RPC が session liveness・tenant・actor・有効な native recipient membership を確認。owner_id NULL/deleted_at NULL の document/task/Inbox のみ、1リソース・明示 owner・confirmed=true。UUID keyset50件と next sentinel、label/ID/部署/日時のみで body は返さない。row lock/409 で並行上書きを拒否。既存 owner/ACL/部署は維持、task/document row_version を増加。所有者と private metadata-only append-only audit は同一トランザクションで、audit 障害時は owner/version を rollback。metadata/exporter/assignee から推測しない。
+
+token/user/tenant/role 変更で security subtree を再生成し、要求取消と private state 消去。JIT projection は最大15秒または grant expiry まで。blur/offline/visibility/hide でも消去し、遅延 read/enrollment が秘密を再表示しない。再表示は毎回新たに権限確認・監査。remote revoke による即時 push 消去保証ではなく、表示済み結果は最大15秒残り得る。localStorage/query persistence なし、HTTP no-store・5s fetch abort。
+
+[STATUS](STATUS.md) · [JIT contract](JIT_SUPPORT_ACCESS.md). Local only; no remote rollout.
+
 > 2026-12-29 G1-07 local contract: 新規 DB audit は before/after 全行 snapshot ではなく metadata のみ。append-only とし service UPDATE/DELETE/TRUNCATE を剥奪。Application actor は検証済み Auth context のみから取得。DB service change の人間 actor を owner から推測せず unattributed/database と明記。Trace はサーバー UUID、path は route template。X-User-Id/X-Trace-Id を actor/trace の根拠にせず raw IP/user-agent を保存しない。拒否された要求でも検証済み Auth subject を記録し、許可されない tenant header を canonical scope にしない。新規 AI logs は input/output/context/tool content と raw provider error を除外し metadata allowlist を適用。Supabase が返す error も audit failure として扱う。 HR/document/task read、document search/polish/export、resource mutation intent audit は fail-closed。Member mutation attempt、認可済み role/password intent、MFA 認可済み platform write を監査し、audit outage 時は role/password side effect 前に503。通常 request/outcome logs は best-effort で、commit 済み処理の rollback を装わない。既存 private atomic JIT read+audit は維持。 KPI sources/availability and remaining boundaries: [AUDIT_KPI_CONTRACT](AUDIT_KPI_CONTRACT.md). No remote deployment.
 
 ## 2026-12-29 — G1-06 local Realtime境界

@@ -1,3 +1,35 @@
+## 2026-12-30 — JIT/MFA + ownership release — owner authorization
+
+Owner JIT/MFA interfeysi va ownership tuzatishlarini GitHubga push, production deploy va deploydan keyingi smoke-test bilan chiqarishni tasdiqladi. Oldingi local-only cheklovi aynan shu release uchun bekor. Baseline main@5e5637d; lokal dalillar frontend183/backend251/pgTAP194/PGlite75/browser23 PASS, full backend typecheck0. Production preflight45 migrations/bright-api79; tasks3/documents2/Inbox4/notifications18/tenants9. GitHub CI/preview → private backup →46-migration → bright-api → main/Netlify → synthetic MFA/JIT/ownership smoke va cleanup. Hozir natijalar PENDING; yakunda yangi entry qo‘shiladi. Real legacy owner mapping va audit purge bu release scope’iga kirmaydi.
+
+Files: approved JIT/MFA/ownership source, migration, tests and four-language documentation. Existing duplicate files/diagrams and supabase/.branches preserved.
+
+## 2026-12-30 — G1 follow-up — lokal JIT/MFA interfeysi va ownership review
+
+Owner JIT/MFA interfeysi, ownership, test va hujjatlarni lokalda bajarishni tasdiqladi; push/deploy tasdiqlanmadi. Baseline main@5e5637df7a5af3a89e1c25cc24b8293084ccf0d0. Oldin JIT API productionda bor edi, interfeys va legacy owner review mexanizmi yo‘q edi. Avvalgi user-owned nusxalar va diagrammalar saqlandi.
+
+Yangi Xavfsizlik va kirish ekrani: native /app navigatsiyasi va /admin/security. Barcha rollar o‘z TOTP faktorini ulaydi yoki mavjud tasdiqlangan faktor bilan step-up qiladi; SDK enroll/challengeAndVerify, kod/QR/manual key faqat transient state. Serverning 5 daqiqalik MFA qoidasi vakolat manbai bo‘lib qoladi. Super Admin bitta resurs/explicit fields/reason/TTL bilan JIT so‘raydi; faol tenant leader/company_admin mustaqil approve/reject/revoke qiladi. Sub Admin va oddiy xodimga faqat own MFA. Write avtomatik retry qilinmaydi; MFA xatosidan keyin explicit reload kerak. UZ/EN/RU/JA matnlari bor.
+
+20261230025626_ownership_review.sql va GET/POST /ownership/review: faqat faol native leader/company_admin + fresh MFA. Service-only RPC session liveness, tenant, actor va qabul qiluvchining faol native membershipini tekshiradi. Faqat owner_id NULL, deleted_at NULL document/task/Inbox; bitta resurs, explicit owner va confirmed=true. UUID keyset bo‘yicha 50 yozuv + next sentinel, label/ID/bo‘lim/sana metadata; body yo‘q. Bir vaqtning o‘zida qayta belgilash row lock va 409 bilan yopiq. Existing owner/ACL/bo‘lim o‘zgartirilmaydi; task/document row_version oshadi. Ownership va private metadata-only append-only audit bitta tranzaksiyada; audit outage owner/versionni rollback qiladi. Metadata label, exporter yoki assignee asosida backfill yo‘q.
+
+Token/user/tenant/role almashganda security subtree qayta yaratiladi, so‘rovlar abort qilinadi va private state tozalanadi. JIT projection ko‘pi bilan 15 soniya yoki grant expiry’gacha ko‘rinadi; blur/offline/visibility/hide ham tozalaydi, kech kelgan read/enroll javobi secretni qayta ochmaydi. Har qayta ochish yangi authorize+audit read. Bu remote revoke uchun push/immediate erase kafolati emas; ko‘rsatilgan projection 15 soniyagacha qolishi mumkin. LocalStorage/query persistence yo‘q, HTTP no-store va 5s fetch abort bor.
+
+VERIFIED local: frontend typecheck PASS; 37 files/183/183 test (19 yangi); full server/index.ts + bright-api typecheck 0; full CI Deno list 251/251 (9 yangi ownership HTTP test), targeted ownership/platform 36/36; CI fmt/check/lint PASS. Focused PGlite 75/75 (11 yangi); local upgrade 45→46 migration, pgTAP 8 files/194/194 (35 yangi). Real Chromium/Auth/Edge/PostgreSQL browser acceptance 23/23: ikki rolning real TOTP/AAL2, explicit ownership va atomic audit, 409 replay, foreign tenant deny, JIT pending/no read → mustaqil approve → audited scoped read → hide → revoke/403, employee/platform UI chegaralari. Desktop 1440×1000 va mobile 390×844; mobile horizontal overflow 0; synthetic screenshots ko‘rildi. Bu boshqa barcha featurelarning full browser regression testi emas.
+
+Node22.18.0/Deno2.1.14/Vite6.4.3 lokal synthetic-ref build: index-CyLbdUHm.js, index-DePv20cJ.css; security10 files PASS, deploy-env14/14, production dependency audit0 high/critical. Builddagi mavjud chunk-size va eski Browserslist warninglari saqlandi. Local advisor ERROR0/WARN104 (103 performance,1 public vector) — oldingi son bilan bir xil; yangi warning turi yo‘q. Bu yangi remote CI/deploy yoki production smoke emas.
+
+Saqlangan diagnostika: dastlab yangi Hono route’da typed Context yo‘qligi sabab bitta c.set typecheck xatosi tuzatildi; yakuniy full check PASS. Birinchi browser launch Playwright kutgan binary yo‘qligi sabab fixturelardan oldin to‘xtadi; mavjud lokal Chromium executable bilan keyingi run23/23 PASS. Yangi SQL funksiyaning list label projectioni lokal review davomida yangilandi va SQL/browser/CI fixture bilan tekshirildi; linked DBga tegilmadi.
+
+Yakuniy local read-back:46 migrations, synthetic UI Auth users0/business documents0. 4 synthetic user,2 tenantdan account/membership/business fixturelar tozalandi; bitta blocked tenant JIT FK/audit tarixi uchun, ownership listed2/assigned1 va JIT audit ataylab saqlandi. Oldingi local fixturelar o‘zgartirilmadi. Audit purge, real user data mapping, remote Auth/secret/env, commit/push/deploy bajarilmadi.
+
+Qolgan: haqiqiy legacy yozuvlarning egalari owner tomonidan alohida aniqlanishi kerak; bu batch ularni taxminan belgilamaydi. Factor recovery/removal, kengroq browser regression, historical retention va barcha CRUD uchun atomic human actor/outcome modeli alohida. Birinchi keyingi action — lokal diff va acceptance dalillarini review qilish; rollout faqat yangi owner push/deploy ruxsati bilan: backup →46-migration → backend → frontend → smoke. G1/R-029 Partial; production holati bu batch bilan o‘zgarmadi.
+
+Qo‘shimcha script lint eski process globali bo‘yicha2 diagnostic berdi; explicit node:process importi bilan tuzatildi, yakuniy lint va PGlite75/75 PASS.
+
+Files: frontend/src/features/security/{api/securityApi.ts,components/{MfaPanel.tsx,SupportAccessPanel.tsx,OwnershipPanel.tsx,useSecurityPanel.ts},pages/SecurityPage.tsx,__tests__/{security.test.tsx,apiErrorCode.test.ts}}; frontend/src/{App.tsx,app/{router.tsx,i18n.ts,securityTranslations.ts},features/admin/components/AdminLayout.tsx,shared/lib/apiClient.ts,styles/globals.css}; supabase/functions/server/{index.ts,routes/{ownership{,.test}.ts,support-access.ts}}; supabase/migrations/20261230025626_ownership_review.sql; supabase/tests/{database/ownership_review.test.sql,integration/jit_ownership_ui.test.mjs}; scripts/test-resource-authorization.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-jit-ui-20261230/{frontend-verified,backend-full,backend-check-final,pgtap-verified,pglite,browser-final,build-verified,security-build-verified,deploy-env,audit}.log; jit-{desktop,mobile}.png; advisors.json. No secrets recorded.
+
 # Development Log — AI Business Concierge
 
 ## 2026-12-30 — G1-07 va backend typecheck productionga chiqarildi

@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-30 — G1 follow-up — local JIT/MFA interface and ownership review. Local only; no push/deploy. [STATUS](STATUS.md).
+
 > 2026-12-30 — G1-07 and backend typecheck deployed to production. [STATUS](STATUS.md).
 > 2026-12-29 — Full backend typecheck — 8 legacy errors resolved. Full check PASS; local only, no push/deploy. [STATUS](STATUS.md).
 > 2026-12-29 — G1-07 — local audit/redaction and KPI sources. Local only; no push/deploy. [STATUS](STATUS.md).
@@ -11,7 +13,7 @@
 ## P0 — Local acceptance and next design gates
 
 - [ ] G0: owner review of canonical target/ADRs and docs PR. No code/production changes.
-- [ ] G1 follow-up: Remaining: JIT/MFA UI/full browser acceptance, legacy ownership, historical retention and atomic human actor/outcome design; financial sources/models/ledger and immutable snapshots remain absent. The entire G1 gate is not closed. Next exact action: review UI/ownership/audit follow-up acceptance; further implementation requires separate scope approval.
+- [ ] G1 follow-up: local JIT/MFA/ownership acceptance completed. Next: owner review of actual legacy ownership mapping and separately authorized rollout; broader browser regression, factor recovery/removal, historical retention and general atomic actor/outcome design remain. Finance/models/snapshots are separate planned work. No push/deploy now.
 - [ ] G2: Finance A and ERP B design, accountant-approved examples/reconciliation and country/payroll rules.
 - [ ] G3: role workspace/native messenger/editors/decisions/landing design; legacy Telegram inventory and replacement acceptance.
 - [ ] G4: API/DB/invariants/migration/rollback/test plan, explicit owner coding approval.

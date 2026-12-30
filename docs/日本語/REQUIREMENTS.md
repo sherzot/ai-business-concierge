@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. 残項目: JIT/MFA UI/full browser acceptance、legacy ownership、historical retention、atomic human actor/outcome design。Finance sources/models/ledger と immutable snapshots は未提供。G1 全体の完了ではない。次は UI/ownership/audit acceptance review。追加実装 scope は別途承認が必要。 |
+| R-029 | Security & permission design | Partial — G1-01..07 deployed; JIT/MFA/ownership UI local only | ローカル TOTP/step-up、JIT request/approval/revoke、明示 unowned-resource review。browser23/23、frontend183/183、backend251/251、pgTAP194/194。Production baseline45 migrations/bright-api79、今回ローカルのみ。実 owner mapping/recovery/retention/共通 atomic actor/outcome は残る。 |
 | R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
 | R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
 
@@ -85,7 +85,7 @@
 | ID | 要件 | 説明 | モジュール |
 |----|------|------|----------|
 | R-011 | SSO / OAuth | Google、Microsoftログイン | Auth |
-| R-012 | 2FA | 二要素認証 | Auth |
+| R-012 | MFA / 2FA | Partial — ローカル TOTP enrollment/step-up UI と実 AAL2 acceptance。factor recovery/removal と rollout は残る。 | Auth |
 | R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Webhook送信 | 外部システムへのイベント送信 | Integrations |
 

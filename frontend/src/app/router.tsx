@@ -22,6 +22,7 @@ import { AdminRiskPage } from "../features/admin/pages/AdminRiskPage";
 import { AdminUsersPage } from "../features/admin/pages/AdminUsersPage";
 import { AdminAiStatsPage } from "../features/admin/pages/AdminAiStatsPage";
 import { RouteErrorPage } from "./RouteErrorPage";
+import { SecurityPage } from "../features/security/pages/SecurityPage";
 
 export const router = createBrowserRouter([
   { path: "/",                element: <LandingPage /> },
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
       { path: "contacts",      element: <AdminContactsPage /> },
       { path: "companies",     element: <AdminCompaniesPage /> },
       { path: "health",        element: <AdminHealthPage /> },
+      { path: "security",      element: <SecurityPage /> },
       { path: "ai-chat",        element: <AdminAIChatPage /> },
       { path: "knowledge-base", element: <AdminKnowledgeBasePage /> },
       { path: "audit",          element: <AdminAuditPage /> },

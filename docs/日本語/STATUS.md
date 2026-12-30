@@ -1,5 +1,39 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-30 — JIT/MFA + ownership release — owner authorization
+
+オーナーは JIT/MFA UI・ownership 修正の GitHub push、production deploy、deploy 後 smoke を承認。今回 release の local-only 制限を解除。基準 main@5e5637d、local frontend183/backend251/pgTAP194/PGlite75/browser23 PASS、full backend typecheck0。Production preflight45 migrations/bright-api79、tasks3/documents2/Inbox4/notifications18/tenants9。GitHub CI/preview →private backup →migration46 →bright-api →main/Netlify →synthetic MFA/JIT/ownership smoke と cleanup。結果 PENDING、完了時に新 entry を追加。実 legacy owner mapping と audit purge は対象外。
+
+Files: approved JIT/MFA/ownership source, migration, tests and four-language documentation. Existing duplicate files/diagrams and supabase/.branches preserved.
+
+
+## 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー
+
+オーナーは JIT/MFA UI・ownership・テスト・文書のローカル作業を承認。push/deploy は未承認。基準 main@5e5637df7a5af3a89e1c25cc24b8293084ccf0d0。以前は production JIT API のみで、UI と legacy owner review 手段がなかった。既存のユーザー所有コピー・図は保持。
+
+/app ナビゲーションと /admin/security にセキュリティとアクセス画面を追加。全ロールが自身の TOTP を SDK enroll/challengeAndVerify で登録・step-up。コード/QR/キーは一時 state のみ。直近5分の MFA 判定はサーバーが行う。Super Admin は1リソース・明示 fields/reason/TTL で申請し、有効な native leader/company_admin が独立して承認/却下/取消。Sub Admin と従業員は自身の MFA のみ。書込の自動再試行なし、step-up 後は明示的再読込。UZ/EN/RU/JA 対応。
+
+20261230025626_ownership_review.sql と GET/POST /ownership/review は有効な native leader/company_admin と fresh MFA が必要。service-only RPC が session liveness・tenant・actor・有効な native recipient membership を確認。owner_id NULL/deleted_at NULL の document/task/Inbox のみ、1リソース・明示 owner・confirmed=true。UUID keyset50件と next sentinel、label/ID/部署/日時のみで body は返さない。row lock/409 で並行上書きを拒否。既存 owner/ACL/部署は維持、task/document row_version を増加。所有者と private metadata-only append-only audit は同一トランザクションで、audit 障害時は owner/version を rollback。metadata/exporter/assignee から推測しない。
+
+token/user/tenant/role 変更で security subtree を再生成し、要求取消と private state 消去。JIT projection は最大15秒または grant expiry まで。blur/offline/visibility/hide でも消去し、遅延 read/enrollment が秘密を再表示しない。再表示は毎回新たに権限確認・監査。remote revoke による即時 push 消去保証ではなく、表示済み結果は最大15秒残り得る。localStorage/query persistence なし、HTTP no-store・5s fetch abort。
+
+VERIFIED local: frontend typecheck PASS、37 files/183/183 tests（新規19）。Full server/index.ts+bright-api typecheck0、Deno CI251/251（新規 HTTP9）、targeted ownership/platform36/36、fmt/check/lint PASS。PGlite75/75（新規11）、local upgrade45→46 migrations、pgTAP8 files/194/194（新規35）。実 Chromium/Auth/Edge/PostgreSQL browser acceptance23/23: 2ロールの実 TOTP/AAL2、明示 ownership/atomic audit、409 replay、foreign tenant deny、pending/no read→独立承認→audited read→hide→revoke/403、employee/platform UI 境界。Desktop1440×1000/mobile390×844、横 overflow0、synthetic screenshot 確認済み。全機能の full browser regression ではない。
+
+Node22.18.0/Deno2.1.14/Vite6.4.3 local synthetic-ref build: index-CyLbdUHm.js/index-DePv20cJ.css。security10 files PASS、deploy-env14/14、production dependency audit0 high/critical。既存 chunk-size/Browserslist warning は保持。Local advisor ERROR0/WARN104（performance103/public vector1）、既存の件数・種類と同じ。新規 remote CI/deploy/production smoke なし。
+
+診断保持: 初回 Hono route に typed Context がなく c.set 診断1件、修正後 full check PASS。初回 browser launch は Playwright の想定 binary 不在で fixture 作成前に停止。既存ローカル Chromium 指定で23/23。新 SQL 関数の metadata label projection をローカルで調整し SQL/browser/CI fixture で確認。linked DB 変更なし。
+
+Final local read-back:46 migrations、synthetic UI Auth users0/business documents0。4ユーザーと2 tenant の business/membership fixture を清掃。JIT FK/immutable audit のため blocked tenant1件、ownership listed2/assigned1 と JIT audit は保持。以前の local fixture は変更なし。audit purge・実 owner mapping・remote Auth/secrets/env・commit/push/deploy なし。
+
+実 legacy 所有者はオーナーと明示確認する必要があり、本作業では推測割当しない。factor recovery/removal、広範な browser regression、historical retention、全 CRUD の atomic human actor/outcome は別作業。次は local diff/evidence review。rollout は新たな push/deploy 許可後: backup→migration46→backend→frontend→smoke。G1/R-029 は Partial、production は今回変更なし。
+
+追加 script lint で既存 process global 診断2件。明示 node:process import で修正し、final lint と PGlite75/75 PASS。
+
+Files: frontend/src/features/security/{api/securityApi.ts,components/{MfaPanel.tsx,SupportAccessPanel.tsx,OwnershipPanel.tsx,useSecurityPanel.ts},pages/SecurityPage.tsx,__tests__/{security.test.tsx,apiErrorCode.test.ts}}; frontend/src/{App.tsx,app/{router.tsx,i18n.ts,securityTranslations.ts},features/admin/components/AdminLayout.tsx,shared/lib/apiClient.ts,styles/globals.css}; supabase/functions/server/{index.ts,routes/{ownership{,.test}.ts,support-access.ts}}; supabase/migrations/20261230025626_ownership_review.sql; supabase/tests/{database/ownership_review.test.sql,integration/jit_ownership_ui.test.mjs}; scripts/test-resource-authorization.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-jit-ui-20261230/{frontend-verified,backend-full,backend-check-final,pgtap-verified,pglite,browser-final,build-verified,security-build-verified,deploy-env,audit}.log; jit-{desktop,mobile}.png; advisors.json. No secrets recorded.
+
+
 ## 2026-12-30 — G1-07 と backend typecheck を production に反映
 
 所有者承認済み push/deploy/smoke を完了。以前は production44 migrations/bright-api78、G1-07/typecheck はローカル。PR #16 を3e7dfd996c0f84e080a226deaa01ccc0ea8d97ecで統合。Frontend provenance guard を先に公開し、migration20261229165113、backend の順に反映。現在45 migrations、bright-api79 ACTIVE。以前の local-only/pending 記録は履歴。

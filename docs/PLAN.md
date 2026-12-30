@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-30 — G1 follow-up — lokal JIT/MFA interfeysi va ownership review. Local only; no push/deploy. [STATUS](STATUS.md).
+
 > 2026-12-30 — G1-07 va backend typecheck productionga chiqarildi. [STATUS](STATUS.md).
 > 2026-12-29 — Full backend typecheck — 8 ta eski xato yopildi. Full check PASS; local only, no push/deploy. [STATUS](STATUS.md).
 > 2026-12-29 — G1-07 — lokal audit/redaction va KPI manbalari. Local only; no push/deploy. [STATUS](STATUS.md).
@@ -11,7 +13,7 @@
 ## P0 — Lokal acceptance va keyingi design gates
 
 - [ ] G0: canonical target va ADR review; ushbu documentation PR owner review. No code/production changes.
-- [ ] G1 follow-up: Qolgan: JIT/MFA UI va full browser acceptance, legacy ownership review, historical log retention va atomic human actor/outcome modeli; moliyaviy ledger/model/source hamda immutable snapshots hali yo‘q. G1 gate to‘liq yopildi deyilmaydi. Birinchi keyingi action — shu UI/ownership/audit follow-up acceptance matritsasini review qilish; yangi implementation scope alohida tasdiq bilan.
+- [ ] G1 follow-up: lokal JIT/MFA/ownership acceptance yakunlandi. Keyingi ish — haqiqiy legacy owner mappingini owner bilan review, alohida ruxsatdan keyingi rollout; broader browser regression, factor recovery/removal, historical retention va umumiy atomic actor/outcome design qolgan. Finance/model/snapshotlar alohida planned. Hozir push/deploy yo‘q.
 - [ ] G2: Finance A va ERP B basic/detailed design, accounting specialist reconciliation examples, country/payroll rules.
 - [ ] G3: role workspace/native messenger/editors/decisions/landing design; legacy Telegram inventory and native acceptance.
 - [ ] G4: API, DB, invariants, migrations/rollback, test plan, explicit owner coding approval.

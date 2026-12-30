@@ -41,6 +41,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: "admin.group.monitoring",
     items: [
       { to: "/admin/health", labelKey: "health.title", icon: Activity },
+      { to: "/admin/security", labelKey: "security.title", icon: Shield },
       { to: "/admin/risk", labelKey: "admin.security", icon: ShieldAlert },
       { to: "/admin/audit", labelKey: "admin.audit", icon: Shield },
       { to: "/admin/ai-stats", labelKey: "admin.aiStats", icon: BarChart3 },

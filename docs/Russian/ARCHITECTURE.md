@@ -1,5 +1,13 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — G1 follow-up — локальный JIT/MFA интерфейс и проверка ownership
+
+20261230025626_ownership_review.sql и GET/POST /ownership/review: активный native leader/company_admin и свежая MFA. Service-only RPC проверяет живую сессию, компанию, автора и активного native получателя. Только document/task/Inbox с owner_id NULL и deleted_at NULL; один ресурс, явный владелец и confirmed=true. UUID keyset:50 записей плюс next sentinel; label/ID/отдел/дата без body. Row lock и409 защищают от повторной передачи. Существующий owner/ACL/отдел не меняется; row_version документа/задачи растёт. Назначение и private metadata-only append-only аудит атомарны; сбой аудита откатывает owner/version. Нет догадок по metadata/exporter/assignee.
+
+Смена token/user/tenant/role пересоздаёт security UI, отменяет запросы и очищает private state. JIT projection видна максимум15 секунд или до expiry; blur/offline/visibility/hide также очищают её, поздний read/enrollment не возвращает секрет. Каждое открытие заново проверяется и аудируется. Это не мгновенное push-удаление после удалённого revoke: уже показанный результат может оставаться до15 секунд. Нет localStorage/query persistence; HTTP no-store и5s fetch abort.
+
+[STATUS](STATUS.md) · [JIT contract](JIT_SUPPORT_ACCESS.md). Local only; no remote rollout.
+
 > 2026-12-29 G1-07 local contract: Новые DB audit содержат metadata вместо полных before/after snapshot; аудит append-only, service UPDATE/DELETE/TRUNCATE отозваны. Application actor берётся только из проверенного Auth context. Для DB service change человек не выводится из owner: unattributed/database. Trace — серверный UUID, path — шаблон маршрута; X-User-Id/X-Trace-Id не являются источником actor/trace, raw IP/user-agent не сохраняются. Отказанный запрос сохраняет проверенный Auth subject, но не неразрешённый tenant header как canonical scope. Новые AI logs не содержат input/output/context/tool content или raw provider errors; metadata ограничены allowlist. Resolved Supabase errors считаются ошибками записи аудита. HR/document/task reads, document search/polish/export и resource mutation intent audit работают fail-closed. Записываются member mutation attempt, разрешённые role/password intent и MFA-authorized platform write; при audit outage возвращается 503 до role/password side effect. Обычные request/outcome logs best-effort и не заявляют rollback уже завершённой операции. Существующий atomic private JIT read+audit сохранён. KPI sources/availability and remaining boundaries: [AUDIT_KPI_CONTRACT](AUDIT_KPI_CONTRACT.md). No remote deployment.
 
 ## 2026-12-29 — G1-06 local Realtime boundary
