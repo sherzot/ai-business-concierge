@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — LP и ролевые рабочие столы — реальный локальный frontend
+
+Public LP demo использует только synthetic local data без private Auth/report API. Native рабочие столы используют существующие scoped API через useDashboard/useScopedData; фильтр frontend не заменяет server ACL. Platform admin использует metadata API; unknown/platform role не загружает native dashboard. Изоляция token/user/tenant/role и error/empty сохранены. Finance/planned KPI не выдумываются. Это локальная frontend граница, не remote rollout.
+
+[STATUS](STATUS.md).
+
 ## 2026-12-30 — G1 follow-up — локальный JIT/MFA интерфейс и проверка ownership
 
 20261230025626_ownership_review.sql и GET/POST /ownership/review: активный native leader/company_admin и свежая MFA. Service-only RPC проверяет живую сессию, компанию, автора и активного native получателя. Только document/task/Inbox с owner_id NULL и deleted_at NULL; один ресурс, явный владелец и confirmed=true. UUID keyset:50 записей плюс next sentinel; label/ID/отдел/дата без body. Row lock и409 защищают от повторной передачи. Существующий owner/ACL/отдел не меняется; row_version документа/задачи растёт. Назначение и private metadata-only append-only аудит атомарны; сбой аудита откатывает owner/version. Нет догадок по metadata/exporter/assignee.

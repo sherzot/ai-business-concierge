@@ -137,7 +137,6 @@ export function ContactPage() {
               <p className="text-xs text-slate-500 mb-3">{ct.successNote}</p>
               <div className="space-y-2 text-sm text-slate-300">
                 <div className="flex items-center gap-2"><Phone size={14} aria-hidden="true" /> +998 XX XXX-XX-XX</div>
-                <div className="flex items-center gap-2"><MessageCircle size={14} aria-hidden="true" /> <a href="https://t.me/ai_business_concierge_bot" className="text-indigo-400 hover:text-indigo-300">@ai_business_concierge_bot</a></div>
               </div>
             </div>
           </div>

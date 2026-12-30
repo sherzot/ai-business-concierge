@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — LP and role work desks — real local frontend
+
+Public LP demo uses synthetic local data only, without private Auth/report API calls. Native work desks use existing scoped APIs through useDashboard/useScopedData; frontend role/action filtering never replaces server ACL. Platform admin uses metadata APIs; unknown/platform roles do not mount native dashboard loading. Token/user/tenant/role cache isolation and error/empty states are preserved. No invented finance or planned KPIs. This is a local frontend boundary, not remote rollout.
+
+[STATUS](STATUS.md).
+
 ## 2026-12-30 — G1 follow-up — local JIT/MFA interface and ownership review
 
 20261230025626_ownership_review.sql and GET/POST /ownership/review require active native leader/company_admin plus fresh MFA. The service-only RPC checks live session, tenant, actor and active native recipient membership. Only owner_id NULL/deleted_at NULL documents/tasks/Inbox; one resource, explicit owner and confirmed=true. UUID keyset pages contain50 records plus a next sentinel and label/ID/department/date metadata, without bodies. Row locks and409 prevent concurrent replacement. Existing owner/ACL/department stay unchanged; task/document row_version increases. Ownership plus private metadata-only append-only audit is one transaction; audit outage rolls owner/version back. No inference from metadata labels, exporter or assignee.

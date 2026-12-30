@@ -1,208 +1,355 @@
-/**
- * RoleBasedDashboard — har rol uchun mos dashboard tanlaydi.
- *
- * Rol matritsasi (SPEC.md §2.2):
- *   leader            → strategic overview (barcha KPI'lar, insights, AI Audit)
- *   hr                → HR Pulse (cases, surveys, candidates)
- *   accounting        → moliyaviy KPI, soliq AI, hujjat review
- *   department_head   → bo'lim KPI, team tasks, inbox
- *   employee          → shaxsiy vazifalar, inbox, bildirishnomalar
- *
- * Har rol uchun:
- *   • Greeting (ismli)
- *   • Role-specific quick stats (4 ta KPI)
- *   • Role-specific quick actions (3-4 tugma)
- *   • Default: DashboardPage (full view) — yashirin emas, faqat below
- */
-
-import React from "react";
+import React, { useCallback } from "react";
 import {
-  Mail,
-  CheckSquare,
-  FileText,
+  ArrowUpRight,
+  RefreshCw,
+  ShieldCheck,
+  FolderOpen,
   Users,
-  ClipboardList,
-  UserPlus,
-  TrendingUp,
-  AlertTriangle,
-  Calculator,
-  Briefcase,
-  HeartPulse,
-  Sparkles,
 } from "lucide-react";
 import { useI18n } from "../../../app/providers/I18nProvider";
 import { useAuthContext } from "../../auth/context/AuthContext";
-import { DashboardPage } from "./DashboardPage";
+import {
+  workplaceActions,
+  workplaceRole,
+  type WorkplaceRole,
+} from "../../workplace/roles";
+import { useDashboard } from "../hooks/useDashboard";
+import { useScopedData } from "../../../shared/hooks/useScopedData";
+import { listEmployees } from "../../hr/api/employeesApi";
+import type { Employee } from "../../hr/api/employeesApi";
+import type { Task } from "../../tasks/types";
 
-type Tenant = { id: string; name: string };
-type Props = { tenant: Tenant; onNavigate?: (module: string) => void };
-
-export function RoleBasedDashboard({ tenant, onNavigate }: Props) {
-  const { translate } = useI18n();
-  const { currentTenant } = useAuthContext();
-  const role = currentTenant?.role ?? "employee";
-  const fullName = currentTenant?.fullName ?? "";
-  const firstName = fullName.split(" ")[0] || "User";
-
+type Props = {
+  tenant: { id: string; name: string };
+  onNavigate?: (module: string) => void;
+};
+export function RoleBasedDashboard(props: Props) {
+  const { currentTenant, session } = useAuthContext();
+  const role = workplaceRole(currentTenant?.role ?? "");
+  if (!role) return null; // Unknown/platform identities never fall back to tenant employee data.
   return (
-    <div className="space-y-6">
-      <RoleHeader role={role} firstName={firstName} translate={translate} />
-      <RoleQuickActions role={role} onNavigate={onNavigate} translate={translate} />
-      <RoleHighlight role={role} translate={translate} />
-
-      {/* Asosiy dashboard — barcha rol uchun mavjud */}
-      <DashboardPage tenant={tenant} onNavigate={onNavigate} />
-    </div>
+    <NativeWorkDesk
+      key={`${props.tenant.id}:${session?.user.id}:${role}`}
+      {...props}
+      role={role}
+    />
   );
 }
-
-// ---------------------------------------------------------------------------
-// Header — rol va greeting
-// ---------------------------------------------------------------------------
-
-function RoleHeader({
-  role,
-  firstName,
-  translate,
-}: {
-  role: string;
-  firstName: string;
-  translate: (k: string, p?: Record<string, string>) => string;
-}) {
-  const roleLabel = translate(`auth.role.${role}`);
-  const greeting = translate("dashboard.role.greeting", { name: firstName, role: roleLabel });
-
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-          {roleLabel}
-        </p>
-        <h1 className="mt-1 text-xl font-bold text-foreground">{greeting}</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {translate(`dashboard.role.${role}.tagline`)}
-        </p>
-      </div>
-      <RoleIcon role={role} />
-    </div>
-  );
-}
-
-function RoleIcon({ role }: { role: string }) {
-  const iconClass = "w-12 h-12 rounded-xl bg-accent text-primary flex items-center justify-center";
-  const adminClass = "w-12 h-12 rounded-xl bg-[var(--status-warning-soft)] text-[var(--status-warning-fg)] flex items-center justify-center";
-  switch (role) {
-    case "super_admin":     return <div className={adminClass}><Sparkles size={24} /></div>;
-    case "leader":          return <div className={iconClass}><TrendingUp size={24} /></div>;
-    case "hr":              return <div className={iconClass}><HeartPulse size={24} /></div>;
-    case "accounting":      return <div className={iconClass}><Calculator size={24} /></div>;
-    case "department_head": return <div className={iconClass}><Briefcase size={24} /></div>;
-    case "employee":        return <div className={iconClass}><CheckSquare size={24} /></div>;
-    default:                return <div className={iconClass}><Sparkles size={24} /></div>;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Quick Actions — rolga mos
-// ---------------------------------------------------------------------------
-
-function RoleQuickActions({
-  role,
+function NativeWorkDesk({
+  tenant,
   onNavigate,
-  translate,
-}: {
-  role: string;
-  onNavigate?: (m: string) => void;
-  translate: (k: string) => string;
-}) {
-  const actions = ROLE_ACTIONS[role] ?? ROLE_ACTIONS.employee;
-
+  role,
+}: Props & { role: WorkplaceRole }) {
+  const { translate: t, locale } = useI18n();
+  const { canAccess } = useAuthContext();
+  const { data, loading, error, reload } = useDashboard(tenant.id);
+  const actions = workplaceActions[role].filter((action) =>
+    canAccess(action.permission),
+  );
+  const go = (module: string) => onNavigate?.(module);
+  const date = (value?: string | null) =>
+    value && Number.isFinite(Date.parse(value))
+      ? new Date(value).toLocaleString(locale, {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZoneName: "short",
+        })
+      : t("workplace.none");
   return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
-        {translate("dashboard.role.quickActions")}
-      </p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {actions.map((a) => (
-          <button
-            key={a.module}
-            onClick={() => onNavigate?.(a.module)}
-            className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition hover:border-primary/40 hover:bg-accent/60"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
-              {a.icon}
-            </div>
-            <span className="text-sm font-medium text-card-foreground">
-              {translate(a.labelKey)}
-            </span>
+    <div className={`native-workdesk role-${role}`}>
+      <header className="workdesk-header">
+        <div>
+          <p className="workdesk-eyebrow">
+            {t(`workplace.role_${role}`)} / {tenant.name}
+          </p>
+          <h1>{t(`workplace.title_${role}`)}</h1>
+          <p className="workdesk-description">{t(`workplace.desc_${role}`)}</p>
+        </div>
+        <button
+          className="workdesk-text-button"
+          onClick={() => void reload()}
+          disabled={loading}
+        >
+          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+          {t("workplace.retry")}
+        </button>
+      </header>
+      <nav
+        className="workdesk-actions"
+        aria-label={t("dashboard.role.quickActions")}
+      >
+        {actions.map((action) => (
+          <button key={action.module} onClick={() => go(action.module)}>
+            {t(action.label)}
+            <ArrowUpRight size={14} />
           </button>
         ))}
-      </div>
+      </nav>
+      {error ? (
+        <section className="workdesk-error" role="alert">
+          <h2>{t("workplace.loadError")}</h2>
+          <button
+            onClick={() => void reload()}
+            className="workdesk-text-button"
+          >
+            {t("workplace.retry")}
+            <RefreshCw size={14} />
+          </button>
+        </section>
+      ) : loading || !data ? (
+        <div
+          className="workdesk-skeleton"
+          role="status"
+          aria-label={t("workplace.loading")}
+        >
+          <div />
+          <div />
+          <div />
+        </div>
+      ) : (
+        <>
+          <section
+            className="workdesk-metrics"
+            aria-label={t("workplace.current")}
+          >
+            {[
+              {
+                key: "active",
+                value: data.activeTasks,
+                module: "tasks",
+                source: "nav.tasksTitle",
+              },
+              {
+                key: "overdue",
+                value: data.overdueTasks,
+                module: "tasks",
+                source: "nav.tasksTitle",
+              },
+              {
+                key: "docsReview",
+                value: data.docsReviewCount,
+                module: "docs",
+                source: "nav.docsTitle",
+              },
+            ].map((metric) => (
+              <button
+                key={metric.key}
+                onClick={() => go(metric.module)}
+                disabled={!canAccess(metric.module)}
+                className={
+                  metric.key === "overdue" && metric.value > 0
+                    ? "metric-needs-attention"
+                    : ""
+                }
+              >
+                <span>{t(`workplace.${metric.key}`)}</span>
+                <strong>{metric.value}</strong>
+                <small>
+                  {t("workplace.source")}: {t(metric.source)}
+                </small>
+              </button>
+            ))}
+          </section>
+          <p className="workdesk-provenance">
+            {t("workplace.scope")} <span>·</span> {t("workplace.asOf")}:{" "}
+            {date(data.stats?.generatedAt)}
+          </p>
+          <div className="workdesk-grid">
+            <div className="workdesk-primary">
+              {role === "hr" && canAccess("hr") && (
+                <EmployeePreview tenantId={tenant.id} onOpen={() => go("hr")} />
+              )}
+              <section className="workdesk-section">
+                <div className="workdesk-section-heading">
+                  <h2>{t("workplace.taskQueue")}</h2>
+                  {canAccess("tasks") && (
+                    <button onClick={() => go("tasks")}>
+                      {t("workplace.all")}
+                      <ArrowUpRight size={14} />
+                    </button>
+                  )}
+                </div>
+                <p className="workdesk-caption">{t("workplace.preview")}</p>
+                {data.recentTasks.length ? (
+                  <div className="workdesk-table-wrap">
+                    <table className="workdesk-table">
+                      <thead>
+                        <tr>
+                          <th>{t("workplace.task")}</th>
+                          <th>{t("workplace.due")}</th>
+                          <th>{t("workplace.status")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.recentTasks.map((task: Task) => (
+                          <tr key={task.id}>
+                            <td>
+                              <button
+                                className="workdesk-row-link"
+                                onClick={() => go("tasks")}
+                                disabled={!canAccess("tasks")}
+                              >
+                                {task.title}
+                                <ArrowUpRight size={13} />
+                              </button>
+                              <small>
+                                {task.assignee?.name ?? t("workplace.none")}
+                              </small>
+                            </td>
+                            <td>{date(task.dueDate)}</td>
+                            <td>
+                              <span
+                                className={`workplace-tag tag-${task.status}`}
+                              >
+                                {t(`workplace.${task.status}`)}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="workdesk-empty">
+                    <FolderOpen size={20} />
+                    <p>{t("workplace.emptyTasks")}</p>
+                  </div>
+                )}
+              </section>
+              <section className="workdesk-section">
+                <div className="workdesk-section-heading">
+                  <h2>
+                    {t("workplace.inboxQueue")}{" "}
+                    <span className="workdesk-count">
+                      {data.unreadInbox} {t("workplace.unread")}
+                    </span>
+                  </h2>
+                  {canAccess("inbox") && (
+                    <button onClick={() => go("inbox")}>
+                      {t("workplace.all")}
+                      <ArrowUpRight size={14} />
+                    </button>
+                  )}
+                </div>
+                {data.recentInbox.length ? (
+                  <ul className="workdesk-inbox">
+                    {data.recentInbox.slice(0, 4).map((item) => (
+                      <li key={item.id}>
+                        <button
+                          onClick={() => go("inbox")}
+                          disabled={!canAccess("inbox")}
+                        >
+                          <div>
+                            <strong>{item.subject}</strong>
+                            <p>{item.sender?.name ?? ""}</p>
+                          </div>
+                          <span>{date(item.timestamp)}</span>
+                          <ArrowUpRight size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="workdesk-empty">
+                    <p>{t("workplace.emptyInbox")}</p>
+                  </div>
+                )}
+              </section>
+            </div>
+            <aside className="workdesk-context">
+              <section>
+                <p className="workdesk-eyebrow">{t("workplace.context")}</p>
+                <h2>{t(`workplace.role_${role}`)}</h2>
+                <p>{t(`workplace.context_${role}`)}</p>
+              </section>
+              <section>
+                <ShieldCheck size={21} />
+                <h3>{t("workplace.security")}</h3>
+                <p>{t("workplace.securityDesc")}</p>
+                <button
+                  className="workdesk-text-button"
+                  onClick={() => go("security")}
+                >
+                  {t("workplace.nextAction")}
+                  <ArrowUpRight size={14} />
+                </button>
+              </section>
+              <section>
+                <span className="workplace-tag">{t("workplace.planned")}</span>
+                <h3>{t("workplace.roadmap")}</h3>
+                <ul className="workdesk-planned-list">
+                  {(role === "leader" || role === "accounting"
+                    ? ["finance", "payroll", "approvals"]
+                    : ["messenger", "approvals"]
+                  ).map((key) => (
+                    <li key={key}>{t(`workplace.${key}`)}</li>
+                  ))}
+                </ul>
+                <p>
+                  {t(
+                    role === "leader" || role === "accounting"
+                      ? "workplace.financeDesc"
+                      : "workplace.futureDesc",
+                  )}
+                </p>
+              </section>
+            </aside>
+          </div>
+        </>
+      )}
     </div>
   );
 }
-
-const ROLE_ACTIONS: Record<string, { module: string; icon: React.ReactNode; labelKey: string }[]> = {
-  super_admin: [
-    { module: "reports", icon: <TrendingUp size={18} />, labelKey: "nav.reports" },
-    { module: "hr",      icon: <Users size={18} />,      labelKey: "nav.hrEmployees" },
-    { module: "tasks",   icon: <CheckSquare size={18} />, labelKey: "nav.tasks" },
-    { module: "settings", icon: <Sparkles size={18} />,  labelKey: "nav.settings" },
-  ],
-  leader: [
-    { module: "reports", icon: <TrendingUp size={18} />, labelKey: "nav.reports" },
-    { module: "tasks",   icon: <CheckSquare size={18} />, labelKey: "nav.tasks" },
-    { module: "inbox",   icon: <Mail size={18} />,        labelKey: "nav.inbox" },
-    { module: "hr-cases", icon: <Users size={18} />,      labelKey: "nav.hr" },
-  ],
-  hr: [
-    { module: "hr",             icon: <Users size={18} />,      labelKey: "nav.hrEmployees" },
-    { module: "hr-surveys",     icon: <ClipboardList size={18} />, labelKey: "nav.hrSurveys" },
-    { module: "hr-cases",       icon: <Briefcase size={18} />,  labelKey: "nav.hrIssues" },
-    { module: "hr-candidates",  icon: <UserPlus size={18} />,   labelKey: "nav.hrCandidates" },
-  ],
-  accounting: [
-    { module: "docs",    icon: <FileText size={18} />,   labelKey: "nav.docs" },
-    { module: "inbox",   icon: <Mail size={18} />,       labelKey: "nav.inbox" },
-    { module: "tasks",   icon: <CheckSquare size={18} />, labelKey: "nav.tasks" },
-    { module: "reports", icon: <TrendingUp size={18} />,  labelKey: "nav.reports" },
-  ],
-  department_head: [
-    { module: "tasks",   icon: <CheckSquare size={18} />, labelKey: "nav.tasks" },
-    { module: "inbox",   icon: <Mail size={18} />,       labelKey: "nav.inbox" },
-    { module: "docs",    icon: <FileText size={18} />,   labelKey: "nav.docs" },
-    { module: "reports", icon: <TrendingUp size={18} />,  labelKey: "nav.reports" },
-  ],
-  employee: [
-    { module: "tasks",   icon: <CheckSquare size={18} />, labelKey: "nav.tasks" },
-    { module: "inbox",   icon: <Mail size={18} />,       labelKey: "nav.inbox" },
-    { module: "docs",    icon: <FileText size={18} />,   labelKey: "nav.docs" },
-    { module: "settings", icon: <Sparkles size={18} />,  labelKey: "nav.settings" },
-  ],
-};
-
-// ---------------------------------------------------------------------------
-// Highlight — rolga mos AI tip
-// ---------------------------------------------------------------------------
-
-function RoleHighlight({
-  role,
-  translate,
+function EmployeePreview({
+  tenantId,
+  onOpen,
 }: {
-  role: string;
-  translate: (k: string) => string;
+  tenantId: string;
+  onOpen: () => void;
 }) {
+  const { translate: t } = useI18n();
+  const load = useCallback(() => listEmployees(tenantId), [tenantId]);
+  const { data, loading, error, reload } = useScopedData<Employee[] | null>(
+    tenantId,
+    null,
+    load,
+  );
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-status-warning/30 bg-[var(--status-warning-soft)] p-4">
-      <AlertTriangle size={20} className="text-status-warning mt-0.5 shrink-0" />
-      <div>
-        <p className="text-sm font-semibold text-[var(--status-warning-fg)]">
-          {translate("dashboard.businessStatus")}
-        </p>
-        <p className="mt-1 text-sm text-[var(--status-warning-fg)] opacity-90">
-          {translate("reports.authorizedScope")}
-        </p>
+    <section className="workdesk-section hr-preview">
+      <div className="workdesk-section-heading">
+        <h2>{t("workplace.hrWorkspace")}</h2>
+        <button onClick={onOpen}>
+          {t("workplace.all")}
+          <ArrowUpRight size={14} />
+        </button>
       </div>
-    </div>
+      <p className="workdesk-caption">{t("workplace.hrWorkspaceDesc")}</p>
+      {error ? (
+        <p role="alert">
+          {t("workplace.loadError")}{" "}
+          <button onClick={() => void reload()}>{t("workplace.retry")}</button>
+        </p>
+      ) : loading ? (
+        <p role="status">{t("workplace.loading")}</p>
+      ) : data?.length ? (
+        <ul className="hr-workdesk-list">
+          {data.slice(0, 4).map((member) => (
+            <li key={member.id}>
+              <Users size={17} />
+              <button onClick={onOpen}>{member.name}</button>
+              <span>{t(`auth.role.${member.role}`)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <button className="workdesk-text-button" onClick={onOpen}>
+          {t("workplace.nextAction")}
+          <ArrowUpRight size={14} />
+        </button>
+      )}
+    </section>
   );
 }

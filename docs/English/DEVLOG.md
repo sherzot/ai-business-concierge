@@ -1,3 +1,31 @@
+## 2026-12-30 — LP/workdesk release — owner push/deploy authorization
+
+The owner authorized GitHub push, production deployment and post-deploy smoke tests for the new LP and role dashboards. The previous local-only restriction is lifted for this45-file frontend/docs release. Baseline main@3af9e2f; release branch/PR CI → main/Netlify Git CD → real production public and7-role browser/Auth/API smoke → synthetic cleanup. No backend/schema/env/secret/provider changes or Telegram activation. Production preflight46 migrations, prior bright-api80, Netlify6b34791b237126f3a5ea6f6a; tasks3/docs2/Inbox4/notifications18/tenants10. Verified local222 tests/51 role checks/4 public variants reused; new CI/deploy/smoke PENDING. Unrelated copies/diagrams preserved.
+
+Files: approved45-file release; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-ux3-release-20261230/.
+
+## 2026-12-30 — LP and role work desks — real local frontend
+
+The owner authorized implementing the actual frontend locally instead of standalone mockups, then removing unnecessary mockups. Baseline main@3af9e2fb4158512374e4dbae8d3801bce2fa4946. No commit, push, deployment or remote database change in this batch. The existing production46 migrations/bright-api80 and Netlify6b34791b237126f3a5ea6f6a belong to the prior release.
+
+The real LP supports UZ/EN/RU/JA, a keyboard-accessible five-role explicitly synthetic demo, truthful available/partial/planned capabilities, native contact/login CTAs, Digital Office preview and security. The public demo makes no private API calls. LP/contact Telegram CTAs were removed; backend retirement was not performed. Local Inter WOFF2 and its OFL license were added.
+
+Five native work desks cover leader, HR, accounting, department head and employee plus legacy aliases. Existing dashboard/Inbox/task/HR APIs supply scoped data; canAccess filters actions while server ACL remains authoritative. Metrics are activeTasks, tasksOverdue and documents with metadata.status=review, not total documents. Previews are authorized subsets. Token/user/tenant/role changes isolate scoped state; loading/error/empty/reload states are present. Fabricated revenue, AI task counts, health and member totals inferred from list length were removed. Finance/Payroll/Messenger/editors remain planned or unavailable; their backends were not implemented.
+
+Separate Super/Sub Admin dashboards use platform metadata without native tenant content. Sub Admin navigation is restricted, own MFA remains available, and company status mutation controls/handler require Super Admin. Existing backend authorization remains authoritative. Super Admin can navigate to JIT/audit/security without permanent tenant content access. Mobile header crowding was fixed; reduced motion, dark mode and locales were reviewed.
+
+Exactly21 design-only files created in this batch were removed under owner authorization:17 SVGs, review HTML, manifest, TTF and duplicate OFL. Runtime WOFF2/OFL remain. Existing owner diagrams, * 2.* copies, supabase/.branches and historical audit were preserved. Runtime screenshots in /tmp are verification evidence.
+
+VERIFIED locally: frontend40 files/222 tests PASS, frontend typecheck0; Vite6.4.3 build PASS, security12 build files PASS, deploy-env14/14, production dependency audit0 high/critical. Real local Supabase Auth/Edge/PostgreSQL and Chromium:7 roles51/51 PASS covering authoritative scoped metrics, native/platform boundaries, HR data, employee task action, desktop/mobile, dark and EN/RU/JA. Public LP4 locale/viewport variants PASS, private API calls0, Inter loaded, overflow0. This is not full E2E coverage of all legacy modules. An initial final unit invocation omitted synthetic Vite environment variables and13 suites stopped at import; corrected run40/222 PASS. Earlier browser locale initialization was corrected; failure logs retained. Existing chunk-size/dynamic-import and Browserslist warnings remain.
+
+Independent SQL cleanup read-back: UX3 synthetic Auth users/tenants/memberships/tasks/documents/Inbox/Realtime hints all0; immutable audit retained. No credentials or private payload in documentation.
+
+Next: owner reviews the local LP and7 role screens; first action is to turn feedback into explicit acceptance criteria. R-023/R-030 Partial — local; R-031 Planned, only public CTAs removed. Full native onboarding, editors/Messenger/Finance/Payroll and Telegram retirement require separate scope. Push/deploy require new owner authorization.
+
+Files: frontend/src/{App.tsx,app/{i18n,workplaceTranslations}.ts,features/{landing,workplace,reports,admin,auth},styles/{fonts,globals,workplace}.css}; frontend/public/fonts/{inter-variable.woff2,Inter-OFL.txt}; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-20261230/{tests-final,types-delivery,build-delivery,security-delivery,deploy-env,audit,workdesk-delivery,public-review}.log; {workdesk-final-proof,public-proof,cleanup-readback,deleted-mockups}.json; runtime screenshots. Private local evidence, not committed. Build: Node22.18.0 / Vite6.4.3; index-B_MAJHUJ.js, index-B4Blfi2Q.css. Checkpoint: main@3af9e2f, local working tree only; no commit/push/deploy authorization for this batch.
+
 ## 2026-12-30 — JIT/MFA UI and ownership deployed to production
 
 Owner-authorized push/deploy/smoke completed. Previously45 migrations/bright-api79 with local UI/ownership. Release5a9f2ea32b983bd064c0ca96cd3a9ab6b1fc649a merged via PR17 as main3b61e3bce2467f862819bb04e8902b0fdb7112f2; release branch retained. Earlier local-only/pending entries are historical; this entry is current.

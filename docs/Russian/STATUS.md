@@ -1,5 +1,33 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-30 — LP/workdesk release — разрешение владельца на push/deploy
+
+Владелец разрешил GitHub push, production deploy и smoke после deploy для нового LP и dashboard. Прежнее local-only ограничение снято для этого45-файлового frontend/docs release. Baseline main@3af9e2f; release branch/PR CI → main/Netlify Git CD → настоящий production public и7-role browser/Auth/API smoke → synthetic cleanup. Backend/schema/env/secret/provider и Telegram activation не меняются. Production preflight46 migrations, прежний bright-api80, Netlify6b34791b237126f3a5ea6f6a; tasks3/docs2/Inbox4/notifications18/tenants10. Локальные222 tests/51 role checks/4 public variants PASS используются повторно; новые CI/deploy/smoke PENDING. Посторонние копии/диаграммы сохранены.
+
+Files: approved45-file release; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-ux3-release-20261230/.
+
+## 2026-12-30 — LP и ролевые рабочие столы — реальный локальный frontend
+
+Владелец разрешил реализовать настоящий frontend локально вместо отдельных макетов и удалить ненужные макеты. Baseline main@3af9e2fb4158512374e4dbae8d3801bce2fa4946. Commit/push/deploy и удалённые изменения БД не выполнялись. Production46 migrations/bright-api80 и Netlify6b34791b237126f3a5ea6f6a относятся к предыдущему релизу.
+
+LP поддерживает UZ/EN/RU/JA, клавиатурное demo пяти ролей с явной пометкой synthetic, честные статусы доступно/частично/в планах, native contact/login CTA, Digital Office preview и security. Public demo не вызывает private API. Telegram CTA удалены из LP/contact; backend sunset не выполнен. Добавлены локальный Inter WOFF2 и лицензия OFL.
+
+Пять native рабочих столов: руководитель, HR, бухгалтер, начальник отдела, сотрудник и прежние alias ролей. Данные поступают из существующих dashboard/Inbox/tasks/HR API. canAccess фильтрует действия; серверный ACL остаётся источником полномочий. Метрики: activeTasks, tasksOverdue и документы metadata.status=review, а не все документы. Preview — часть разрешённого списка. Scoped state изолирован при смене token/user/tenant/role; есть loading/error/empty/reload. Удалены вымышленные revenue/AI task counts/health и итоги участников из длины списка. Finance/Payroll/Messenger/editor остаются в планах или недоступны; backend этих функций не добавлен.
+
+Super/Sub Admin разделены с native tenant content и используют platform metadata. Sub Admin видит ограниченную навигацию и свой MFA; изменение статуса компании в UI/handler доступно только Super Admin. Серверная авторизация сохранена. Super Admin имеет переходы JIT/audit/security без постоянного доступа к tenant content. Исправлено сжатие mobile header; проверены reduced motion, dark и языки.
+
+По разрешению владельца удалён ровно21 design-only файл этого batch:17 SVG, review HTML, manifest, TTF и копия OFL. Runtime WOFF2/OFL сохранены. Старые диаграммы владельца, * 2.* копии, supabase/.branches и исторический audit не изменены. /tmp screenshots — доказательства проверки.
+
+VERIFIED локально: frontend40 files/222 tests PASS, typecheck0; Vite6.4.3 build PASS, security12 files PASS, deploy-env14/14, production dependency audit0 high/critical. Настоящие локальные Supabase Auth/Edge/PostgreSQL и Chromium:7 ролей51/51 PASS — scoped metric/API, native/platform границы, HR, task action сотрудника, desktop/mobile, dark и EN/RU/JA. Public LP4 языковых/экранных варианта PASS, private API calls0, Inter загружен, overflow0. Это не full E2E всех старых модулей. Первому итоговому unit запуску не передали synthetic Vite env:13 suite остановились при import; исправленный запуск40/222 PASS. Ранняя ошибка locale-init browser harness исправлена, логи сохранены. Прежние chunk-size/dynamic-import и Browserslist warnings остаются.
+
+Независимый SQL read-back cleanup: UX3 synthetic Auth users/tenants/memberships/tasks/docs/Inbox/Realtime hints — везде0. Immutable audit сохранён, credentials/private payload в документах нет.
+
+Далее: владелец смотрит локальный LP и7 ролей; первое действие — оформить feedback в acceptance criteria. R-023/R-030 Partial — local; R-031 Planned, удалены лишь public CTA. Полный onboarding, editors/Messenger/Finance/Payroll и Telegram retirement — отдельный scope. Push/deploy требуют нового разрешения владельца.
+
+Files: frontend/src/{App.tsx,app/{i18n,workplaceTranslations}.ts,features/{landing,workplace,reports,admin,auth},styles/{fonts,globals,workplace}.css}; frontend/public/fonts/{inter-variable.woff2,Inter-OFL.txt}; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-ux3-20261230/{tests-final,types-delivery,build-delivery,security-delivery,deploy-env,audit,workdesk-delivery,public-review}.log; {workdesk-final-proof,public-proof,cleanup-readback,deleted-mockups}.json; runtime screenshots. Private local evidence, not committed. Build: Node22.18.0 / Vite6.4.3; index-B_MAJHUJ.js, index-B4Blfi2Q.css. Checkpoint: main@3af9e2f, local working tree only; no commit/push/deploy authorization for this batch.
+
 ## 2026-12-30 — JIT/MFA UI и ownership развёрнуты в production
 
 Разрешённые owner push/deploy/smoke выполнены. Ранее45 migrations/bright-api79, UI/ownership только локально. Release5a9f2ea32b983bd064c0ca96cd3a9ab6b1fc649a через PR17 объединён в main3b61e3bce2467f862819bb04e8902b0fdb7112f2; release branch сохранена. Старые local-only/pending записи исторические, эта запись актуальна.

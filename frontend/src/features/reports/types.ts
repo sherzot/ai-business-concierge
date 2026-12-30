@@ -1,3 +1,6 @@
+import type { Task } from "../tasks/types";
+import type { InboxItem } from "../inbox/types";
+
 export type InsightType = 'danger' | 'warning' | 'info';
 
 export type Insight = {
@@ -35,8 +38,8 @@ export type DashboardData = {
   overdueTasks: number;
   docsReviewCount: number;
   aiHandledCount: number | null;
-  recentInbox: unknown[];
-  recentTasks: unknown[];
+  recentInbox: InboxItem[];
+  recentTasks: Task[];
 };
 
 /** Health score rangi: yashil/sariq/qizil */

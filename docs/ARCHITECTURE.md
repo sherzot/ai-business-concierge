@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — LP va rol ish stollari — haqiqiy lokal frontend
+
+Public LP demo faqat synthetic lokal ma’lumot: private Auth/report API yo‘q. Native ish stollari useDashboard/useScopedData orqali mavjud scoped APIlardan foydalanadi; frontend rol/action filtri server ACL o‘rnini bosmaydi. Platform admin faqat metadata API; native dashboard unknown/platform rolga yuklanmaydi. Token/user/tenant/rol cache isolation va error/empty mavjud. Finance va planned KPIlar o‘ylab topilmaydi. Bu lokal frontend chegarasi, remote rollout emas.
+
+[STATUS](STATUS.md).
+
 ## 2026-12-30 — G1 follow-up — lokal JIT/MFA interfeysi va ownership review
 
 20261230025626_ownership_review.sql va GET/POST /ownership/review: faqat faol native leader/company_admin + fresh MFA. Service-only RPC session liveness, tenant, actor va qabul qiluvchining faol native membershipini tekshiradi. Faqat owner_id NULL, deleted_at NULL document/task/Inbox; bitta resurs, explicit owner va confirmed=true. UUID keyset bo‘yicha 50 yozuv + next sentinel, label/ID/bo‘lim/sana metadata; body yo‘q. Bir vaqtning o‘zida qayta belgilash row lock va 409 bilan yopiq. Existing owner/ACL/bo‘lim o‘zgartirilmaydi; task/document row_version oshadi. Ownership va private metadata-only append-only audit bitta tranzaksiyada; audit outage owner/versionni rollback qiladi. Metadata label, exporter yoki assignee asosida backfill yo‘q.

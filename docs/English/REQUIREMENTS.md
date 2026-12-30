@@ -6,19 +6,19 @@ AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Da
 
 | ID | Capability | Status | Acceptance / scope |
 |---|---|---|---|
-| R-023 | Role-Based Workspace | Planned | Role workspace; server enforcement / role-based actions |
+| R-023 | Role-Based Workspace | Partial — local | Five native role desks and platform metadata dashboards implemented locally using existing scoped API/ACL; complete native workflows remain. |
 | R-024 | Native collaboration | Planned | Messenger/announcements/inbox/notifications/approvals; scoped realtime |
 | R-025 | Digital Workplace editors | Planned | Document versions/ACL/review, safe spreadsheets/export/workflow |
 | R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
 | R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, real browser/Auth smoke36/36; enrollment/step-up UI, JIT request/independent approval/revoke and explicit unowned-resource review. Actual owner mapping, recovery/removal, retention and general atomic actor/outcome remain. |
-| R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
-| R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
+| R-030 | Landing UX 3.0 | Partial — local | Real four-language LP and synthetic demo implemented locally; owner review and release remain. |
+| R-031 | Telegram sunset | Planned | Public LP/contact CTAs removed; backend dependency retirement remains unimplemented. |
 
 [BUSINESS_OS_DESIGN.md](../BUSINESS_OS_DESIGN.md) · [ADR-001](../adr/ADR-001-native-workplace.md) · [ADR-002](../adr/ADR-002-privileged-access.md) · [ADR-003](../adr/ADR-003-finance-erp.md)
 
-> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Existing new finance/security/workspace requirements remain Planned.
+> Existing capability rows below are recorded MVP evidence; the planned target does not change their runtime state. R-003 is platform subscription billing. Status rows above distinguish implemented partial/local capabilities from planned scope.
 
 This document defines project requirements and future directions. Refer to this document when adding new features.
 

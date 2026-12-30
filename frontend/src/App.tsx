@@ -15,7 +15,6 @@ import {
   X,
   Plug,
   LogOut,
-  Zap,
   Users,
   ClipboardList,
   Briefcase,
@@ -24,13 +23,9 @@ import {
   HelpCircle,
   MoreHorizontal,
   Plus,
-  FilePlus,
   UserPlus,
-  Send,
-  Calendar,
-  Sparkles,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useAuthContext } from "./features/auth/context/AuthContext";
@@ -65,13 +60,13 @@ import { LocaleSelect } from "./shared/components/LocaleSelect";
 import { ThemeToggle } from "./shared/components/ThemeToggle";
 import { CommandPalette } from "./shared/components/CommandPalette";
 import { useTour, type TourStep } from "./shared/components/OnboardingTour";
-import { getMembers } from "./features/tasks/api/tasksApi";
-import { getTasks } from "./features/tasks/api/tasksApi";
-import { getNotifications } from "./features/notifications/api/notificationsApi";
 import { BrandLockup } from "./shared/components/BrandMark";
 
 const ROLE_KEYS: Record<string, string> = {
   leader: "auth.role.leader",
+  company_admin: "auth.role.company_admin",
+  accountant: "auth.role.accounting",
+  manager: "auth.role.department_head",
   hr: "auth.role.hr",
   accounting: "auth.role.accounting",
   department_head: "auth.role.department_head",
@@ -129,6 +124,7 @@ export default function App() {
     },
   ];
   const [activeModule, setActiveModule] = useState<string>("dashboard");
+  const reducedMotion = useReducedMotion();
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
 
   function navigate(module: string) {
@@ -139,10 +135,6 @@ export default function App() {
   const [hrExpanded, setHrExpanded] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
-  const [memberCount, setMemberCount] = useState<number>(0);
-  const [inboxBadge, setInboxBadge] = useState(0);
-  const [tasksBadge, setTasksBadge] = useState(0);
-  const [aiTasksCount, setAiTasksCount] = useState(5);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const tenantRef = React.useRef<HTMLDivElement>(null);
@@ -189,29 +181,16 @@ export default function App() {
   const canAccessIntegrations = canAccess("integrations");
 
   useEffect(() => {
-    if (currentTenant?.id) {
-      getMembers(currentTenant.id).then((m) => setMemberCount(m?.length ?? 0)).catch(() => setMemberCount(0));
-      getNotifications(currentTenant.id).then((n) => setInboxBadge(n?.filter((x) => !x.read_at).length ?? 0)).catch(() => setInboxBadge(0));
-      getTasks(currentTenant.id).then((t) => {
-        const todo = t?.filter((x) => x.status === "todo" || x.status === "in_progress").length ?? 0;
-        setTasksBadge(todo);
-      }).catch(() => setTasksBadge(0));
-    }
-  }, [currentTenant?.id]);
-
-  useEffect(() => {
-    const hasAccess = allowedMain.some((m) => m.module === activeModule) ||
+    const common = ["dashboard", "settings", "security", "notifications"];
+    const allowed = common.includes(activeModule) ||
+      allowedMain.some((m) => m.module === activeModule) ||
       allowedHr.some((m) => m.module === activeModule) ||
-      activeModule === "dashboard" ||
-      activeModule === "reports" ||
-      activeModule === "integrations" ||
-      activeModule === "settings";
-    // Security is available to every signed-in user for their own MFA.
-    if (activeModule === "security") return;
-    if (!hasAccess && (allowedMain.length > 0 || allowedHr.length > 0)) {
-      setActiveModule(canAccessReports ? "dashboard" : allowedMain[0]?.module ?? allowedHr[0]?.module ?? "inbox");
-    }
-  }, [currentTenant?.id]);
+      (["hr-add-employee", "employee-detail"].includes(activeModule) && canAccessHr) ||
+      (["reports", "analytics"].includes(activeModule) && canAccessReports) ||
+      (activeModule === "integrations" && canAccessIntegrations) ||
+      (activeModule === "company-profile" && ["leader", "company_admin"].includes(currentTenant?.role ?? ""));
+    if (!allowed) setActiveModule("dashboard");
+  }, [currentTenant?.id, currentTenant?.role, currentTenant?.permissions.join(","), activeModule]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -324,9 +303,6 @@ export default function App() {
                 <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
                   {translate(ROLE_KEYS[currentTenant.role] ?? "auth.role.employee")}
                 </span>
-                <span className="text-xs text-muted-foreground truncate">
-                  · {translate("nav.employeesCount", { count: String(memberCount) })}
-                </span>
               </div>
             </div>
             <ChevronDown size={16} className="text-muted-foreground shrink-0" />
@@ -359,21 +335,18 @@ export default function App() {
 
         {/* Main nav */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-4" data-tour="nav">
-          {canAccessReports && (
-            <NavItem
-              icon={<LayoutDashboard size={20} />}
-              label={translate("nav.dashboard")}
-              active={activeModule === "dashboard"}
-              onClick={() => setActiveModule("dashboard")}
-            />
-          )}
+          <NavItem
+            icon={<LayoutDashboard size={20} />}
+            label={translate("workplace.home")}
+            active={activeModule === "dashboard"}
+            onClick={() => setActiveModule("dashboard")}
+          />
           {allowedMain.map((m) => (
             <NavItem
               key={m.key}
               icon={m.icon}
               label={m.key === "inbox" ? translate("nav.inboxShort") : m.key === "tasks" ? translate("nav.tasksTitle") : translate("nav.docsTitle")}
               active={activeModule === m.module}
-              badge={m.module === "inbox" ? inboxBadge : m.module === "tasks" ? tasksBadge : undefined}
               onClick={() => setActiveModule(m.module)}
             />
           ))}
@@ -440,20 +413,7 @@ export default function App() {
             active={activeModule === "security"}
             onClick={() => setActiveModule("security")}
           />
-          <div className="flex items-center gap-3 border-t border-sidebar-border px-3 py-3">
-            <div className="relative">
-              <div className="flex h-9 w-9 items-center justify-center border border-border bg-card">
-                <Zap size={18} className="text-primary" />
-              </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-status-success rounded-full border-2 border-card" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground">{translate("nav.aiActive")}</p>
-              <p className="text-xs text-muted-foreground truncate">
-                {translate("nav.aiTasksRunning", { count: String(aiTasksCount) })}
-              </p>
-            </div>
-          </div>
+          <p className="border-t border-sidebar-border px-3 py-4 text-[11px] leading-5 text-muted-foreground">{translate("workplace.capabilityTruth")}</p>
         </div>
       </aside>
 
@@ -461,16 +421,17 @@ export default function App() {
       <main className="flex-1 flex flex-col min-w-0 bg-background relative">
         {/* Topbar */}
         <header className="z-20 flex h-[72px] items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl lg:px-8">
-          <div className="flex items-center gap-6">
+          <div className="flex min-w-0 items-center gap-3 lg:gap-6">
             <button
-              className="lg:hidden p-2 text-muted-foreground hover:bg-secondary rounded-lg"
+              className="lg:hidden shrink-0 p-2 text-muted-foreground hover:bg-secondary rounded-lg"
+              aria-label={translate("workplace.navigation")}
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             >
               <Menu size={20} />
             </button>
-            <div>
+            <div className="hidden min-w-0 lg:block">
               <h2 className="text-base font-semibold tracking-[-0.02em] text-foreground">
-                {activeModule === "dashboard" && translate("nav.dashboard")}
+                {activeModule === "dashboard" && translate("workplace.home")}
                 {activeModule === "reports" && translate("nav.reports")}
                 {activeModule === "inbox" && translate("nav.inbox")}
                 {activeModule === "tasks" && translate("nav.tasksTitle")}
@@ -485,7 +446,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               data-tour="search"
               onClick={() => setPaletteOpen(true)}
@@ -548,54 +509,13 @@ export default function App() {
           </div>
         </header>
 
-        {/* Dashboard action buttons */}
-        {activeModule === "dashboard" && (
-          <div className="flex flex-wrap gap-x-1 gap-y-2 border-b border-border bg-background px-4 py-2.5 lg:px-8">
-            <button
-              onClick={() => setActiveModule("tasks")}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[var(--brand-primary-hover)]"
-            >
-              <Plus size={18} />
-              {translate("dashboard.actions.newTask")}
-            </button>
-            <button
-              onClick={() => setActiveModule("docs")}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <FilePlus size={18} />
-              {translate("dashboard.actions.createDoc")}
-            </button>
-            <button
-              onClick={() => setActiveModule("hr")}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <UserPlus size={18} />
-              {translate("dashboard.actions.addEmployee")}
-            </button>
-            <button
-              onClick={() => setActiveModule("inbox")}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <Send size={18} />
-              {translate("dashboard.actions.sendMessage")}
-            </button>
-            <button
-              onClick={() => setIsAIChatOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <Calendar size={18} />
-              {translate("dashboard.actions.meeting")}
-            </button>
-          </div>
-        )}
-
         {/* Content */}
         <div className="flex-1 overflow-auto px-4 py-6 lg:px-8 lg:py-8">
           <motion.div
             key={activeModule}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: reducedMotion ? 0 : 0.3 }}
             className="mx-auto max-w-[1440px]"
           >
             {renderContent()}
@@ -606,6 +526,8 @@ export default function App() {
         <div className="absolute bottom-6 right-6 z-40">
           <button
             onClick={() => setIsAIChatOpen(!isAIChatOpen)}
+            aria-label={translate("dashboard.aiAnalysis")}
+            aria-expanded={isAIChatOpen}
             className="flex items-center justify-center w-14 h-14 bg-primary hover:bg-[var(--brand-primary-hover)] text-primary-foreground rounded-full shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 focus:ring-4 focus:ring-primary/25"
           >
             {isAIChatOpen ? <X size={24} /> : <MessageSquare size={24} />}
