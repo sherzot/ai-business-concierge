@@ -4,8 +4,8 @@
 
 ## P0 — next review
 
-- [ ] FA-05-01: AB-D05 finance MFA policy, then AB-D06…08. AB-D01…04 approved; actual cutover/source/checker identity/professional review pending. [Accounts plan](FINANCE_A_ACCOUNTS_OPENING.md).
-- [ ] FA-05-02/03 →04…09: finalize permission/API/DB/atomic-audit contracts; separately authorized local accounts + UZS opening/approval + UI/recovery/tests. FX FA-05-10 separately, bank import/simulator deferred; production estimator review retained.
+- [ ] Owner reviews local accounts/UZS opening: own draft/source/date → independent fresh-MFA approval → freeze/archive. Relevant local acceptance passed. [Contract](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] Real-data gate: pilot cutover/source/checker/professional review, linked correction/reversal, backup/restore and fresh full replay. FX opening separate; bank import/simulator/transactions deferred. Push/deploy requires separate instruction.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.

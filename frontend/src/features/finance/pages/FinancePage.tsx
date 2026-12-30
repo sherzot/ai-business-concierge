@@ -1,26 +1,61 @@
 import React, { useEffect, useRef, useState } from "react";
+import { AccountsWorkspace } from "./AccountsWorkspace";
 import { useAuthContext } from "../../auth/context/AuthContext";
 import { useI18n } from "../../../app/providers/I18nProvider";
 import {
+  type Estimate,
   estimateFinance,
   financeCurrencies,
   financeRoleAllowed,
-  type Estimate,
 } from "../api/financeApi";
 export function FinancePage() {
   const { currentTenant, session, canAccess } = useAuthContext();
   const { translate: t } = useI18n();
+  const [tab, setTab] = useState("estimator");
   if (
     !currentTenant ||
     !financeRoleAllowed(currentTenant.role) ||
     !canAccess("finance")
-  )
+  ) {
     return <p role="alert">{t("finance.denied")}</p>;
+  }
   return (
-    <Estimator
-      key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`}
-      tenantId={currentTenant.id}
-    />
+    <>
+      <nav
+        className="flex flex-wrap gap-3 mb-5"
+        aria-label={t("finance.title")}
+      >
+        <button
+          className="security-button"
+          aria-pressed={tab === "estimator"}
+          onClick={() => setTab("estimator")}
+        >
+          {t("finance.intro")}
+        </button>
+        <button
+          className="security-button"
+          aria-pressed={tab === "accounts"}
+          onClick={() => setTab("accounts")}
+        >
+          {t("financeAccounts.title")}
+        </button>
+      </nav>
+      {tab === "accounts"
+        ? (
+          <AccountsWorkspace
+            key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`}
+            tenantId={currentTenant.id}
+            role={currentTenant.role}
+            userId={session?.user.id ?? ""}
+          />
+        )
+        : (
+          <Estimator
+            key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`}
+            tenantId={currentTenant.id}
+          />
+        )}
+    </>
   );
 }
 function Estimator({ tenantId }: { tenantId: string }) {
@@ -54,8 +89,9 @@ function Estimator({ tenantId }: { tenantId: string }) {
         currency,
         controller.signal,
       );
-      if (generation.current === id && !controller.signal.aborted)
+      if (generation.current === id && !controller.signal.aborted) {
         setResult(value);
+      }
     } catch {
       if (generation.current === id) {
         setResult(null);
@@ -92,8 +128,8 @@ function Estimator({ tenantId }: { tenantId: string }) {
     }, 15000);
     return () => clearTimeout(timer);
   }, [result]);
-  const valid =
-    amount.length <= 128 && /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(amount);
+  const valid = amount.length <= 128 &&
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(amount);
   const date = (value: string) =>
     new Date(value).toLocaleString(locale, {
       timeZone: "Asia/Tashkent",

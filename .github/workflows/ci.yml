@@ -43,6 +43,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/resource-auth-db" --ignore-scripts --no-fund @electric-sql/pglite@0.3.14
           node scripts/test-resource-authorization.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
+          node scripts/test-finance-accounts.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
 
       - name: Deno backend targeted tests
         working-directory: .
@@ -55,6 +56,8 @@ jobs:
             supabase/functions/server/services/finance/foundation.test.ts \
             supabase/functions/server/services/finance/cbu.test.ts \
             supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/routes/finance-accounts.test.ts \
+            supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/services/resource-access.test.ts \
@@ -98,8 +101,12 @@ jobs:
             supabase/functions/server/services/finance/foundation.test.ts \
             supabase/functions/server/services/finance/cbu.test.ts \
             supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/routes/finance-accounts.test.ts \
+            supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/cbu.ts \
             supabase/functions/server/routes/finance.ts \
+            supabase/functions/server/routes/finance-accounts.ts \
+            supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -159,8 +166,12 @@ jobs:
             supabase/functions/server/services/finance/foundation.test.ts \
             supabase/functions/server/services/finance/cbu.test.ts \
             supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/routes/finance-accounts.test.ts \
+            supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/cbu.ts \
             supabase/functions/server/routes/finance.ts \
+            supabase/functions/server/routes/finance-accounts.ts \
+            supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
@@ -203,8 +214,12 @@ jobs:
             supabase/functions/server/services/finance/foundation.test.ts \
             supabase/functions/server/services/finance/cbu.test.ts \
             supabase/functions/server/routes/finance.test.ts \
+            supabase/functions/server/routes/finance-accounts.test.ts \
+            supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/cbu.ts \
             supabase/functions/server/routes/finance.ts \
+            supabase/functions/server/routes/finance-accounts.ts \
+            supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
