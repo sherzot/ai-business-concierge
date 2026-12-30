@@ -4,8 +4,8 @@
 
 ## P0 — следующий review
 
-- [ ] Finance A: review production CBU/Finance estimator владельцем; согласовать acceptance и policy/audit/permission contract следующего accounts/write/approval. Текущие push/deploy/smoke завершены; bank import/simulator отложены. [Policy](FINANCE_A_POLICY.md).
-- [ ] FA-02: следующий scope — permission/maker-checker design по ответам FA-01; G2 accounting fixtures и G4 API/DB/audit/test contract ещё ожидаются.
+- [ ] FA-05-01: AB-D05 finance MFA, затем AB-D06…08. AB-D01…04 утверждены; cutover/source/checker identity/professional review открыты. [План](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] FA-05-02/03 →04…09: permission/API/DB/atomic audit contract; local accounts+UZS opening/approval+UI/recovery/tests только с отдельным coding approval. FX FA-05-10 отдельно, bank import/simulator deferred; production estimator review сохранён.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.

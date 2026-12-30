@@ -4,8 +4,8 @@
 
 ## P0 — 次の review
 
-- [ ] Finance A: owner が production CBU/Finance estimator を review。後続 accounts/write/approval の acceptance と policy/audit/permission contract を承認。今回の push/deploy/smoke は完了、bank import/simulator は延期。 [Policy](FINANCE_A_POLICY.md).
-- [ ] FA-02: FA-01 回答に基づく permission/maker-checker design が次 scope。G2 accounting fixtures と G4 API/DB/audit/test contract は未完了。
+- [ ] FA-05-01: AB-D05 finance MFA、その後 AB-D06…08。AB-D01…04 承認済み、cutover/source/checker identity/professional review 未完了。[口座計画](FINANCE_A_ACCOUNTS_OPENING.md)。
+- [ ] FA-05-02/03 →04…09: permission/API/DB/atomic audit 契約、別 coding 承認後に local accounts+UZS opening/approval+UI/recovery/tests。FX FA-05-10 は別、bank import/simulator 延期。Production estimator review も継続。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。

@@ -9,7 +9,7 @@
 | R-023 | Role-Based Workspace | Partial — deployed | 5 native role と分離 platform metadata dashboard を scoped API/ACL で deploy。Real browser59/59 PASS。完全な native workflow は残る。 |
 | R-024 | Native collaboration | Planned | 内製メッセージ、告知、通知、承認・scope付きrealtime |
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
-| R-026 | Finance A | Partial — deployed read-only estimator | [FA-01 v0.13](FINANCE_A_POLICY.md): CBU/Finance UI を公開: bright-api81、PR19、backend285/frontend251、production46 role/Auth/browser +14 artifact +16 visual checks PASS。Read-only estimator のみ。posting/import/ledger は未実装。 |
+| R-026 | Finance A | Partial — deployed read-only estimator | [FA-01 v0.13](FINANCE_A_POLICY.md): CBU/Finance UI を公開: bright-api81、PR19、backend285/frontend251、production46 role/Auth/browser +14 artifact +16 visual checks PASS。Read-only estimator のみ。posting/import/ledger は未実装。 Accounts/opening: [FA-05 計画](FINANCE_A_ACCOUNTS_OPENING.md)、未実装。Permission/precision/cutover/atomic audit gate は未完了。 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations、bright-api80、実 browser/Auth smoke36/36。Enrollment/step-up UI、JIT request/independent approval/revoke、明示 unowned-resource review。実 owner mapping/recovery/removal/retention/共通 atomic actor/outcome は残る。 |

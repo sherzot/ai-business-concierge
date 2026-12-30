@@ -22,6 +22,7 @@ Bu papkadagi o'zbekcha hujjatlar loyiha uchun canonical manba hisoblanadi. Tarji
 | [CONNECTIONS.md](CONNECTIONS.md) | Tashqi servislar holati va operatsion setup | Integratsiya o'zgarganda |
 | [AUDIT_KPI_CONTRACT.md](AUDIT_KPI_CONTRACT.md) | Audit actor/redaction va KPI source/availability kontrakti | Audit yoki metric chegarasi o‘zgarganda |
 | [FINANCE_A_POLICY.md](FINANCE_A_POLICY.md) | FA-01 Finance A scope, hisob siyosati loyihasi, qaror holatlari va sign-off | Owner/buxgalter qarori yoki policy versiyasi o‘zgarganda |
+| [FINANCE_A_ACCOUNTS_OPENING.md](FINANCE_A_ACCOUNTS_OPENING.md) | FA-05 hisoblar/opening: scope, permission, qarorlar va bajarish tartibi (reja) | Tegishli policy/acceptance qarori yoki keyingi lokal delivery scope’i o‘zgarganda |
 
 `R001_*`, `R002_*` va `R015_*` fayllari tegishli requirement uchun operatsion qo'llanmalardir. `FIRST_PUSH.md` tarixiy Phase 0 qo'llanmasi; kundalik deploy uchun canonical manba emas.
 

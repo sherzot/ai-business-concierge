@@ -4,8 +4,8 @@
 
 ## P0 — keyingi review
 
-- [ ] Finance A: production CBU/Finance estimatorini owner review; keyingi accounts/write/approval uchun acceptance va policy/audit/permission kontraktini tasdiqlash. Joriy push/deploy/smoke tugallangan; bank importi/simulator kechiktirilgan. [Policy](FINANCE_A_POLICY.md).
-- [ ] FA-02: FA-01 javoblariga tayangan permission/maker-checker dizayni keyingi scope; G2 accounting fixtures va G4 API/DB/audit/test kontrakti hali kutilmoqda.
+- [ ] FA-05-01: AB-D05 — finance MFA siyosati, keyin AB-D06…08. AB-D01…04 tasdiqlangan; aniq cutover/source/checker identity va professional review ochiq. [Hisoblar rejasi](FINANCE_A_ACCOUNTS_OPENING.md).
+- [ ] FA-05-02/03 →04…09: permission/API/DB/atomic audit kontraktini yakunlash; faqat alohida coding ruxsati bilan lokal account + UZS opening/approval + UI/recovery/testlar. FX FA-05-10 alohida, bank import/simulator deferred; production estimator review ham saqlanadi.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

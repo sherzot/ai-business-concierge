@@ -1,5 +1,55 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-30 — FA-05-01 / AB-D04 — 独立承認方針を承認、docs release 開始
+
+Owner は AB-D04 を承認: accounting/accountant が account/opening を準備・提出、別 active leader/company_admin が確認・承認。Maker は複数 role/session でも self-approve 不可。Leader が maker なら別 checker が必要。誤りは理由付きで差戻し、maker が修正再提出、新 version を再承認。金額を問わず適用。独立 checker 不在なら submitted/no activation。AB-D01…04 owner-approved、AB-D05…08 未承認、4 approved policies+4 open。Cutover/source/professional review と他 gate は維持。
+
+Owner は deployment 開始を依頼。既存25ファイル docs-only FA-05 release を GitHub → CI → Netlify production で公開。Accounts/openings は未実装で、公開はその deployment や coding/SQL/実 activation 承認を意味しません。Backend/schema/env/secrets 不変。結果 PENDING、次の entry で証拠記録。
+
+Docs verification:4 locales,4 approved policies+4 open;8 AB-D/12 FA-05/16 AB-T IDs per locale; local links and git diff --check PASS. Existing source/owner files/history preserved. Application/config/schema changes0. Application tests/build/deploy results recorded after CI/release. Files: approved25 docs paths (FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG in4 locales + docs/README); baseline main@4ce28f6. Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/.
+
+## 2026-12-30 — FA-05-01 / AB-D03 — 金額精度と技術的上限を承認
+
+Owner は AB-D03 を承認: UZS/USD/EUR/RUB は小数最大2桁、JPY は整数、整数部分最大12桁。上限999999999999.99、JPY999999999999。余剰小数は拒否し自動丸めなし。Opening は0または正、negative opening/overdraft は延期。Account/opening 金額に適用し CBU rate 精度には適用しません。技術的上限であり支出承認 limit ではありません。AB-D01…03 owner-approved、AB-D04…08 未承認、3 approved policies+5 open。実 cutover 日/source/会計 review、FX rounding/revaluation と FA01-D-09 の残項目は未完了、schema/implementation 未承認。
+
+次の AB-D04 は maker/独立 checker、self-approval、少人数体制。まだ提案: accounting/accountant が準備、別 active leader/company_admin が承認、checker 不在なら submitted。新承認なし。
+
+Docs-only:4言語、3 approved policies+5 open、AB-D03 scale/max/nonnegative/rounding/CBU 一致。各8 AB-D/12 FA-05/16 AB-T ID、local links/git diff --check PASS。DEVLOG/他ファイル保持。App/config/schema changes0、tests/build/migration/remote smoke0、commit/push/deploy なし。R-026 Partial — deployed read-only estimator/runtime 不変。
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes retained. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d03-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D02 — 開始残高の日付方針を承認
+
+Owner は会社/tenant ごとに一つの cutover 日付という方針を承認。Opening は Asia/Tashkent 日初直前残高、その日初から後続取引を別計上。月初開始を推奨し、実際の日付は後日 pilot company と会計担当が決定。1月1日は例であり選択日ではありません。Source evidence/会計 review は未完了、FA01-D-07 全体は未完了。AB-D01 と AB-D02 policy owner-approved、AB-D03…08 未承認、2 approved policies+6 open。Coding/実 activation/push/deploy 承認ではありません。
+
+次の AB-D03 は currency scale/max、余剰小数/rounding、negative opening 規則。まだ提案で、数値 default/schema は未承認です。
+
+Docs-only:4言語の AB-D02 approval/date pending、2 approved policies+6 open 一致。各8 AB-D/12 FA-05/16 AB-T ID、local links/git diff --check PASS。過去 DEVLOG/他ファイル保持。App/config/schema changes0、tests/build/migration/remote smoke0、commit/push/deploy なし。R-026 Partial — deployed read-only estimator/runtime 不変。
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes preserved. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d02-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D01 — 5通貨と UZS activation 先行を承認
+
+Owner は UZS/USD/EUR/JPY/RUB の口座、1口座1通貨、UZS activation 先行を明示承認。Foreign account は draft として準備し、opening activation は historical CBU/rounding と他の関連 gate 完了まで停止。AB-D01 owner-approved、AB-D02…08 未承認、1 approved+7 open。FA-01 の20決定完了や coding/real-data/push/deploy 承認を意味しません。R-026 Partial — deployed read-only estimator は不変。
+
+次の AB-D02 は cutover date/boundary 方針。提案は tenant に1明示日付、Asia/Tashkent 日初直前残高、その日初から後続取引。方針・実際の日付とも未承認、source evidence/会計担当 review は未完了。
+
+Docs-only:4言語で AB-D01/approval reference と1 approved+7 open 一致、8 AB-D/12 FA-05/16 AB-T ID 保持、local links/git diff --check PASS。DEVLOG 履歴/owner files 保持。App/config/schema changes0、app tests/build/migration/remote smoke0、commit/push/deploy なし、runtime 再検証なし。
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged: no new capability/boundary/phase. Baseline main@4ce28f6; prior uncommitted plan/owner changes retained. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d01-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — Finance A — 口座と開始残高のローカル実施計画
+
+Owner は作業・権限・順序を依頼。Local docs のみ、code/push/deploy は未承認。Baseline main@4ce28f6。以前の公開範囲は read-only CBU estimator のみ。Source/migration review で account/opening persistence/write API 不在、appendAudit は別 insert、estimator access は write 権限ではないと確認しました。
+
+FINANCE_A_ACCOUNTS_OPENING.md v0.1: FA-02/03/04 を前提とする12 FA-05 作業、action/role matrix、8未承認 AB-D 提案、16 planned AB-T scenario。推奨は5通貨 draft、UZS activation 先行。Cutover/precision/source/checker/MFA gate、独立 approval+initial effect+activation+verified actor/audit/idempotency を1 transaction。Private DB/least-privilege RPC、self-approval/platform finance JIT 禁止、posted 不変、recovery/UI scope clear。Historical CBU/rounding FX は別、bank import/simulator/transactions/payroll/ERP 対象外。新承認0、FA-01 と R-026 Partial — deployed read-only estimator は不変。
+
+VERIFIED docs-only:4新規翻訳計画、各8 AB-D +12 FA-05 +16 AB-T table rows、ID parity/local links/git diff --check/owner-file hashes PASS。Tracked app/config/schema diff0、application tests/build/migration/browser/remote smoke0。Docs-only のため再実行なし。PR19/bright-api81/smoke46+14+16 は以前の記録で、新 runtime verification ではありません。Code/commit/push/deploy/real import/remote changes なし。
+
+次の操作 FA-05-01: AB-D01…08 を review して関連 UZS scope/cutover/scale-max/source/checker/MFA/recovery を承認、その後 FA-05-02/03 詳細契約と別 local coding 承認。G1 legacy mapping/recovery/retention は継続。Production は別承認。計画完成は policy/coding 承認ではありません。
+
+Files: docs/FINANCE_A_ACCOUNTS_OPENING.md + English/Russian/日本語; docs/README.md; docs/{FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG}.md + English/Russian/日本語 (25 files). ROADMAP/ARCHITECTURE unchanged: phase/product direction/implemented boundaries unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-accounts-plan-20261230/{baseline,verification}.json; CHECKPOINT.md.
+
 ## 2026-12-30 — CBU/Finance — production リリース完了
 
 以前は estimator/Finance UI のローカル検証済み、production は v80 でした。Owner の push/deploy/smoke 承認に基づき PR19 を merge し、backend/frontend を production に公開しました。以下が今回確認した production の証拠です。

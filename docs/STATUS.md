@@ -1,5 +1,55 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-30 — FA-05-01 / AB-D04 — mustaqil tasdiqlash tartibi tasdiqlandi; docs release boshlandi
+
+Owner AB-D04ni tasdiqladi: accounting/accountant hisob/openingni tayyorlab yuboradi, boshqa faol leader/company_admin tekshiradi va tasdiqlaydi. Maker o‘z yozuvini, ikki rol yoki boshqa session bilan ham, tasdiqlamaydi. Rahbar draft tayyorlasa boshqa vakolatli shaxs checker bo‘ladi. Xato sabab bilan qaytariladi, maker tuzatib qayta yuboradi; yangi versiya qayta tasdiqlanadi. Qoida summadan qat’i nazar amal qiladi. Mustaqil checker yo‘q bo‘lsa submitted qoladi, account faollashmaydi. AB-D01…04 owner-approved, AB-D05…08 ochiq:4 approved policies+4 open. Aniq cutover/source/professional review va qolgan gate’lar saqlanadi.
+
+Owner deploymentni boshlashni so‘radi. Hozir mavjud25 faylli docs-only FA-05 reja/qarorlar release’i GitHub → CI → Netlify production tartibida chiqariladi. Account/opening implementationi hali yo‘q; bu ruxsat yozilmagan modulni deploy qilingan deb ko‘rsatmaydi va yangi coding/SQL/real opening activation ruxsati deb olinmaydi. Backend/schema/env/secrets o‘zgarmaydi. Release natijasi PENDING; yangi dalil keyingi entryda.
+
+Docs verification:4 locales,4 approved policies+4 open;8 AB-D/12 FA-05/16 AB-T IDs per locale; local links and git diff --check PASS. Existing source/owner files/history preserved. Application/config/schema changes0. Application tests/build/deploy results recorded after CI/release. Files: approved25 docs paths (FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG in4 locales + docs/README); baseline main@4ce28f6. Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/.
+
+## 2026-12-30 — FA-05-01 / AB-D03 — summa aniqligi va texnik chegara tasdiqlandi
+
+Owner AB-D03 tavsiyasini tasdiqladi: UZS/USD/EUR/RUB pul summalari ko‘pi bilan2 kasr raqami, JPY kasrsiz; butun qism ko‘pi bilan12 raqam. Maksimum UZS/USD/EUR/RUB uchun999999999999.99, JPY uchun999999999999. Ortiqcha kasr rad etiladi, avtomatik yaxlitlash yo‘q. Opening0 yoki musbat; negative opening/overdraft hozircha yo‘q. Bu saqlanadigan hisob/opening pul summasi siyosati, CBU kursi aniqligiga tatbiq qilinmaydi; texnik maksimum xarajatni tasdiqlash limiti emas. AB-D01…03 owner-approved, AB-D04…08 ochiq:3 approved policies+5 open. Aniq cutover sana/source/buxgalter review, FX rounding/revaluation va qolgan FA01-D-09 bandlari ochiq; yangi schema yoki implementation tasdiqlanmadi.
+
+Keyingi qaror AB-D04 — qoldiqni tayyorlovchi va mustaqil tasdiqlovchi, self-approval cheklovi va kichik-jamoa holati. Hozircha taklif: accounting/accountant tayyorlaydi, boshqa faol leader/company_admin tasdiqlaydi; checker yo‘q bo‘lsa submitted qoladi. Yangi tasdiq olinmagan.
+
+Docs-only:4 til,3 approved policies+5 open, AB-D03 scale/max/nonnegative/rounding/CBU chegarasi mos; har tilda8 AB-D/12 FA-05/16 AB-T ID va lokal linklar, git diff --check PASS. Oldingi DEVLOG va boshqa mavjud fayllar saqlandi. Application/config/schema changes0; app test/build/migration/remote smoke0. Commit/push/deploy yo‘q; R-026 Partial — deployed read-only estimator/runtime o‘zgarmadi.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes retained. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d03-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D02 — boshlang‘ich qoldiq sana siyosati tasdiqlandi
+
+Owner boshlang‘ich qoldiq uchun sana siyosatini tasdiqladi: kompaniya/tenant uchun bitta cutover sana; Asia/Tashkent bo‘yicha shu kun boshlanishidan oldingi mavjud pul opening, shu kun boshidan keyingi operatsiyalar alohida hisoblanadi. Oy boshidan boshlash afzal variant; aniq boshlash sanasi keyin pilot kompaniya va buxgalter bilan belgilanadi. Misoldagi1-yanvar haqiqiy tanlangan sana emas. Source dalili va buxgalter review’i kutilmoqda; FA01-D-07 to‘liq yopilmadi. AB-D01 va AB-D02 siyosati owner-approved, AB-D03…08 ochiq:2 tasdiqlangan siyosat +6 ochiq. Kodlash/real activation/push/deploy ruxsati emas.
+
+Keyingi qaror AB-D03 — valyuta bo‘yicha summaning kasr aniqligi, maksimal qiymati, ortiqcha kasr/rounding va negative opening qoidalari. Bu band hali taklif; tasdiqlangan sonli default yoki schema yo‘q.
+
+Docs-only tekshiruv:4 tilda AB-D02 approval/aniq sana pending,2 approved policy+6 open mos; har tilda8 AB-D/12 FA-05/16 AB-T ID va lokal linklar/git diff --check PASS. Oldingi DEVLOG va boshqa mavjud fayllar saqlandi. App/config/schema o‘zgarishi0; application tests/build/migration/remote smoke0, commit/push/deploy yo‘q. R-026 Partial — deployed read-only estimator va runtime o‘zgarmadi.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes preserved. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d02-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D01 — 5 valyuta va UZS activation tartibi tasdiqlandi
+
+Owner hisoblarni UZS, USD, EUR, JPY va RUBda yaratish, har hisobni bitta valyutada yuritish va avval UZS hisoblarini faollashtirish variantini aniq tasdiqladi. Foreign hisoblar draft holatda tayyorlanadi; boshlang‘ich qoldig‘ini faollashtirish historical CBU/rounding va boshqa tegishli gate’lar yopilguncha ochilmaydi. AB-D01 owner-approved, AB-D02…08 ochiq:1 tasdiqlangan +7 ochiq. Bu tanlov FA-01dagi20 qarorni yopmaydi, yangi kodlash/real-data/push/deploy ruxsati bermaydi. R-026 Partial — deployed read-only estimator saqlanadi.
+
+Keyingi qaror AB-D02 — boshlang‘ich qoldiq uchun cutover sana/chegara siyosati. Taklif: tenant uchun bitta aniq sana, Asia/Tashkent bo‘yicha shu kun boshlanishigacha bo‘lgan qoldiq; keyingi operatsiyalar shu kun boshidan. Hali tanlov yoki aniq sana tasdiqlanmagan; source dalili va buxgalter review’i ochiq.
+
+Docs-only:4 tilda AB-D01 row/approval reference va1 approved+7 open mos;8 AB-D/12 FA-05/16 AB-T ID saqlandi, lokal linklar/git diff --check PASS. Oldingi DEVLOG tarixiga tegilmadi; mavjud owner fayllari saqlandi. App/config/schema o‘zgarishi0; application test/build/migration/remote smoke0, commit/push/deploy yo‘q. Runtime qayta tekshirilmagan.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged: no new capability/boundary/phase. Baseline main@4ce28f6; prior uncommitted plan/owner changes retained. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d01-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — Finance A — hisoblar va boshlang‘ich qoldiqlar uchun keyingi lokal reja
+
+Owner aniq ishlar, ruxsatlar va bajarish tartibini so‘radi; faqat lokal docs ruxsati, kod/push/deploy yo‘q. Baseline main@4ce28f6. Oldin productionda faqat read-only CBU estimator bor edi. Source/migration review account/opening persistence yoki write API yo‘qligini, appendAudit alohida insert ekanini va estimator granti write vakolati emasligini tasdiqladi.
+
+FINANCE_A_ACCOUNTS_OPENING.md v0.1: FA-02/03/04 old shartlari bilan FA-05 uchun12 ish bandi, action/role matritsasi,8 ochiq AB-D taklif va16 rejalashtirilgan AB-T ssenariy. Tavsiya:5 currency account draft, ilk UZS activation; cutover/precision/source/checker/MFA gate, mustaqil approval+initial effect+activation+verified actor/audit/idempotency bitta tranzaksiyada. Private DB/least-privilege RPC, no self-approval, platform/JIT finance deny, posted immutability, recovery va UI scope clearing yozildi. Foreign historical CBU/rounding alohida; bank import/simulator/transaction/payroll/ERP bu bo‘lakdan tashqarida. Yangi policy tasdiqlari0; FA-01 qaror holatlari va R-026 Partial — deployed read-only estimator o‘zgarmadi.
+
+VERIFIED docs-only:4 yangi til rejasi, har birida8 AB-D +12 FA-05 +16 AB-T jadval bandi; ID parity/lokal linklar/git diff --check va existing owner-file hash preservation PASS. Tracked app/config/schema diff0, application test/build/migration/browser/remote smoke0; ular docs-only scope uchun qayta ishga tushirilmadi. Oldingi PR19/bright-api81 va smoke46+14+16 dalillari tarixiy qayd sifatida saqlandi, yangi runtime verifikatsiyasi emas. Kod, commit, push, deploy, real import yoki remote o‘zgarish yo‘q.
+
+Keyingi aniq action — FA-05-01: AB-D01…08ni review qilib UZS activation uchun tegishli scope/cutover/scale-max/source/checker/MFA/recovery qarorlarini tasdiqlash; so‘ng FA-05-02/03 batafsil kontraktlar va alohida lokal coding ruxsati. G1 legacy mapping/recovery/retention backlog saqlanadi. Production nashri alohida ruxsat bilan. Reja tayyorligi policy tasdig‘i yoki kodlash ruxsati emas.
+
+Files: docs/FINANCE_A_ACCOUNTS_OPENING.md + English/Russian/日本語; docs/README.md; docs/{FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG}.md + English/Russian/日本語 (25 files). ROADMAP/ARCHITECTURE unchanged: phase/product direction/implemented boundaries unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-accounts-plan-20261230/{baseline,verification}.json; CHECKPOINT.md.
+
 ## 2026-12-30 — CBU/Finance — production chiqarilishi yakunlandi
 
 Oldingi holat: estimator va Finance UI lokalda tekshirilgan, production v80 edi. Owner push/deploy/smoke ruxsati bilan release GitHubga yuborildi, PR19 birlashtirildi, backend va frontend productionga chiqarildi. Quyidagi dalillar yangi production holatini belgilaydi.

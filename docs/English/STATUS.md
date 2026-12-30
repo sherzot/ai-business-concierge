@@ -1,5 +1,55 @@
 # AI Business Concierge — current status
 
+## 2026-12-30 — FA-05-01 / AB-D04 — independent approval policy accepted; docs release started
+
+Owner approved AB-D04: accounting/accountant prepares and submits account/opening; a different active leader/company_admin reviews and approves. Makers cannot self-approve via multiple roles/sessions. A leader preparing a draft needs another authorized checker. Errors return with a reason; maker edits/resubmits, revised version requires approval. Applies regardless of amount. No independent checker means submitted/no activation. AB-D01…04 owner-approved, AB-D05…08 open:4 approved policies+4 open. Actual cutover/source/professional review and other gates remain.
+
+Owner requested deployment. The existing25-file docs-only FA-05 plan/decision release proceeds GitHub → CI → Netlify production. Accounts/openings are not implemented; publication does not claim they are deployed or authorize new coding/SQL/real opening activation. Backend/schema/env/secrets unchanged. Release result PENDING; next entry records evidence.
+
+Docs verification:4 locales,4 approved policies+4 open;8 AB-D/12 FA-05/16 AB-T IDs per locale; local links and git diff --check PASS. Existing source/owner files/history preserved. Application/config/schema changes0. Application tests/build/deploy results recorded after CI/release. Files: approved25 docs paths (FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG in4 locales + docs/README); baseline main@4ce28f6. Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/.
+
+## 2026-12-30 — FA-05-01 / AB-D03 — monetary precision and technical maximum approved
+
+Owner approved AB-D03: UZS/USD/EUR/RUB monetary amounts allow at most2 fractional digits, JPY none; integer part at most12 digits. Maximum999999999999.99 for UZS/USD/EUR/RUB,999999999999 for JPY. Reject excess fractional digits, no automatic rounding. Opening zero or positive; negative opening/overdraft deferred. Applies to stored account/opening monetary amounts, not CBU rate precision; technical maximum is not a spending-approval limit. AB-D01…03 owner-approved, AB-D04…08 open:3 approved policies+5 open. Actual cutover/source/accountant review, FX rounding/revaluation and remaining FA01-D-09 details pending; no schema/implementation authorized.
+
+Next AB-D04: maker/independent checker, self-approval and small-team rules. Still proposed: accounting/accountant prepares, different active leader/company_admin approves; without checker remain submitted. No new approval yet.
+
+Docs-only:4 locales,3 approved policies+5 open, matching AB-D03 scale/max/nonnegative/rounding/CBU boundary;8 AB-D/12 FA-05/16 AB-T IDs each, local links/git diff --check PASS. Prior DEVLOG/other files preserved. Application/config/schema changes0; tests/build/migration/remote smoke0, no commit/push/deploy. R-026 Partial — deployed read-only estimator/runtime unchanged.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes retained. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d03-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D02 — opening-balance date policy approved
+
+Owner approved one company/tenant cutover date: opening is the balance immediately before start-of-day Asia/Tashkent; subsequent operations are counted separately from that start. Month-start is preferred; the actual date will be agreed later with the pilot company and accountant. The January1 example is not a selected date. Source evidence/accountant review remain pending; FA01-D-07 is not fully closed. AB-D01 and AB-D02 policy owner-approved, AB-D03…08 open:2 approved policies+6 open. No coding/real activation/push/deploy authorization.
+
+Next decision AB-D03: currency decimal scale, maximum amount, excess-precision/rounding and negative-opening rules. Still proposed; no numeric defaults or schema approved.
+
+Docs-only verification:4 locales agree on AB-D02 policy approval/date pending and2 approved policies+6 open;8 AB-D/12 FA-05/16 AB-T IDs each, local links/git diff --check PASS. Prior DEVLOG/other files preserved. Application/config/schema changes0; application tests/build/migration/remote smoke0, no commit/push/deploy. R-026 Partial — deployed read-only estimator/runtime unchanged.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes preserved. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d02-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D01 — five currencies and UZS-first activation approved
+
+Owner explicitly approved accounts in UZS/USD/EUR/JPY/RUB, one currency per account and UZS activation first. Foreign accounts may be prepared as drafts; opening activation waits for historical CBU/rounding and other relevant gates. AB-D01 owner-approved, AB-D02…08 open:1 approved+7 open. FA-01’s20 decisions are not closed; no new coding/real-data/push/deploy authorization. R-026 Partial — deployed read-only estimator unchanged.
+
+Next decision AB-D02: opening cutover date/boundary policy. Proposal: one explicit tenant date; balance immediately before start-of-day Asia/Tashkent, subsequent transactions from that start. Neither policy nor actual date approved yet; source evidence/accountant review pending.
+
+Docs-only:4 locales have matching AB-D01 row/approval reference and1 approved+7 open;8 AB-D/12 FA-05/16 AB-T IDs retained, local links/git diff --check PASS. Historical DEVLOG/original owner files preserved. Application/config/schema changes0; application tests/build/migration/remote smoke0, no commit/push/deploy or fresh runtime verification.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged: no new capability/boundary/phase. Baseline main@4ce28f6; prior uncommitted plan/owner changes retained. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d01-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — Finance A — local accounts/opening-balance delivery plan
+
+Owner requested concrete work, permissions and ordering; local docs only, no code/push/deploy. Baseline main@4ce28f6. Previously only the read-only CBU estimator was deployed. Source/migration review confirms no account/opening persistence or write API, separate appendAudit inserts and no write authority from estimator access.
+
+FINANCE_A_ACCOUNTS_OPENING.md v0.1 defines12 FA-05 work items with FA-02/03/04 prerequisites, action/role matrix,8 open AB-D proposals and16 planned AB-T scenarios. Recommendation: five-currency drafts, UZS activation first; cutover/precision/source/checker/MFA gates and independent approval+initial effect+activation+verified actor/audit/idempotency in one transaction. Private DB/least-privilege RPC, no self-approval/platform finance JIT, posted immutability, recovery and UI scope clearing. Historical CBU/rounding FX separately; bank import/simulator/transactions/payroll/ERP excluded. New approvals0; FA-01 decisions and R-026 Partial — deployed read-only estimator unchanged.
+
+VERIFIED docs-only:4 new localized plans, each8 AB-D +12 FA-05 +16 AB-T table rows; ID parity/local links/git diff --check and original owner-file hashes PASS. Tracked application/config/schema diff0; application tests/build/migration/browser/remote smoke0, unnecessary for docs-only scope. Prior PR19/bright-api81/smoke46+14+16 remain recorded evidence, not fresh runtime verification. No code/commit/push/deploy/real import/remote changes.
+
+Exact next action FA-05-01: review AB-D01…08 and sign off relevant UZS scope/cutover/scale-max/source/checker/MFA/recovery decisions, then FA-05-02/03 detailed contracts and separate local coding approval. G1 legacy mapping/recovery/retention remains. Production publication needs separate approval. A prepared plan is not policy sign-off or coding authorization.
+
+Files: docs/FINANCE_A_ACCOUNTS_OPENING.md + English/Russian/日本語; docs/README.md; docs/{FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG}.md + English/Russian/日本語 (25 files). ROADMAP/ARCHITECTURE unchanged: phase/product direction/implemented boundaries unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-accounts-plan-20261230/{baseline,verification}.json; CHECKPOINT.md.
+
 ## 2026-12-30 — CBU/Finance — production rollout completed
 
 Previous state: locally verified estimator/Finance UI, production v80. Owner-authorized push/deploy/smoke completed: PR19 merged and backend/frontend released to production. The evidence below establishes the newly verified production state.

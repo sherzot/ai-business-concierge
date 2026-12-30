@@ -1,0 +1,133 @@
+# Finance A — hisoblar va boshlang‘ich qoldiqlar rejasi
+
+> 2026-12-30 · AB-D04 owner-01 / v0.5: Owner AB-D04ni tasdiqladi: accounting/accountant hisob/openingni tayyorlab yuboradi, boshqa faol leader/company_admin tekshiradi va tasdiqlaydi. Maker o‘z yozuvini, ikki rol yoki boshqa session bilan ham, tasdiqlamaydi. Rahbar draft tayyorlasa boshqa vakolatli shaxs checker bo‘ladi. Xato sabab bilan qaytariladi, maker tuzatib qayta yuboradi; yangi versiya qayta tasdiqlanadi. Qoida summadan qat’i nazar amal qiladi. Mustaqil checker yo‘q bo‘lsa submitted qoladi, account faollashmaydi. AB-D01…04 owner-approved, AB-D05…08 ochiq:4 approved policies+4 open. Aniq cutover/source/professional review va qolgan gate’lar saqlanadi. Owner deploymentni boshlashni so‘radi. Hozir mavjud25 faylli docs-only FA-05 reja/qarorlar release’i GitHub → CI → Netlify production tartibida chiqariladi. Account/opening implementationi hali yo‘q; bu ruxsat yozilmagan modulni deploy qilingan deb ko‘rsatmaydi va yangi coding/SQL/real opening activation ruxsati deb olinmaydi. Backend/schema/env/secrets o‘zgarmaydi. Release natijasi PENDING; yangi dalil keyingi entryda.
+
+> 2026-12-30 · AB-D03 owner-01 / v0.4: Owner AB-D03 tavsiyasini tasdiqladi: UZS/USD/EUR/RUB pul summalari ko‘pi bilan2 kasr raqami, JPY kasrsiz; butun qism ko‘pi bilan12 raqam. Maksimum UZS/USD/EUR/RUB uchun999999999999.99, JPY uchun999999999999. Ortiqcha kasr rad etiladi, avtomatik yaxlitlash yo‘q. Opening0 yoki musbat; negative opening/overdraft hozircha yo‘q. Bu saqlanadigan hisob/opening pul summasi siyosati, CBU kursi aniqligiga tatbiq qilinmaydi; texnik maksimum xarajatni tasdiqlash limiti emas. AB-D01…03 owner-approved, AB-D04…08 ochiq:3 approved policies+5 open. Aniq cutover sana/source/buxgalter review, FX rounding/revaluation va qolgan FA01-D-09 bandlari ochiq; yangi schema yoki implementation tasdiqlanmadi.
+
+> 2026-12-30 · AB-D02 owner-01 / v0.3: Owner boshlang‘ich qoldiq uchun sana siyosatini tasdiqladi: kompaniya/tenant uchun bitta cutover sana; Asia/Tashkent bo‘yicha shu kun boshlanishidan oldingi mavjud pul opening, shu kun boshidan keyingi operatsiyalar alohida hisoblanadi. Oy boshidan boshlash afzal variant; aniq boshlash sanasi keyin pilot kompaniya va buxgalter bilan belgilanadi. Misoldagi1-yanvar haqiqiy tanlangan sana emas. Source dalili va buxgalter review’i kutilmoqda; FA01-D-07 to‘liq yopilmadi. AB-D01 va AB-D02 siyosati owner-approved, AB-D03…08 ochiq:2 tasdiqlangan siyosat +6 ochiq. Kodlash/real activation/push/deploy ruxsati emas.
+
+> 2026-12-30 · AB-D01 owner-01 / v0.2: Owner hisoblarni UZS, USD, EUR, JPY va RUBda yaratish, har hisobni bitta valyutada yuritish va avval UZS hisoblarini faollashtirish variantini aniq tasdiqladi. Foreign hisoblar draft holatda tayyorlanadi; boshlang‘ich qoldig‘ini faollashtirish historical CBU/rounding va boshqa tegishli gate’lar yopilguncha ochilmaydi. AB-D01 owner-approved, AB-D02…08 ochiq:1 tasdiqlangan +7 ochiq. Bu tanlov FA-01dagi20 qarorni yopmaydi, yangi kodlash/real-data/push/deploy ruxsati bermaydi. R-026 Partial — deployed read-only estimator saqlanadi.
+
+Sana: 2026-12-30. Versiya: FA-05 plan v0.5. Holat: **taklif — implementation tasdiqlanmagan**. Owner bu batchda aniq ishlar, ruxsatlar va tartibni tayyorlashni so‘radi. Faqat lokal hujjatlar; kod, SQL, config, push yoki deploy yo‘q. Quyidagi yangi defaultlar tavsiya, owner/buxgalter tasdig‘i emas.
+
+Manbalar: [hisob siyosati](FINANCE_A_POLICY.md), [Business OS §2–6](BUSINESS_OS_DESIGN.md), [ADR-002](adr/ADR-002-privileged-access.md), [ADR-003](adr/ADR-003-finance-erp.md), [audit kontrakti](AUDIT_KPI_CONTRACT.md), [joriy holat](STATUS.md). R-026 **Partial — deployed read-only estimator** bo‘lib qoladi. FA-02 permission, FA-03 model/API va FA-04 transactional integrity bu FA-05 bo‘lagining zarur old shartlari; ularning to‘liq boshqa finance modullarini hozir bajarish taklif qilinmaydi.
+
+## 1. Tekshirilgan asos va kamchiliklar
+
+Lokal baseline `main@4ce28f6`; ushbu batchdagi source review:
+
+| Bor | Keyingi bo‘lak uchun yetishmaydi |
+|---|---|
+| `services/finance/foundation.ts`: 5 valyuta, decimal-string/BigInt, UZS base, CBU, Asia/Tashkent | Pulning saqlash aniqligi/max qiymati va rounding policy; 128 belgi faqat estimator transport chegarasi |
+| `routes/finance.ts`: faqat `POST /finance/estimate`; faol native membership/session, 4 rol, no-store | Hisob/opening saqlash, list/detail/write endpointlari va action-level permission |
+| `FinancePage.tsx`: estimator, provenance, 4 til va stale-result himoyasi | Hisoblar ro‘yxati, qoldiq formasi, review/approval va versiya konfliktlari UI |
+| Mavjud platform/native ajratilishi, fresh TOTP 300s helperi | Finance yozuvlari uchun alohida MFA/permission va commit-time revoke tekshiruvi |
+| `appendAudit`: alohida metadata-only insert; umumiy DB auditda actor ba’zan unattributed | Moliyaviy mutation + tekshirilgan inson + audit + idempotency bitta DB tranzaksiyasida |
+| Migrations reviewda finance account/opening jadvallari topilmadi | Tenant-scoped model/FK/unique/DB write boundary, synthetic replay/rollback testi |
+
+Oxirgi qayd etilgan production dalili: PR19, bright-api81, estimator smoke46/46 + artifact14/14 + visual16/16. Bu batch productionni qayta tekshirmaydi; ushbu sonlar yangi hisoblar acceptance’i emas. SaaS `payments/subscriptions`, company profile bank rekviziti va HR salary moliyaviy registr yoki opening manbasi qilib olinmaydi.
+
+## 2. Eng kichik yetkazib beriladigan bo‘lak
+
+**Taklif:** kassa/bank hisob kartasi + bir dona dastlabki qoldiq + mustaqil review + atomik faollashtirish. Bu yerda “hisob” bank/kassa aktividir, ERP chart of accounts emas.
+
+- Har hisob bitta tenant va bitta o‘zgarmas valyutaga tegishli. UZS/USD/EUR/JPY/RUB katalogi saqlanadi; barchasida account draft mumkin. Birinchi faollashtirishni UZSdan boshlash tavsiya etiladi. Foreign opening faollashtirish historical FX/rounding tasdiqlanib, testlanguncha yopiq.
+- Minimal karta: nom, tenant ichidagi unique code, cash/bank turi, currency, holat, yaratuvchi/versiya; bank uchun maxfiy to‘liq raqam o‘rniga xavfsiz alias/oxirgi4 belgi. Bank credential, to‘liq rekvizit, fayl upload, export yoki connector bu bo‘lakka kirmaydi.
+- Har haqiqiy bank/kassa manbasi uchun owner nazoratidagi barqaror, maxfiy credential bo‘lmagan `source_account_ref` kerak; tenant+turi+source reference+currency unique va archived yozuvlarda ham saqlanadi. Last4 yoki display nom identifikator emas. Checker manba mappingini tekshiradi; yangi code bilan ayni hisobni qayta ochish duplicate openingni oqlamaydi. Bu external bank verification amalga oshirildi degani emas.
+- Opening: account reference, cutover date, asl summaning decimal-string qiymati, source type va nazorat qilinadigan reference, private qisqa izoh, policy/version, makerlar va approver. Raw statement fayli yoki real bank ma’lumoti Git/logga kiritilmaydi. Alohida evidence file kerak bo‘lsa private Storage/ACL/retention scope’i avval tasdiqlanadi.
+- Nol **aniq kiritilib tasdiqlanadi**; opening yo‘qligi nol deb olinmaydi. Taklif: bu pilotda negative opening/overdraft rad; zarur bo‘lsa alohida policy.
+- Foreign valyuta summalari kurs dalilisiz jamlanmaydi. Estimatorning bugungi bahosi stored opening UZS qiymatini almashtirmaydi. Historical valuation kerak bo‘lsa requested/effective date, source, rate, nominal, fetched_at va calculation/policy version immutable snapshot bo‘ladi; provider tarmoq chaqiruvi DB lock ichida bajarilmaydi.
+- Hozirgi bo‘lakda operatsiyalar yo‘q: ko‘rsatiladigan qiymat **“tasdiqlangan boshlang‘ich qoldiq, cutover holatiga”**. Uni joriy bank balansi, revenue, cash-flow yoki profit deb atash yo‘q. Umumiy finance KPI unavailable qoladi.
+- Dastlab bir hisobga bitta initial opening effect. Faollashgach currency/cutover/amount overwrite yoki delete yo‘q. Xato aniqlansa accountdan keyingi foydalanish to‘xtaydi; linked correction/reversal kontrakti alohida tasdiqlanadi. Archive/recreate bilan tarixiy openingni qayta qo‘shish taqiqlanadi. Archive tarixni saqlaydi; pul yechish yoki hisob davrini yopish degani emas.
+
+## 3. Faollashtirishdan oldingi qarorlar
+
+| ID | Tavsiya etiladigan variant | Tasdiq / nima bloklanadi |
+|---|---|---|
+| AB-D01 | **Owner tasdiqlagan:** UZS, USD, EUR, JPY, RUBda hisob yaratish; har hisob bitta valyutada, avval UZS hisoblarini faollashtirish | Ownerning joriy suhbatdagi aniq tasdig‘i, 2026-12-30; scope tanlandi. Kodlash/real activation ruxsati emas; boshqa gate’lar ochiq |
+| AB-D02 | **Owner sana siyosatini tasdiqlagan:** tenant uchun bitta cutover sana; Asia/Tashkent kun boshlanishidan oldingi qoldiq, operatsiyalar shu kun boshidan. Oy boshi afzal | Ownerning joriy chat tasdig‘i, 2026-12-30. Aniq sana keyin pilot kompaniya+buxgalter bilan; source/review ochiq. Real activation va FA01-D-07 closure tasdiqlanmagan |
+| AB-D03 | **Owner tasdiqlagan:** UZS/USD/EUR/RUB ko‘pi bilan2 kasr, JPY0 kasr; butun qism12 raqam. Max999999999999.99 (JPY999999999999); excess fraction reject, silent rounding yo‘q; opening≥0 | Joriy chat tasdig‘i, 2026-12-30. CBU kurs aniqligi alohida; bu texnik chegara, approval limiti emas. DB type/implementation, FX rounding va FA01-D-09 professional review hali ochiq |
+| AB-D04 | **Owner tasdiqlagan:** accounting/accountant tayyorlaydi; boshqa faol leader/company_admin tasdiqlaydi; self-approval/ikki rol bypass yo‘q. Rahbar maker bo‘lsa boshqa checker. Xato sabab bilan qaytib, tuzatishdan keyin qayta submit/approve; summadan qat’i nazar | Joriy chat tasdig‘i,2026-12-30. Checker yo‘q bo‘lsa submitted, activation yo‘q. Konkret checker shaxsi pilotda belgilanadi; MFA AB-D05 alohida |
+| AB-D05 | Approval/activation va archive uchun verified AAL2 + oxirgi300s TOTP; oddiy read/draft uchun faol session | Owner/security, D-11; finance action MFA acceptance’i |
+| AB-D06 | Manual verified source reference + private izoh; fayl upload va export keyin; 4 native finance rol tenant-wide read | Owner + buxgalter, D-16/D-17; source minimumi, ACL va real-data retention review. Retention muddati o‘ylab topilmaydi |
+| AB-D07 | Active karta/posted opening immutable; draft cancel/archive, keyingi approved correction alohida | Owner + buxgalter, D-12; recovery va real-data go-live |
+| AB-D08 | Foreign opening historical CBU snapshot bilan; latest estimator qiymati authoritative emas | Owner + buxgalter, D-02/D-09; FX acceptance keyingi sub-batch, bank integratsiyasi D-06 deferred qoladi |
+
+AB-D01…04 siyosati **owner tomonidan tasdiqlangan**, AB-D05…08 **4 ta ochiq taklif**. AB-D02 aniq sana/source/buxgalter review’i va tegishli real-data gate’lari kutilmoqda. FA-01 gate’lari kutilmoqda. FA-01dagi20 qaror holati bu reja bilan o‘zgarmaydi. Barcha20 qarorni yopishni har bir kichik lokal bo‘lakka shart qilmaymiz: tegishli blockerlar yopilib, alohida coding ruxsati olingach synthetic draft/local ish boshlanishi mumkin. Real opening activation uchun cutover, precision, checker/MFA, source, integrity/audit va recovery gate’lari majburiy; foreign activation uchun AB-D08 ham kerak. Production rollout alohida ruxsat bilan.
+
+## 4. Taklif etilgan ruxsatlar
+
+Quyidagi barcha “ha” faol native tenant/session, DBdagi joriy rol va obyektning shu tenantga tegishliligi bilan shartlangan. Role label frontenddan olinmaydi. `accountant`/`accounting` bir xil finance tayyorlovchi sifatida mapping qilinishi taklif; mavjud estimator permission yangi write granti emas.
+
+| Amal | leader / company_admin | accounting / accountant | HR / manager / department_head / employee | super_admin / sub_admin / unknown |
+|---|---|---|---|---|
+| Account/opening list va detail | Shu tenant read | Shu tenant read | Yo‘q | Yo‘q |
+| Account/opening draft yaratish | Ha, maker sifatida | Ha | Yo‘q | Yo‘q |
+| Draft edit/cancel, submit, withdraw | Faqat o‘zi yaratgan draft; status/version sharti | Faqat o‘zi yaratgan draft; status/version sharti | Yo‘q | Yo‘q |
+| Submitted versiyani reject | Ha, boshqa maker bo‘lsa, sabab bilan | Yo‘q | Yo‘q | Yo‘q |
+| Approve + initial effect + activate | Ha, mustaqil checker + fresh MFA | Yo‘q | Yo‘q | Yo‘q |
+| Active hisobni archive | Ha + fresh MFA; tarix saqlanadi | Yo‘q | Yo‘q | Yo‘q |
+| Posted openingni edit/delete, currency/cutover almashtirish | Yo‘q | Yo‘q | Yo‘q | Yo‘q |
+| Finance support JIT, export, role grant, payment | Bu bo‘lakda yo‘q | Bu bo‘lakda yo‘q | Yo‘q | Yo‘q |
+
+Ikki rolga ega bo‘lish self-approvalni ochmaydi. Account/openingni yaratgan, pul/cutover/source maydonlarini tahrirlagan yoki submit qilgan har identity ushbu versiyaning makeridir; boshqa rol/session orqali checker bo‘lolmaydi. Draft egasini almashtirib cheklovni chetlab o‘tish yo‘q. Rahbar boshqa draftni tahrirlash o‘rniga reject qiladi. Department maydoni label bo‘lsa bank read uchun ruxsat bermaydi; department budget view keyin. Joriy JIT faqat document/task/employee_profile doirasida, finance’ga kengaytirilmaydi. Platform assignment + native role aralash identity ham native finance’dan rad. AI uchun autonomous finance maker/checker/payment tool berilmaydi.
+
+## 5. Lifecycle, model va xavfsizlik kontrakti
+
+- Account: `draft → active → archived`. Opening proposal: `draft → submitted → posted`; reject/withdraw eski submitted versiyani yopib, yangi draft versiyasi talab qiladi. Approval qarori, opening effect, account activation, canonical inson aktori va audit **bitta commit**; alohida “approved, lekin effect yo‘q” holat yaratilmaydi. `posted` bu bo‘lakda faqat initial openingni registrga qabul qilish, ERP journal yoki bank payment emas.
+- API loyihasi (hali mavjud emas): `GET/POST /finance/accounts`, `GET /finance/accounts/:id`, `PATCH /finance/accounts/:id/draft`, `POST /finance/accounts/:id/opening`, `PATCH /finance/openings/:id/draft`, `POST /finance/openings/:id/{submit,withdraw,reject,approve}`, `POST /finance/accounts/:id/archive`; draft cancel alohida lifecycle action. Mavjud bright-api prefix/router convention saqlanadi, yangi top-level API migratsiyasi yo‘q. Body allowlist: actor/role/tenant/status/approved_by/balance injection rad.
+- Mutationlarda `expected_version` va idempotency key; tenant+action+actor doirasida payload fingerprint/reply reference. Bir xil key/mazmun qaytishi ikkinchi effect emas; boshqa mazmun409. Replay javobi ham joriy ruxsatni tekshiradi; eski key revoke’dan keyin ma’lumot chiqarmaydi. Aniq endpoint/error/body hajmi/rate-limitlar FA-05-03da belgilanadi.
+- Model loyihasi: Account, OpeningProposal/immutable version, AcceptedOpening effect, MutationReceipt va finance audit record. Account+tenant composite FK, tenant-code unique, bitta initial opening unique, state/version checks. Full SQL va nomlar FA-05-03 review’ida; jadval hozir yaratilmaydi.
+- DB chegarasi: finance uchun private/RLS default-deny model; browser `anon/authenticated`ga business table CRUD yoki privileged RPC EXECUTE yo‘q. Trusted serverga faqat zarur service-only read/transition RPC; broad table/default grants yo‘q. SECURITY DEFINER bo‘lsa fixed search_path, minimal owner/execute grant va ichki tenant/session/role tekshiruvi. RLSni chetlovchi service keyning o‘zi user vakolati bo‘lmaydi.
+- DB transaction account/proposal va tegishli authorization yozuvlarini mos lock tartibida tekshiradi; active tenant/membership/session, current maker/checker, verified fresh MFA va expected version commit chegarasida qayta baholanadi. Concurrent revoke/block/approve uchun serialization kontrakti testlanadi. Client yuborgan actor/session/MFA flag ishonch manbasi emas; Hono verified context DBga trusted port orqali o‘tadi. Detallangan isbot FA-05-03/04 gate.
+- Approved versiya amount/date/sourcega bog‘langan. Bitta accountga parallel ikki approve faqat bir initial effect beradi; revoke oldin linearize bo‘lsa mutation rad, commit oldin bo‘lsa keyingi access rad. Provider call va notification DB lock ichida yo‘q. Notification faqat commitdan keyin, sensitive summalarsiz; bu batch yangi Realtime publication qo‘shmaydi.
+- `appendAudit`ni oldin/keyin chaqirishning o‘zi transactional finance auditi emas. Atomic auditda verified actor/action/target/version/outcome/server trace/policy, raw amount/bank detail/private izoh/token yo‘q. Moliyaviy qiymatlar alohida ACL bilan himoyalangan immutable business versiyada saqlanadi. Audit xatosida write rollback; read ham disclosure’dan oldin fail-closed audit. Barcha tarixiy auditni qayta yozish yo‘q.
+- UI/API `private,no-store`; read ham server ACL. Tenant/token/rol switch, logout/offline/hidden va deny paytida private state tozalanadi; late javoblar chiqmaydi. Reconnect/reloadda qayta authorized fetch. Mutation avtomatik retry qilinmaydi; timeoutdan keyin idempotency orqali authorized status lookup, yangi request bilan duplicate emas.
+
+## 6. Bajarish tartibi va qabul mezoni
+
+Har qator hozir **Planned**, bajarilgan kod yoki test emas. Keyingi implementation kichik lokal batchlarga ajratiladi.
+
+| Tartib / ID | Aniq ish | Bog‘liqlik va tugallanish dalili |
+|---|---|---|
+| 1 · FA-05-01 | AB-D01…08ni review; UZS pilot, cutover/source, scale/max va checkerlarni yozma belgilash | Owner/buxgalter/security; tegishli qaror sign-off va synthetic expected qiymatlar; coding approval alohida |
+| 2 · FA-05-02 | Har action/field/role uchun FA-02 matritsasini executable policy kontraktiga aylantirish | 01; native/platform/department/maker/MFA deny va role mapping review |
+| 3 · FA-05-03 | FA-03/G4 API, DB, lock/revoke, numeric, idempotency, atomic actor/audit va rollback dizayni | 01–02; migration diff loyihasi, compatibility/error contract, grants inventory; implement qilishdan oldin review |
+| 4 · FA-05-04 | Minimal lokal migration + transactional read/transition boundary | 03 + coding ruxsati; synthetic fresh replay va upgrade, constraints/grants/audit/revoke pgTAP; buzuvchi reset yo‘q |
+| 5 · FA-05-05 | Account draft/list/detail/edit/cancel API va domain qoidalari | 04; tenant/role/version/injection/normalization unit+HTTP testlari |
+| 6 · FA-05-06 | UZS opening draft/submit/withdraw/reject + atomic approve/activate | 04–05; duplicate, self-approval, parallel approve, revoked session/MFA, audit outage/rollback haqiqiy DB testlari |
+| 7 · FA-05-07 | Native Finance: Hisoblar, karta, opening forma, review va tasdiq tarixi | 05–06; UZ/EN/RU/JA, keyboard/mobile/light/dark, amount as-of label, missing/zero/error/conflict/MFA state; testlari bilan |
+| 8 · FA-05-08 | Archive va xato qoldiqni bloklash/recovery yo‘li | 06–07; immutable history, no reopen/delete/currency swap, owner tasdiqlagan correction handoff. Safe recovery hal bo‘lmasa real-data activation yopiq |
+| 9 · FA-05-09 | Ikki tenant/9 rol + manager alias bilan real local Auth/PostgREST/DB/browser acceptance | 04–08; quyidagi16 ssenariy dalillari, fixture cleanup, G1/estimator regression |
+| 10 · FA-05-10 | FX opening uchun alohida historical CBU/rounding sub-batch | AB-D08 + D-09 va06/09; currency/rate/effective/cutover fixtures. Bu UZS lokal bo‘lagini bloklamaydi, foreign activationni bloklaydi |
+| 11 · FA-05-11 | Lokal owner review, 4 til docs va release checkpoint | 09; current capability/limitations va roll-forward/rollback dalili; app/backend typecheck/test/build/security gates |
+| 12 · FA-05-12 | Alohida ruxsatdan keyingina GitHub/release/production smoke | 11 + owner push/deploy ruxsati; backup/restore readiness → migration → backend → frontend → synthetic smoke/cleanup. Hozir bajarilmaydi |
+
+Tartib: **qarorlar → permission/API/DB kontrakti → lokal DB → accountlar → UZS opening/approval → UI/recovery → real local acceptance → owner review**. FX alohida qo‘shiladi. Model umumiy income/expense/transfer, AR/AP, payroll, import, period close yoki ERP ledgerga yashirin kengaymaydi. Real openingdan keyingi rollback ma’lumotni drop qilmaydi: writes to‘xtatish, audit/versiyalarni saqlash, mos old frontend/forward fix; backup restore alohida nazoratli qaror.
+
+## 7. Rejalashtirilgan16 acceptance ssenariysi
+
+Bu son testlar bajarildi degani emas; har ssenariy bir nechta assert bo‘lishi mumkin.
+
+| ID | Tekshiruv / kutilgan natija |
+|---|---|
+| AB-T01 | 2 tenant list/detail/write va foreign FK/ID: boshqa tenant o‘qish/yozish/receipt orqali sizish yo‘q |
+| AB-T02 | 9 rol + manager alias; revoked/blocked/unknown/mixed platform-native deny; faqat matritsadagi actionlar |
+| AB-T03 | Draft owner/status/version; role/status/tenant/approved_by va bank ma’lumoti injection rad |
+| AB-T04 | Self-approval, role/session switch, maker transfer va checker editing orqali bypass yo‘q; checker bo‘lmasa submitted |
+| AB-T05 | Haqiqiy Auth AAL2/fresh300s TOTP, expired MFA, logout/session expiry, role revoke/tenant block va parallel revoke/approve |
+| AB-T06 | Currency scale/max, malformed/exponent/float, ortiqcha kasr/negative reject; explicit zero posted, missing opening unavailable |
+| AB-T07 | Cutover valid sana/Tashkent boundary, source evidence missing deny; keyingi historical import overlap qayta qo‘shilmasligi uchun kontrakt fixture |
+| AB-T08 | Same key retry bitta effect; changed body409; timeout authorized status lookup, revoked actor replay deny |
+| AB-T09 | Parallel approve/two proposals/submit-edit race: bitta initial opening, stale version409, no partial active account |
+| AB-T10 | Audit failure write rollback va read no disclosure; stored business versionda aniq qiymat, audit/logda sensitive payload0 |
+| AB-T11 | Browser direct tables/RPC, PostgREST embedding, service direct DML va SECURITY DEFINER grants/search_path bypass yo‘q |
+| AB-T12 | Posted edit/delete/currency/cutover change deny; archive tarixni saqlaydi, reactivation yoki duplicate initial balance yo‘q |
+| AB-T13 | Foreign draft mumkin, activation gated; historical snapshot/CBU outage/future/date/nominal/rounding/revaluation faqat FX sub-batch fixtures bilan |
+| AB-T14 | UI4 til/mobile/light/dark/keyboard; nol/missing/error/409/MFA, double click, tenant switch, late response, hidden/offline/reconnect |
+| AB-T15 | Account opening revenue/cash-flow/current-bank KPIga kirmaydi; estimator va SaaS billing izolatsiyasi regressiyasi |
+| AB-T16 | Synthetic fresh replay+upgrade, backup/recovery rehearsal, local cleanup va audit retention; mavjud data/owner fayllari saqlanadi |
+
+## 8. Ushbu reja bo‘yicha closeout
+
+Docs-only verifikatsiya [eng yangi DEVLOG](DEVLOG.md)da: yangi4 til hujjati, bir xil AB-D/FA-05/AB-T IDlar va lokal linklar. Application test/build/migration/browser/remote smoke bu batchda bajarilmaydi. [PLAN](PLAN.md) faol tartibni saqlaydi; [STATUS](STATUS.md) runtime o‘zgarmaganini qayd etadi. Birinchi keyingi action — FA-05-01 / AB-D05: finance MFA siyosatini tanlash; keyin AB-D06…08. Hozir hech qanday implementatsiya yoki nashr ruxsati talab qilinmayapti.

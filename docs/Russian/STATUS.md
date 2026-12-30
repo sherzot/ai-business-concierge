@@ -1,5 +1,55 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-30 — FA-05-01 / AB-D04 — независимое утверждение согласовано; docs release начат
+
+Владелец утвердил AB-D04: accounting/accountant готовит и отправляет account/opening, другой active leader/company_admin проверяет и утверждает. Maker не self-approve даже с двумя ролями/сессиями. Leader-maker нужен другой checker. Ошибка возвращается с причиной; maker исправляет и отправляет снова, новая версия утверждается заново. При любой сумме. Нет независимого checker — submitted/no activation. AB-D01…04 owner-approved, AB-D05…08 открыты:4 approved policies+4 open. Cutover/source/professional review и остальные gates сохранены.
+
+Владелец попросил deployment. Существующий25-файловый docs-only FA-05 release: GitHub → CI → Netlify production. Accounts/openings не реализованы; публикация не означает их deployment или coding/SQL/real activation approval. Backend/schema/env/secrets без изменений. Результат PENDING, evidence в следующей entry.
+
+Docs verification:4 locales,4 approved policies+4 open;8 AB-D/12 FA-05/16 AB-T IDs per locale; local links and git diff --check PASS. Existing source/owner files/history preserved. Application/config/schema changes0. Application tests/build/deploy results recorded after CI/release. Files: approved25 docs paths (FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG in4 locales + docs/README); baseline main@4ce28f6. Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/.
+
+## 2026-12-30 — FA-05-01 / AB-D03 — точность суммы и технический максимум утверждены
+
+Владелец утвердил AB-D03: UZS/USD/EUR/RUB максимум2 знака после запятой, JPY без дроби; целая часть максимум12 цифр. Max999999999999.99, для JPY999999999999. Лишняя дробь отклоняется, автоматического округления нет. Opening0 или положительный; negative opening/overdraft отложены. Правило для денежных сумм account/opening, не для точности CBU rate; технический максимум не spending approval limit. AB-D01…03 owner-approved, AB-D04…08 открыты:3 approved policies+5 open. Cutover дата/source/бухгалтер review, FX rounding/revaluation и оставшиеся FA01-D-09 открыты; schema/implementation не разрешены.
+
+Далее AB-D04: maker/independent checker, self-approval и маленькая команда. Пока предложение: accounting/accountant готовит, другой active leader/company_admin утверждает; без checker submitted. Нового approval нет.
+
+Docs-only:4 языка,3 approved policies+5 open, AB-D03 scale/max/nonnegative/rounding/CBU согласованы;8 AB-D/12 FA-05/16 AB-T ID, local links/git diff --check PASS. DEVLOG/прочие файлы сохранены. App/config/schema changes0, tests/build/migration/remote smoke0, commit/push/deploy нет. R-026 Partial — deployed read-only estimator/runtime сохранён.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes retained. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d03-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D02 — политика даты начального остатка утверждена
+
+Владелец утвердил одну cutover дату компании/tenant: opening — остаток перед началом дня Asia/Tashkent, дальнейшие операции учитываются отдельно с начала этого дня. Начало месяца предпочтительно; конкретную дату позже выберут pilot company и бухгалтер. Пример1 января не выбранная дата. Source evidence/бухгалтер review открыты; FA01-D-07 полностью не закрыт. AB-D01 и AB-D02 policy owner-approved, AB-D03…08 открыты:2 approved policies+6 open. Coding/real activation/push/deploy не разрешены.
+
+Далее AB-D03: currency scale/max, excess precision/rounding и negative opening. Это ещё предложение, numeric defaults/schema не утверждены.
+
+Docs-only:4 языка согласованы по AB-D02 approval/date pending,2 approved policies+6 open;8 AB-D/12 FA-05/16 AB-T ID в каждом, local links/git diff --check PASS. DEVLOG/прочие файлы сохранены. App/config/schema changes0, tests/build/migration/remote smoke0, commit/push/deploy нет. R-026 Partial — deployed read-only estimator/runtime без изменений.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). Baseline main@4ce28f6; prior local/owner changes preserved. REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d02-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — FA-05-01 / AB-D01 — пять валют и UZS activation сначала утверждены
+
+Владелец прямо утвердил счета в UZS/USD/EUR/JPY/RUB, одну валюту на счёт и сначала UZS activation. Foreign accounts подготавливаются как draft; opening activation ждёт historical CBU/rounding и остальные relevant gates. AB-D01 owner-approved, AB-D02…08 открыты:1 approved+7 open. Это не закрывает20 решений FA-01 и не разрешает coding/real-data/push/deploy. R-026 Partial — deployed read-only estimator сохранён.
+
+Следующее решение AB-D02 — cutover date/boundary. Предложение: одна дата tenant, остаток непосредственно перед началом дня Asia/Tashkent, будущие операции с начала этого дня. Ни правило, ни конкретная дата ещё не утверждены; source evidence/бухгалтер review открыты.
+
+Docs-only:4 языка, matching AB-D01/approval reference и1 approved+7 open;8 AB-D/12 FA-05/16 AB-T ID сохранены, local links/git diff --check PASS. История DEVLOG/owner files сохранены. App/config/schema changes0; app tests/build/migration/remote smoke0, commit/push/deploy нет, runtime не перепроверялся.
+
+Files: docs/{FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,PLAN,STATUS,DEVLOG}.md + English/Russian/日本語 (20 docs). REQUIREMENTS/ARCHITECTURE/ROADMAP unchanged: no new capability/boundary/phase. Baseline main@4ce28f6; prior uncommitted plan/owner changes retained. Evidence/checkpoint: /tmp/ai-concierge-finance-ab-d01-20261230/{verification.json,CHECKPOINT.md}.
+
+## 2026-12-30 — Finance A — локальный план счетов и начальных остатков
+
+Владелец запросил конкретные работы/права/порядок; только локальные docs, без code/push/deploy. Baseline main@4ce28f6. Ранее опубликован только read-only CBU estimator. Source/migration review подтверждает отсутствие account/opening persistence/write API; appendAudit — отдельный insert, доступ к estimator не даёт write.
+
+FINANCE_A_ACCOUNTS_OPENING.md v0.1:12 работ FA-05 с prerequisites FA-02/03/04, action/role matrix,8 открытых AB-D предложений и16 планируемых AB-T сценариев. Рекомендация: drafts5 валют, сначала UZS activation; cutover/precision/source/checker/MFA gates, independent approval+initial effect+activation+verified actor/audit/idempotency одной транзакцией. Private DB/least-privilege RPC, self-approval/platform finance JIT запрещены; posted immutable, recovery/UI scope clearing. Historical CBU/rounding FX отдельно; bank import/simulator/transactions/payroll/ERP вне объёма. Новых утверждений0; FA-01 и R-026 Partial — deployed read-only estimator без изменений.
+
+VERIFIED docs-only:4 новых локализованных плана, каждый8 AB-D +12 FA-05 +16 AB-T table rows; ID parity/local links/git diff --check/owner-file hashes PASS. Tracked app/config/schema diff0, application tests/build/migration/browser/remote smoke0, для docs-only не запускались. PR19/bright-api81/smoke46+14+16 — прежнее evidence, не новая runtime verification. Code/commit/push/deploy/real import/remote changes нет.
+
+Следующее точное действие FA-05-01: review AB-D01…08 и relevant UZS scope/cutover/scale-max/source/checker/MFA/recovery sign-off; затем FA-05-02/03 detailed contract и отдельное local coding approval. G1 legacy mapping/recovery/retention сохранены. Production отдельно. Готовность плана не означает policy/coding approval.
+
+Files: docs/FINANCE_A_ACCOUNTS_OPENING.md + English/Russian/日本語; docs/README.md; docs/{FINANCE_A_POLICY,PLAN,REQUIREMENTS,STATUS,DEVLOG}.md + English/Russian/日本語 (25 files). ROADMAP/ARCHITECTURE unchanged: phase/product direction/implemented boundaries unchanged. Evidence/checkpoint: /tmp/ai-concierge-finance-accounts-plan-20261230/{baseline,verification}.json; CHECKPOINT.md.
+
 ## 2026-12-30 — CBU/Finance — production-релиз завершён
 
 Ранее estimator/Finance UI были проверены локально, production работал на v80. По разрешению владельца выполнены push/deploy/smoke: PR19 объединён, backend/frontend опубликованы в production. Ниже приведены новые проверенные результаты.
