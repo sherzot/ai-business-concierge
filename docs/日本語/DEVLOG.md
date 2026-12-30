@@ -1,3 +1,13 @@
+## 2026-12-30 — FA-05 docs を GitHub 公開、Netlify は content 不変で deploy 中止
+
+FA-05 計画と AB-D01…04 を25文書、main2ccba47bca5639261e84d992ce853544b93088cb で push。AB-D01…04 owner-approved、AB-D05…08 未完了。Docs-only 公開で accounts/openings は未実装・未 deploy。独立 checker 方針を記録し、real finance writes/SQL/MFA/role/env/secrets は変更なし。
+
+CI52763450798 SUCCESS: backend285/285、frontend42 files/251/251、full backend/frontend typecheck、focused PGlite75/75、deploy-env14/14、build/security/production dependency audit PASS。Netlify attempt6b350bfd4d5cc9d94a19c9fd、2ccba47、state=error: “Canceled build due to no content change”、published_at=null。新 artifact 公開なし、app deployment 成功とは記録しません。Production6b3503b2c9e9b9a8faf17266 (775c0c7)/bright-api81 継続。Forced rebuild/backend redeploy なし。
+
+Production public/artifact smoke14/14 PASS:5 SPA routes200、CSP/HSTS、Finance bundle/styles、production-only endpoint、no secret/JWT、health200、anonymous Finance401。Live index-C1TQwpyr.js/index-BKTV8r7i.css 不変。新 authenticated/mutation/role-browser tests/fixtures なし、以前の46/16再実行なし。15 owner paths hash保持。次は AB-D05 MFA、その後 AB-D06…08。Coding は別承認/関連 blocker 解決後。R-026 は deployed read-only estimator のまま。
+
+Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/{release-ci.log,release-ci-watch.log,deploy-attempt.json,artifact-smoke.log,artifact-proof.json,baseline.json,CHECKPOINT.md}. Files: initial25 docs; closeout updates docs/{DEVLOG,STATUS,FINANCE_A_ACCOUNTS_OPENING}.md + English/Russian/日本語 (12 files). Architecture/roadmap unchanged. [CI](https://github.com/sherzot/ai-business-concierge/actions/runs/52763450798) · [Production](https://ai-business-concierge1.netlify.app).
+
 ## 2026-12-30 — FA-05-01 / AB-D04 — 独立承認方針を承認、docs release 開始
 
 Owner は AB-D04 を承認: accounting/accountant が account/opening を準備・提出、別 active leader/company_admin が確認・承認。Maker は複数 role/session でも self-approve 不可。Leader が maker なら別 checker が必要。誤りは理由付きで差戻し、maker が修正再提出、新 version を再承認。金額を問わず適用。独立 checker 不在なら submitted/no activation。AB-D01…04 owner-approved、AB-D05…08 未承認、4 approved policies+4 open。Cutover/source/professional review と他 gate は維持。

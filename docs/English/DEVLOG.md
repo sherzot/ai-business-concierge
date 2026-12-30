@@ -1,3 +1,13 @@
+## 2026-12-30 — FA-05 docs pushed; Netlify canceled deployment for no content change
+
+FA-05 plan and AB-D01…04 decisions pushed in25 documents as main2ccba47bca5639261e84d992ce853544b93088cb. AB-D01…04 owner-approved, AB-D05…08 open. Docs-only publication: accounts/openings remain unimplemented and were not deployed. Independent-checker policy recorded; no real financial writes/SQL/MFA/role/env/secret changes.
+
+GitHub CI52763450798 SUCCESS: backend285/285, frontend42 files/251/251, full backend/frontend typecheck, focused PGlite75/75, deploy-env14/14, build/security and production dependency audit PASS. Netlify production attempt6b350bfd4d5cc9d94a19c9fd for2ccba47 state=error: “Canceled build due to no content change”, published_at=null. No new artifact published; this is not a successful application deployment. Previous production6b3503b2c9e9b9a8faf17266 (775c0c7)/bright-api81 retained. No unnecessary forced rebuild/backend redeploy.
+
+Production public/artifact smoke14/14 PASS:5 SPA routes200, CSP/HSTS, Finance bundle/styles, production-only Supabase endpoint, no secret/JWT, Edge health200, anonymous Finance401. Live index-C1TQwpyr.js/index-BKTV8r7i.css unchanged. No new authenticated/mutation/role-browser tests or fixtures; prior46/16 evidence not represented as rerun. Original15 owner paths hash-preserved. Next AB-D05 MFA, then AB-D06…08; coding needs separate approval/relevant blockers resolved. R-026 remains deployed read-only estimator.
+
+Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/{release-ci.log,release-ci-watch.log,deploy-attempt.json,artifact-smoke.log,artifact-proof.json,baseline.json,CHECKPOINT.md}. Files: initial25 docs; closeout updates docs/{DEVLOG,STATUS,FINANCE_A_ACCOUNTS_OPENING}.md + English/Russian/日本語 (12 files). Architecture/roadmap unchanged. [CI](https://github.com/sherzot/ai-business-concierge/actions/runs/52763450798) · [Production](https://ai-business-concierge1.netlify.app).
+
 ## 2026-12-30 — FA-05-01 / AB-D04 — independent approval policy accepted; docs release started
 
 Owner approved AB-D04: accounting/accountant prepares and submits account/opening; a different active leader/company_admin reviews and approves. Makers cannot self-approve via multiple roles/sessions. A leader preparing a draft needs another authorized checker. Errors return with a reason; maker edits/resubmits, revised version requires approval. Applies regardless of amount. No independent checker means submitted/no activation. AB-D01…04 owner-approved, AB-D05…08 open:4 approved policies+4 open. Actual cutover/source/professional review and other gates remain.

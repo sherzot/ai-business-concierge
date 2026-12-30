@@ -1,3 +1,13 @@
+## 2026-12-30 — FA-05 docs опубликованы в GitHub; Netlify отменил deploy без изменения контента
+
+План FA-05/AB-D01…04 опубликован25 документами, main2ccba47bca5639261e84d992ce853544b93088cb. AB-D01…04 owner-approved, AB-D05…08 открыты. Только docs: accounts/openings не реализованы и не deployed. Independent-checker policy записана; real finance writes/SQL/MFA/role/env/secrets не менялись.
+
+CI52763450798 SUCCESS: backend285/285, frontend42 files/251/251, full backend/frontend typecheck, focused PGlite75/75, deploy-env14/14, build/security/production dependency audit PASS. Netlify attempt6b350bfd4d5cc9d94a19c9fd для2ccba47 state=error: “Canceled build due to no content change”, published_at=null. Нового artifact нет, успешного app deploy не заявляем. Сохранён production6b3503b2c9e9b9a8faf17266 (775c0c7)/bright-api81. Forced rebuild/backend redeploy не выполнялись.
+
+Production public/artifact smoke14/14 PASS:5 SPA routes200/CSP/HSTS/Finance bundle/styles/production-only endpoint/no secret-JWT/health200/anonymous Finance401. Live index-C1TQwpyr.js/index-BKTV8r7i.css прежние. Новых authenticated/mutation/role-browser tests/fixtures нет; прежние46/16 не повторялись.15 owner paths hash-preserved. Далее AB-D05 MFA, затем AB-D06…08; coding отдельно после relevant blockers. R-026 deployed read-only estimator без изменений.
+
+Evidence: /tmp/ai-concierge-finance-ab-d04-release-20261230/{release-ci.log,release-ci-watch.log,deploy-attempt.json,artifact-smoke.log,artifact-proof.json,baseline.json,CHECKPOINT.md}. Files: initial25 docs; closeout updates docs/{DEVLOG,STATUS,FINANCE_A_ACCOUNTS_OPENING}.md + English/Russian/日本語 (12 files). Architecture/roadmap unchanged. [CI](https://github.com/sherzot/ai-business-concierge/actions/runs/52763450798) · [Production](https://ai-business-concierge1.netlify.app).
+
 ## 2026-12-30 — FA-05-01 / AB-D04 — независимое утверждение согласовано; docs release начат
 
 Владелец утвердил AB-D04: accounting/accountant готовит и отправляет account/opening, другой active leader/company_admin проверяет и утверждает. Maker не self-approve даже с двумя ролями/сессиями. Leader-maker нужен другой checker. Ошибка возвращается с причиной; maker исправляет и отправляет снова, новая версия утверждается заново. При любой сумме. Нет независимого checker — submitted/no activation. AB-D01…04 owner-approved, AB-D05…08 открыты:4 approved policies+4 open. Cutover/source/professional review и остальные gates сохранены.
