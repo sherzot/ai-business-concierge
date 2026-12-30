@@ -1,6 +1,7 @@
 // Focused PostgreSQL 17 migration/RLS regression. No external database or user
 // data is contacted. PGlite 0.3.14 is installed outside the repo by CI.
 import assert from "node:assert/strict";
+import process from "node:process";
 import { readFile } from "node:fs/promises";
 const { PGlite } = await import(process.argv[2] ?? "@electric-sql/pglite");
 
@@ -527,6 +528,118 @@ try {
     (await call("read", foreign, { id }, uid(4))).ok,
     false,
     "other tenant owner cannot use grant",
+  );
+  // Ownership review runs in the same focused PostgreSQL CI fixture.
+  await db.exec(`
+    alter table auth.sessions add column not_after timestamptz;
+    alter table public.documents add column row_version bigint not null default 1, add column deleted_at timestamptz;
+    alter table public.tasks add column deleted_at timestamptz;
+    alter table public.inbox_items add column owner_id uuid, add column department text, add column deleted_at timestamptz;
+  `);
+  // Reuse exact production helper definitions; no substitute authorization policy.
+  const realtimeSql = await migration(
+    "20261229115358_realtime_invalidation_authorization.sql",
+  );
+  const auditSql = await migration(
+    "20261229165113_audit_redaction_contract.sql",
+  );
+  await db.exec(
+    realtimeSql.match(
+      /create or replace function public\.native_session_active[\s\S]*?\$\$;/,
+    )[0],
+  );
+  await db.exec(
+    auditSql.match(
+      /create or replace function private\.audit_append_only[\s\S]*?\$\$;/,
+    )[0],
+  );
+  await db.exec(await migration("20261230025626_ownership_review.sql"));
+  const review = async (
+    action,
+    payload = { kind: "document" },
+    actor = leader,
+    sid = ownerSession,
+  ) =>
+    (await db.query(
+      "select public.review_resource_ownership($1,$2,$3,'tenant-a',$4::jsonb,gen_random_uuid()) as result",
+      [action, actor, sid, JSON.stringify(payload)],
+    )).rows[0].result;
+  check((await review("list")).ok, true, "native leader lists unowned records");
+  check(
+    (await review("list")).data.items.map((x) => x.id),
+    [uid(7)],
+    "review scope excludes other resources",
+  );
+  check(
+    (await review("list", { kind: "document" }, admin, session)).ok,
+    false,
+    "platform cannot review ownership",
+  );
+  check(
+    (await db.query(
+      "select has_function_privilege('authenticated','public.review_resource_ownership(text,uuid,uuid,text,jsonb,uuid)','EXECUTE') as allowed",
+    )).rows[0].allowed,
+    false,
+    "browser cannot forge ownership actor",
+  );
+  const assign = {
+    kind: "document",
+    id: uid(7),
+    owner_id: employee,
+    confirmed: true,
+  };
+  check(
+    (await review("assign", { ...assign, owner_id: foreign })).ok,
+    false,
+    "foreign member cannot receive ownership",
+  );
+  check(
+    (await review("assign", assign)).ok,
+    true,
+    "explicit reviewed owner assigned",
+  );
+  check(
+    (await review("assign", assign)).code,
+    "OWNERSHIP_CONFLICT",
+    "assignment replay cannot replace owner",
+  );
+  check(
+    (await db.query("select owner_id from public.documents where id=$1", [
+      uid(7),
+    ])).rows[0].owner_id,
+    employee,
+    "review persists exact native owner",
+  );
+  check(
+    (await db.query(
+      "select count(*)::int as n from private.ownership_review_events where event_type='assigned'",
+    )).rows[0].n,
+    1,
+    "ownership and canonical audit commit together",
+  );
+  await db.exec(
+    `create function private.synthetic_review_failure() returns trigger language plpgsql as $$ begin raise exception 'Synthetic failure'; end $$; create trigger synthetic_review_failure before insert on private.ownership_review_events for each row execute function private.synthetic_review_failure();`,
+  );
+  try {
+    await review("assign", {
+      kind: "task",
+      id: uid(5),
+      owner_id: employee,
+      confirmed: true,
+    });
+    throw new Error("Expected audit outage");
+  } catch (error) {
+    check(
+      error.message,
+      "Synthetic failure",
+      "audit outage prevents assignment",
+    );
+  }
+  check(
+    (await db.query("select owner_id from public.tasks where id=$1", [uid(5)]))
+      .rows[0].owner_id,
+    null,
+    "audit failure rolls owner back",
   );
   console.log(
     `PostgreSQL resource authorization: ${checks}/${checks} PASS (focused PGlite PostgreSQL 17; not full Supabase replay)`,

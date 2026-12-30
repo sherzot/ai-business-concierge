@@ -1,0 +1,63 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select plan(35);
+insert into public.tenants(id,name,status) values('ownership-test-a','Synthetic','active'),('ownership-test-b','Synthetic','active');
+insert into auth.users(id) select ('88888888-8888-4888-8888-88888888888'||n)::uuid from generate_series(1,5) n;
+insert into public.user_tenants(user_id,tenant_id,role,full_name,status) values
+ ('88888888-8888-4888-8888-888888888881','ownership-test-a','leader','Synthetic','active'),
+ ('88888888-8888-4888-8888-888888888882','ownership-test-a','employee','Synthetic','active'),
+ ('88888888-8888-4888-8888-888888888883','ownership-test-b','employee','Synthetic','active'),
+ ('88888888-8888-4888-8888-888888888884','ownership-test-a','super_admin','Synthetic','active'),
+ ('88888888-8888-4888-8888-888888888885','ownership-test-a','employee','Synthetic','blocked');
+insert into auth.sessions(id,user_id) select id,id from auth.users where id::text like '88888888-8888-4888-8888-88888888888%';
+insert into public.documents(id,tenant_id,title,content) values('99999999-9999-4999-8999-999999999991','ownership-test-a','Private title','PRIVATE SENTINEL'),('99999999-9999-4999-8999-999999999992','ownership-test-b','Foreign','private');
+insert into public.tasks(id,tenant_id,title) values('99999999-9999-4999-8999-999999999993','ownership-test-a','Private');
+insert into public.inbox_items(id,tenant_id,source,sender,subject,preview,timestamp,category,priority,source_message_id) values('99999999-9999-4999-8999-999999999994','ownership-test-a','email','{}','Private','Private',now(),'other','medium','ownership-synthetic');
+create function pg_temp.review(action text, actor integer default 1, tenant text default 'ownership-test-a', payload jsonb default '{"kind":"document"}') returns jsonb language sql as $$ select public.review_resource_ownership(action,('88888888-8888-4888-8888-88888888888'||actor)::uuid,('88888888-8888-4888-8888-88888888888'||actor)::uuid,tenant,payload,gen_random_uuid()); $$;
+select ok(not has_function_privilege('authenticated','public.review_resource_ownership(text,uuid,uuid,text,jsonb,uuid)','EXECUTE'),'browser RPC denied');
+select ok(not has_function_privilege('anon','public.review_resource_ownership(text,uuid,uuid,text,jsonb,uuid)','EXECUTE'),'anon RPC denied');
+select ok(has_function_privilege('service_role','public.review_resource_ownership(text,uuid,uuid,text,jsonb,uuid)','EXECUTE'),'service-only adapter');
+select ok(not has_table_privilege('service_role','private.ownership_review_events','SELECT'),'private audit unreadable to service');
+select is(pg_temp.review('list')->>'ok','true','leader can list');
+select is(jsonb_array_length(pg_temp.review('list')->'data'->'items'),1,'same-tenant unowned only');
+select ok(pg_temp.review('list')::text not like '%SENTINEL%','no resource body projection');
+select is(jsonb_array_length(pg_temp.review('list')->'data'->'members'),2,'only active native recipients');
+select is(pg_temp.review('list',2)->>'code','OWNERSHIP_DENIED','employee denied');
+select is(pg_temp.review('list',4)->>'code','OWNERSHIP_DENIED','platform denied');
+select is(pg_temp.review('list',1,'ownership-test-b')->>'code','OWNERSHIP_DENIED','foreign tenant denied');
+select throws_ok($$select pg_temp.review('list',1,'ownership-test-a','{"kind":"bad"}')$$,'22023','OWNERSHIP_INVALID_REQUEST','kind allowlist');
+select throws_ok($$select pg_temp.review('list',1,'ownership-test-a','{"kind":"document","owner_id":"spoof"}')$$,'22023','OWNERSHIP_INVALID_REQUEST','unknown fields denied');
+select throws_ok($$select pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888882"}')$$,'22023','OWNERSHIP_INVALID_REQUEST','explicit confirmation required');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888883","confirmed":true}')->>'code','OWNERSHIP_DENIED','foreign recipient denied');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888884","confirmed":true}')->>'code','OWNERSHIP_DENIED','platform recipient denied');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888885","confirmed":true}')->>'code','OWNERSHIP_DENIED','blocked recipient denied');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999992","owner_id":"88888888-8888-4888-8888-888888888882","confirmed":true}')->>'code','OWNERSHIP_DENIED','foreign resource denied');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888882","confirmed":true}')->>'ok','true','explicit document owner assigned');
+select is((select owner_id::text from public.documents where id='99999999-9999-4999-8999-999999999991'),'88888888-8888-4888-8888-888888888882','owner persisted');
+select is((select visibility from public.documents where id='99999999-9999-4999-8999-999999999991'),'private','ACL unchanged');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999991","owner_id":"88888888-8888-4888-8888-888888888881","confirmed":true}')->>'code','OWNERSHIP_CONFLICT','existing owner cannot be overwritten');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"task","id":"99999999-9999-4999-8999-999999999993","owner_id":"88888888-8888-4888-8888-888888888882","confirmed":true}')->>'ok','true','task assignment');
+select is(pg_temp.review('assign',1,'ownership-test-a','{"kind":"inbox","id":"99999999-9999-4999-8999-999999999994","owner_id":"88888888-8888-4888-8888-888888888882","confirmed":true}')->>'ok','true','Inbox assignment');
+select is((select count(*)::integer from private.ownership_review_events where event_type='assigned' and tenant_id='ownership-test-a'),3,'atomic assignment audit');
+select throws_ok($$update private.ownership_review_events set event_type='listed' where tenant_id='ownership-test-a'$$,'P0001','Audit is append-only','private audit append-only');
+select is((select row_version::integer from public.tasks where id='99999999-9999-4999-8999-999999999993'),1,'task version increments');
+insert into public.documents(id,tenant_id,title,content) values('99999999-9999-4999-8999-999999999995','ownership-test-a','Audit test','PRIVATE');
+create function pg_temp.audit_outage() returns trigger language plpgsql as $$ begin raise exception 'Synthetic audit outage'; end $$;
+create trigger synthetic_ownership_audit_outage before insert on private.ownership_review_events for each row execute function pg_temp.audit_outage();
+select throws_ok($$select pg_temp.review('assign',1,'ownership-test-a','{"kind":"document","id":"99999999-9999-4999-8999-999999999995","owner_id":"88888888-8888-4888-8888-888888888882","confirmed":true}')$$,'P0001','Synthetic audit outage','audit outage aborts assignment');
+select ok((select owner_id is null from public.documents where id='99999999-9999-4999-8999-999999999995'),'owner rolled back on audit failure');
+select is((select row_version::integer from public.documents where id='99999999-9999-4999-8999-999999999995'),1,'version rolled back on audit failure');
+drop trigger synthetic_ownership_audit_outage on private.ownership_review_events;
+select is(jsonb_array_length(pg_temp.review('list',1,'ownership-test-a','{"kind":"document","after":"99999999-9999-4999-8999-999999999995"}')->'data'->'items'),0,'cursor pagination excludes earlier records');
+update auth.sessions set not_after=now()-interval '1 minute' where id='88888888-8888-4888-8888-888888888881';
+select is(pg_temp.review('list')->>'code','OWNERSHIP_DENIED','expired session denied');
+update auth.sessions set not_after=null where id='88888888-8888-4888-8888-888888888881';
+update public.tenants set status='blocked' where id='ownership-test-a';
+select is(pg_temp.review('list')->>'code','OWNERSHIP_DENIED','blocked tenant denied');
+update public.tenants set status='active' where id='ownership-test-a';
+delete from auth.sessions where id='88888888-8888-4888-8888-888888888881';
+select is(pg_temp.review('list')->>'code','OWNERSHIP_DENIED','revoked session denied');
+select ok((select bool_and(actor_id='88888888-8888-4888-8888-888888888881') from private.ownership_review_events where tenant_id='ownership-test-a'),'canonical actor recorded');
+select * from finish();
+rollback;

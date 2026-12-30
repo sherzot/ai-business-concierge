@@ -1,5 +1,25 @@
 # G1-04 — ローカルJIT support API
 
+## 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー
+
+/app ナビゲーションと /admin/security にセキュリティとアクセス画面を追加。全ロールが自身の TOTP を SDK enroll/challengeAndVerify で登録・step-up。コード/QR/キーは一時 state のみ。直近5分の MFA 判定はサーバーが行う。Super Admin は1リソース・明示 fields/reason/TTL で申請し、有効な native leader/company_admin が独立して承認/却下/取消。Sub Admin と従業員は自身の MFA のみ。書込の自動再試行なし、step-up 後は明示的再読込。UZ/EN/RU/JA 対応。
+
+20261230025626_ownership_review.sql と GET/POST /ownership/review は有効な native leader/company_admin と fresh MFA が必要。service-only RPC が session liveness・tenant・actor・有効な native recipient membership を確認。owner_id NULL/deleted_at NULL の document/task/Inbox のみ、1リソース・明示 owner・confirmed=true。UUID keyset50件と next sentinel、label/ID/部署/日時のみで body は返さない。row lock/409 で並行上書きを拒否。既存 owner/ACL/部署は維持、task/document row_version を増加。所有者と private metadata-only append-only audit は同一トランザクションで、audit 障害時は owner/version を rollback。metadata/exporter/assignee から推測しない。
+
+token/user/tenant/role 変更で security subtree を再生成し、要求取消と private state 消去。JIT projection は最大15秒または grant expiry まで。blur/offline/visibility/hide でも消去し、遅延 read/enrollment が秘密を再表示しない。再表示は毎回新たに権限確認・監査。remote revoke による即時 push 消去保証ではなく、表示済み結果は最大15秒残り得る。localStorage/query persistence なし、HTTP no-store・5s fetch abort。
+
+VERIFIED local: frontend typecheck PASS、37 files/183/183 tests（新規19）。Full server/index.ts+bright-api typecheck0、Deno CI251/251（新規 HTTP9）、targeted ownership/platform36/36、fmt/check/lint PASS。PGlite75/75（新規11）、local upgrade45→46 migrations、pgTAP8 files/194/194（新規35）。実 Chromium/Auth/Edge/PostgreSQL browser acceptance23/23: 2ロールの実 TOTP/AAL2、明示 ownership/atomic audit、409 replay、foreign tenant deny、pending/no read→独立承認→audited read→hide→revoke/403、employee/platform UI 境界。Desktop1440×1000/mobile390×844、横 overflow0、synthetic screenshot 確認済み。全機能の full browser regression ではない。
+
+実 legacy 所有者はオーナーと明示確認する必要があり、本作業では推測割当しない。factor recovery/removal、広範な browser regression、historical retention、全 CRUD の atomic human actor/outcome は別作業。次は local diff/evidence review。rollout は新たな push/deploy 許可後: backup→migration46→backend→frontend→smoke。G1/R-029 は Partial、production は今回変更なし。
+
+Ownership API (prefix-relative):
+- GET /ownership/review?kind=document|task|inbox&after=<optional UUID>, X-Tenant-Id; response {items:[{id,label,department,created_at}],members:[{user_id,role,department}]}. UI displays50 of at most51 items; item50 is the next cursor, item51 a sentinel.
+- POST /ownership/review, X-Tenant-Id; body {kind,id,owner_id,confirmed:true}. Unknown fields denied, body ≤2048 bytes.409 OWNERSHIP_CONFLICT,403 OWNERSHIP_DENIED,422 OWNERSHIP_INVALID_REQUEST,503 OWNERSHIP_UNAVAILABLE; no raw DB details.
+- Both endpoints require verified Auth plus recent TOTP; database RPC is executable only by service_role. Browser direct business/private table grants remain closed. Ownership review is an explicit resource grant, never platform impersonation or bulk backfill.
+
+Browser acceptance: start Vite with loopback Supabase Auth/API and a modern local publishable key, then run `node supabase/tests/integration/jit_ownership_ui.test.mjs <isolated-workdir> <playwright-module-path> [evidence-dir]`. The harness enforces the g1-auth-acceptance-20261229 Docker label and loopback URLs; optional PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH selects an installed local Chromium. It creates synthetic data, retains immutable JIT/audit evidence, and never accepts production credentials. Factor recovery/removal is outside this interface; existing verified factors are never automatically deleted.
+
+
 > 2026-12-29 — G1 production リリース完了. 所有者が承認した G1-01/02/03/04/05/06 と最小限の service_role grants を production に反映。以前の local-only/pending 記録は履歴であり、本記録が最新。PR #15 を main に統合: 607178fd671a06520e7f02206e5eb719898e1679。 Production functional18/18 PASS; 次は G1-07 の actor/audit redaction と実際の KPI データ源の受入条件。JIT/MFA UI、ブラウザ全体の受入確認、既存 Inbox/document の所有者確認は未完了。追加実装には別途承認が必要。R-029 は Partial、G1 全体の完了ではない。 [STATUS](STATUS.md).
 
 > 2026-12-29最新検証: minimal service_role grant migrationをlocal適用、Storage blocker解消（6/6 scenarios）、pgTAP 105/105、実JIT 40/40 PASS。[最新STATUS](STATUS.md)が以下の旧blocker/pending記述に優先。Browser/local signed URL acceptanceとrolloutは別。

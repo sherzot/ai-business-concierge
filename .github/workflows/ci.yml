@@ -52,6 +52,7 @@ jobs:
             supabase/functions/server/services/risk-probe.test.ts \
             supabase/functions/server/services/audit.test.ts \
             supabase/functions/server/services/reporting.test.ts \
+            supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/services/resource-access.test.ts \
             supabase/functions/server/services/member-management.test.ts \
@@ -93,6 +94,8 @@ jobs:
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
+            supabase/functions/server/routes/ownership.ts \
+            supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/resource-access.ts \
             supabase/functions/server/services/resource-access.test.ts \
             supabase/functions/server/middleware/resource-authorization.ts \
@@ -146,6 +149,8 @@ jobs:
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
+            supabase/functions/server/routes/ownership.ts \
+            supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/resource-access.ts \
             supabase/functions/server/services/resource-access.test.ts \
             supabase/functions/server/middleware/resource-authorization.ts \
@@ -182,6 +187,8 @@ jobs:
             supabase/functions/server/services/platform-access.ts \
             supabase/functions/server/services/platform-access.test.ts \
             supabase/functions/server/routes/support-access.ts \
+            supabase/functions/server/routes/ownership.ts \
+            supabase/functions/server/routes/ownership.test.ts \
             supabase/functions/server/services/resource-access.ts \
             supabase/functions/server/services/resource-access.test.ts \
             supabase/functions/server/middleware/resource-authorization.ts \

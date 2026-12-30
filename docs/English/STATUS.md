@@ -1,5 +1,39 @@
 # AI Business Concierge — current status
 
+## 2026-12-30 — JIT/MFA + ownership release — owner authorization
+
+Owner authorized pushing JIT/MFA UI and ownership fixes to GitHub, production deployment and post-deploy smoke. The previous local-only restriction is lifted for this release. Baseline main@5e5637d; local frontend183/backend251/pgTAP194/PGlite75/browser23 PASS, full backend typecheck0. Production preflight45 migrations/bright-api79; tasks3/documents2/Inbox4/notifications18/tenants9. GitHub CI/preview → private backup →migration46 →bright-api →main/Netlify →synthetic MFA/JIT/ownership smoke and cleanup. Results PENDING; final evidence will be appended. Real legacy ownership mapping and audit purging are out of scope.
+
+Files: approved JIT/MFA/ownership source, migration, tests and four-language documentation. Existing duplicate files/diagrams and supabase/.branches preserved.
+
+
+## 2026-12-30 — G1 follow-up — local JIT/MFA interface and ownership review
+
+Owner authorized local JIT/MFA UI, ownership, tests and documentation; no push/deploy. Baseline main@5e5637df7a5af3a89e1c25cc24b8293084ccf0d0. Previously the production JIT API existed without a UI or legacy owner review mechanism. Existing user-owned duplicates and diagrams were preserved.
+
+New Security and access screen in native /app navigation and /admin/security. All roles can enroll their own TOTP or step up with an existing verified factor using SDK enroll/challengeAndVerify. Code/QR/manual key are transient. The server remains authoritative for the 5-minute MFA window. Super Admin requests one resource with explicit fields/reason/TTL; an active native leader/company_admin independently approves/rejects/revokes. Sub Admin and employees see own MFA only. No automatic write replay; explicit reload follows step-up. UZ/EN/RU/JA strings are synchronized.
+
+20261230025626_ownership_review.sql and GET/POST /ownership/review require active native leader/company_admin plus fresh MFA. The service-only RPC checks live session, tenant, actor and active native recipient membership. Only owner_id NULL/deleted_at NULL documents/tasks/Inbox; one resource, explicit owner and confirmed=true. UUID keyset pages contain50 records plus a next sentinel and label/ID/department/date metadata, without bodies. Row locks and409 prevent concurrent replacement. Existing owner/ACL/department stay unchanged; task/document row_version increases. Ownership plus private metadata-only append-only audit is one transaction; audit outage rolls owner/version back. No inference from metadata labels, exporter or assignee.
+
+Changing token/user/tenant/role remounts security children, aborts requests and clears private state. A JIT projection lasts at most15 seconds or grant expiry; blur/offline/visibility/hide also clear it, and delayed read/enrollment responses cannot reopen a secret. Every reopen is a new authorized/audited read. This is not push-based immediate erasure after remote revocation: an already displayed projection can remain for up to15 seconds. No localStorage/query persistence; HTTP no-store and5s fetch abort.
+
+VERIFIED local: frontend typecheck PASS;37 files/183/183 tests (19 new). Full server/index.ts+bright-api typecheck0; CI Deno list251/251 (9 new HTTP tests), targeted ownership/platform36/36; CI fmt/check/lint PASS. Focused PGlite75/75 (11 new); local upgrade45→46 migrations, pgTAP8 files/194/194 (35 new). Real Chromium/Auth/Edge/PostgreSQL browser acceptance23/23: actual TOTP/AAL2 for two roles, explicit ownership/atomic audit,409 replay, foreign tenant deny, pending/no read→independent approve→audited scoped read→hide→revoke/403, employee/platform UI boundaries. Desktop1440×1000/mobile390×844, mobile horizontal overflow0; synthetic screenshots inspected. This is not a full browser regression of every existing feature.
+
+Node22.18.0/Deno2.1.14/Vite6.4.3 local synthetic-ref build: index-CyLbdUHm.js/index-DePv20cJ.css; security10 files PASS, deploy-env14/14, production dependency audit0 high/critical. Existing chunk-size and stale Browserslist warnings remain. Local advisor ERROR0/WARN104 (103 performance,1 public vector), unchanged count and warning types. No new remote CI/deploy/production smoke.
+
+Retained diagnostics: initial Hono route lacked a typed Context and produced one c.set diagnostic; final full check passes. First browser launch lacked the Playwright-expected binary and stopped before fixtures; the installed local Chromium executable passed23/23. The new SQL function metadata label projection was refined locally and verified by SQL/browser/CI fixtures; no linked database changes.
+
+Final local read-back:46 migrations; synthetic UI Auth users0/business documents0. Four synthetic users and business/membership fixtures across two tenants cleaned; one blocked tenant remains for immutable JIT FK/audit history, with ownership listed2/assigned1 and JIT audit retained. Previous local fixtures untouched. No audit purge, real owner mapping, remote Auth/secrets/env, commit/push/deploy.
+
+Remaining: actual legacy owners must be explicitly identified by the owner; this batch does not guess assignments. Factor recovery/removal, broader browser regression, historical retention and an atomic human actor/outcome model across all CRUD remain separate. Next: review local diff/evidence; rollout only after new owner push/deploy authorization: backup→migration46→backend→frontend→smoke. G1/R-029 remains Partial; production unchanged by this batch.
+
+Additional script lint reported2 pre-existing process-global diagnostics; an explicit node:process import resolved them. Final lint and PGlite75/75 PASS.
+
+Files: frontend/src/features/security/{api/securityApi.ts,components/{MfaPanel.tsx,SupportAccessPanel.tsx,OwnershipPanel.tsx,useSecurityPanel.ts},pages/SecurityPage.tsx,__tests__/{security.test.tsx,apiErrorCode.test.ts}}; frontend/src/{App.tsx,app/{router.tsx,i18n.ts,securityTranslations.ts},features/admin/components/AdminLayout.tsx,shared/lib/apiClient.ts,styles/globals.css}; supabase/functions/server/{index.ts,routes/{ownership{,.test}.ts,support-access.ts}}; supabase/migrations/20261230025626_ownership_review.sql; supabase/tests/{database/ownership_review.test.sql,integration/jit_ownership_ui.test.mjs}; scripts/test-resource-authorization.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-jit-ui-20261230/{frontend-verified,backend-full,backend-check-final,pgtap-verified,pglite,browser-final,build-verified,security-build-verified,deploy-env,audit}.log; jit-{desktop,mobile}.png; advisors.json. No secrets recorded.
+
+
 ## 2026-12-30 — G1-07 and backend typecheck deployed to production
 
 The owner-authorized push/deploy/smoke release is complete. Production previously had44 migrations/bright-api78; G1-07/typecheck were local. PR #16 merged as3e7dfd996c0f84e080a226deaa01ccc0ea8d97ec. Frontend provenance guards shipped first, then migration20261229165113 and backend. Production now has45 migrations, bright-api79 ACTIVE; earlier local-only/pending notes are historical.

@@ -1,4 +1,5 @@
 import { reviewFixTranslations } from "./reviewFixTranslations";
+import { securityTranslations } from "./securityTranslations";
 
 export const defaultLocale = "uz";
 export const supportedLocales = ["uz", "ru", "en", "ja"] as const;
@@ -2451,6 +2452,7 @@ export const translations: Record<Locale, Dictionary> = {
 
 for (const locale of supportedLocales) {
   Object.assign(translations[locale], reviewFixTranslations[locale]);
+  Object.assign(translations[locale], Object.fromEntries(Object.entries(securityTranslations[locale]).map(([key, value]) => [`security.${key}`, value])));
 }
 
 export function t(locale: Locale, key: string, vars?: Record<string, string>) {

@@ -1,3 +1,35 @@
+## 2026-12-30 — JIT/MFA + ownership release — owner authorization
+
+Владелец разрешил push JIT/MFA UI и ownership в GitHub, production deploy и последующий smoke. Прежнее ограничение local-only отменено для этого release. Baseline main@5e5637d; local frontend183/backend251/pgTAP194/PGlite75/browser23 PASS, full backend typecheck0. Production preflight45 migrations/bright-api79; tasks3/documents2/Inbox4/notifications18/tenants9. GitHub CI/preview →private backup →migration46 →bright-api →main/Netlify →synthetic MFA/JIT/ownership smoke и cleanup. Результаты PENDING, итоговая запись будет добавлена. Реальный owner mapping и audit purge вне scope.
+
+Files: approved JIT/MFA/ownership source, migration, tests and four-language documentation. Existing duplicate files/diagrams and supabase/.branches preserved.
+
+## 2026-12-30 — G1 follow-up — локальный JIT/MFA интерфейс и проверка ownership
+
+Владелец разрешил локальные JIT/MFA UI, ownership, тесты и документацию; push/deploy запрещены. База main@5e5637df7a5af3a89e1c25cc24b8293084ccf0d0. Ранее production JIT API существовал без UI и механизма проверки старых владельцев. Пользовательские копии и диаграммы сохранены.
+
+Экран Безопасность и доступ в навигации /app и /admin/security. Все роли подключают свой TOTP или подтверждают существующий фактор через SDK enroll/challengeAndVerify. Код/QR/ключ хранятся только временно. Сервер проверяет MFA за последние5 минут. Super Admin запрашивает один ресурс, явные поля/причину/TTL; активный native leader/company_admin независимо подтверждает/отклоняет/отзывает. Sub Admin и сотрудникам доступна только собственная MFA. Автоматического повтора записи нет; после step-up список загружается явно. Локали UZ/EN/RU/JA синхронизированы.
+
+20261230025626_ownership_review.sql и GET/POST /ownership/review: активный native leader/company_admin и свежая MFA. Service-only RPC проверяет живую сессию, компанию, автора и активного native получателя. Только document/task/Inbox с owner_id NULL и deleted_at NULL; один ресурс, явный владелец и confirmed=true. UUID keyset:50 записей плюс next sentinel; label/ID/отдел/дата без body. Row lock и409 защищают от повторной передачи. Существующий owner/ACL/отдел не меняется; row_version документа/задачи растёт. Назначение и private metadata-only append-only аудит атомарны; сбой аудита откатывает owner/version. Нет догадок по metadata/exporter/assignee.
+
+Смена token/user/tenant/role пересоздаёт security UI, отменяет запросы и очищает private state. JIT projection видна максимум15 секунд или до expiry; blur/offline/visibility/hide также очищают её, поздний read/enrollment не возвращает секрет. Каждое открытие заново проверяется и аудируется. Это не мгновенное push-удаление после удалённого revoke: уже показанный результат может оставаться до15 секунд. Нет localStorage/query persistence; HTTP no-store и5s fetch abort.
+
+VERIFIED local: frontend typecheck PASS;37 файлов/183/183 теста (19 новых). Full server/index.ts+bright-api typecheck0; Deno CI251/251 (9 новых HTTP), targeted ownership/platform36/36; fmt/check/lint PASS. PGlite75/75 (11 новых); local upgrade45→46 migrations, pgTAP8 файлов/194/194 (35 новых). Реальный Chromium/Auth/Edge/PostgreSQL browser acceptance23/23: TOTP/AAL2 двух ролей, ownership/atomic audit,409 replay, foreign tenant deny, pending/no read→независимое approve→audited read→hide→revoke/403, UI границы employee/platform. Desktop1440×1000/mobile390×844, horizontal overflow0; synthetic screenshots просмотрены. Это не full browser regression всех функций.
+
+Node22.18.0/Deno2.1.14/Vite6.4.3 local synthetic-ref build: index-CyLbdUHm.js/index-DePv20cJ.css; security10 файлов PASS, deploy-env14/14, production dependency audit0 high/critical. Существующие chunk-size/Browserslist warnings сохранены. Local advisor ERROR0/WARN104 (103 performance,1 public vector), число и типы прежние. Новых remote CI/deploy/production smoke нет.
+
+Диагностика сохранена: первоначально Hono route не имел typed Context, что вызвало одну ошибку c.set; final full check PASS. Первый browser launch не нашёл ожидаемый Playwright binary и остановился до fixtures; установленный локальный Chromium дал23/23. Metadata label projection новой SQL-функции уточнена локально и проверена SQL/browser/CI fixtures; linked DB не менялась.
+
+Final local read-back:46 migrations, synthetic UI Auth users0/business documents0. Очищены4 пользователя и business/membership fixtures двух компаний; одна blocked компания оставлена для JIT FK/immutable audit, ownership listed2/assigned1 и JIT audit сохранены. Прежние local fixtures не изменены. Нет audit purge, реального owner mapping, remote Auth/secrets/env, commit/push/deploy.
+
+Остаётся явно определить настоящих владельцев legacy записей с владельцем проекта; догадки не применяются. Factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome для CRUD — отдельная работа. Далее review local diff/evidence; rollout только после нового разрешения push/deploy: backup→migration46→backend→frontend→smoke. G1/R-029 Partial, production этой работой не изменён.
+
+Дополнительный script lint выявил2 старых process-global diagnostic; explicit node:process import исправил их. Final lint и PGlite75/75 PASS.
+
+Files: frontend/src/features/security/{api/securityApi.ts,components/{MfaPanel.tsx,SupportAccessPanel.tsx,OwnershipPanel.tsx,useSecurityPanel.ts},pages/SecurityPage.tsx,__tests__/{security.test.tsx,apiErrorCode.test.ts}}; frontend/src/{App.tsx,app/{router.tsx,i18n.ts,securityTranslations.ts},features/admin/components/AdminLayout.tsx,shared/lib/apiClient.ts,styles/globals.css}; supabase/functions/server/{index.ts,routes/{ownership{,.test}.ts,support-access.ts}}; supabase/migrations/20261230025626_ownership_review.sql; supabase/tests/{database/ownership_review.test.sql,integration/jit_ownership_ui.test.mjs}; scripts/test-resource-authorization.mjs; .github/workflows/ci.yml; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語.
+
+Evidence: /tmp/ai-concierge-jit-ui-20261230/{frontend-verified,backend-full,backend-check-final,pgtap-verified,pglite,browser-final,build-verified,security-build-verified,deploy-env,audit}.log; jit-{desktop,mobile}.png; advisors.json. No secrets recorded.
+
 # Журнал разработки — AI Business Concierge
 
 ## 2026-12-30 — G1-07 и backend typecheck выпущены в production

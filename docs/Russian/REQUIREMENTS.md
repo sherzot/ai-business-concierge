@@ -12,7 +12,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. Остаются JIT/MFA UI/full browser acceptance, legacy ownership, historical retention и atomic human actor/outcome design; finance sources/models/ledger и immutable snapshots отсутствуют. Весь G1 gate не закрыт. Далее review UI/ownership/audit acceptance, новый implementation scope требует отдельного одобрения. |
+| R-029 | Security & permission design | Partial — G1-01..07 deployed; JIT/MFA/ownership UI local only | Локальные TOTP/step-up, JIT request/approval/revoke и явная проверка unowned ресурсов; browser23/23, frontend183/183, backend251/251, pgTAP194/194. Production baseline45 migrations/bright-api79; текущая работа локальная. Реальный owner mapping, recovery, retention и общий atomic actor/outcome остаются. |
 | R-030 | Landing UX 3.0 | Planned | Честное интерактивное role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Внутренняя замена и отдельно согласованный полный вывод активных зависимостей |
 
@@ -85,7 +85,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | ID | Требование | Описание | Модуль |
 |----|------------|----------|--------|
 | R-011 | SSO / OAuth | Вход через Google, Microsoft | Auth |
-| R-012 | 2FA | Двухфакторная аутентификация | Auth |
+| R-012 | MFA / 2FA | Partial — локальные TOTP enrollment/step-up UI и реальная AAL2 acceptance; recovery/removal факторов и rollout остаются. | Auth |
 | R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Исходящие вебхуки | Отправка событий во внешние системы | Integrations |
 

@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 
 export type ApiOptions = RequestInit & { tenantId?: string };
 
-export type ApiError = Error & { traceId?: string };
+export type ApiError = Error & { traceId?: string; code?: string; status?: number };
 
 export async function apiRequest<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
   const { tenantId, ...fetchOptions } = options;
@@ -33,6 +33,8 @@ export async function apiRequest<T>(endpoint: string, options: ApiOptions = {}):
     const msg = resolveApiErrorMessage(result, response.statusText);
     const err = new Error(msg) as ApiError;
     err.traceId = traceId;
+    err.code = result?.error?.code ?? result?.meta?.errors?.[0]?.code;
+    err.status = response.status;
     throw err;
   }
 

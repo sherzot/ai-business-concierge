@@ -49,6 +49,7 @@ import { EmployeesPage } from "./features/hr/pages/EmployeesPage";
 import { DocsPage } from "./features/docs/pages/DocsPage";
 import { IntegrationsPage } from "./features/integrations/pages/IntegrationsPage";
 import { SettingsPage } from "./features/settings/pages/SettingsPage";
+import { SecurityPage } from "./features/security/pages/SecurityPage";
 import { TenantSettingsPage } from "./features/tenants/pages/TenantSettingsPage";
 import { EmployeeDetailPage } from "./features/hr/pages/EmployeeDetailPage";
 import { AIChat } from "./shared/components/AIChat";
@@ -205,6 +206,8 @@ export default function App() {
       activeModule === "reports" ||
       activeModule === "integrations" ||
       activeModule === "settings";
+    // Security is available to every signed-in user for their own MFA.
+    if (activeModule === "security") return;
     if (!hasAccess && (allowedMain.length > 0 || allowedHr.length > 0)) {
       setActiveModule(canAccessReports ? "dashboard" : allowedMain[0]?.module ?? allowedHr[0]?.module ?? "inbox");
     }
@@ -276,6 +279,8 @@ export default function App() {
         return <IntegrationsPage tenant={tenant} />;
       case "settings":
         return <SettingsPage tenant={tenant} />;
+      case "security":
+        return <SecurityPage />;
       case "company-profile":
         return <TenantSettingsPage tenant={tenant} />;
       case "notifications":
@@ -428,6 +433,12 @@ export default function App() {
             label={translate("nav.settings")}
             active={activeModule === "settings"}
             onClick={() => setActiveModule("settings")}
+          />
+          <NavItem
+            icon={<Settings size={18} />}
+            label={translate("security.title")}
+            active={activeModule === "security"}
+            onClick={() => setActiveModule("security")}
           />
           <div className="flex items-center gap-3 border-t border-sidebar-border px-3 py-3">
             <div className="relative">

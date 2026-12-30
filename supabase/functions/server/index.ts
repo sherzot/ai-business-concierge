@@ -69,6 +69,7 @@ import {
   platformAudit,
 } from "./services/platform-access.ts";
 import { supportAccessRoutes } from "./routes/support-access.ts";
+import { ownershipRoutes } from "./routes/ownership.ts";
 import { resourceAuthorization } from "./middleware/resource-authorization.ts";
 import { resolveResourceActor, ResourceAccessError, resourceReadFilter, projectEmployeeProfile, employeeProfileColumns, isTenantManager, type ResourceActor, type WorkResource } from "./services/resource-access.ts";
 
@@ -1100,6 +1101,7 @@ const registerRoutes = (prefix: string) => {
   });
 
   app.route(prefix, supportAccessRoutes(supabase));
+  app.route(prefix, ownershipRoutes(supabase));
   app.get(`${prefix}/realtime/access`, async (c) => {
     const ctx = await requireTenant(c);
     if (ctx instanceof Response) return ctx;

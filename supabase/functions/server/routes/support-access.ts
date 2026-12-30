@@ -12,6 +12,7 @@ export function supportAccessRoutes(db: SupabaseClient) {
   const handle =
     (action: SupportAction, payload: (c: Context) => Promise<unknown>) =>
     async (c: Context) => {
+      c.header("Cache-Control", "no-store");
       try {
         const session = await requirePrivilegedSession(
           db,
