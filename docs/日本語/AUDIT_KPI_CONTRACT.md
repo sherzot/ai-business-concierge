@@ -1,5 +1,7 @@
 # Audit/KPI 契約と検出事項
 
+> 2026-12-30 — G1-07 と backend typecheck を production に反映. Production45/bright-api79, smoke45/45 PASS. Cleanup PASS: synthetic Auth users3件、tenants2件を削除し fixture tasks/documents/Inbox/notifications/chunks/memberships/hints は0。metadata-only audit36行は append-only として保持、historical audit は未変更。実 business counts は preflight と一致: tasks3/documents2/Inbox4/notifications15、tenants9（以前の blocked JIT-audit test tenant は維持）。 [STATUS](STATUS.md).
+
 > 2026-12-29 — Full backend typecheck — 既存8件のエラーを解消. Entry points server/index.ts + bright-api/index.ts: PASS; backend tests242/242. [STATUS](STATUS.md).
 
 > 2026-12-29 · VERIFIED local only · main baseline612c94e · migration45. [STATUS](STATUS.md).
@@ -48,7 +50,7 @@ API: calculation_version=g1-07-v1; as_of/generatedAt; source/scope/period/unit a
 
 Audit semantics: source=application + actor_kind=user requires a verified Auth UUID. Database trigger records source=database + actor_kind=unattributed, without inventing a user from owner_id. Application authorized intent, attempted action and post-handler outcome are separate facts; trace links application/request events. Database row change metadata is atomic with that row change, but human attribution is not atomically propagated into every DB transaction. Privileged read audit gates access before handler disclosure; it does not assert bytes were delivered. Existing private JIT row lock/projection/read-audit transaction remains authoritative for JIT.
 
-Rollout (NOT authorized now): finalize retention/actor audit decisions; backup and prior-schema check -> publish frontend version/availability guards (old backend shows unavailable) -> apply migration20261229165113 -> deploy backend -> authenticated smoke and refresh old client tabs. Older cached frontend tabs may contain old fallbacks; explicit refresh/update acceptance is required. A version tag is compatibility metadata, not independent certification of financial facts. Fix forward; never restore raw audit payloads, broad grants or fabricated financial metrics. Historical logs are preserved; no purge/redaction job or retention period was invented.
+Rollout (completed2026-12-30; future releases need their own authorization): finalize retention/actor audit decisions; backup and prior-schema check -> publish frontend version/availability guards (old backend shows unavailable) -> apply migration20261229165113 -> deploy backend -> authenticated smoke and refresh old client tabs. Older cached frontend tabs may contain old fallbacks; explicit refresh/update acceptance is required. A version tag is compatibility metadata, not independent certification of financial facts. Fix forward; never restore raw audit payloads, broad grants or fabricated financial metrics. Historical logs are preserved; no purge/redaction job or retention period was invented.
 
 制限: historical audit/AI/request records は変更・削除していない。Retention/redaction には所有者の方針が必要。人間を特定できない DB mutation は unattributed とし application intent/outcome と関連付けるが、全 CRUD の atomic human actor/outbox は未実装。Read audit は認可された intent で、配信や download 完了の証拠ではない。KPI は paginated live read で immutable/transactional snapshot ではなく、取得中の並行更新の影響がある。Finance ledger/currency/basis、承認済み health model、approval state、completion history、AI execution provenance は未提供。JIT/MFA UI、全体 browser E2E/visual acceptance、legacy ownership review は残る。G1 全体の完了ではない。
 

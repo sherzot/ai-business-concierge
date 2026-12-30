@@ -1,5 +1,26 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-30 — G1-07 и backend typecheck выпущены в production
+
+Одобренный владельцем push/deploy/smoke завершён. Ранее production44 migrations/bright-api78, G1-07/typecheck локально. PR #16 объединён:3e7dfd996c0f84e080a226deaa01ccc0ea8d97ec. Сначала frontend provenance guards, затем migration20261229165113 и backend. Сейчас45 migrations, bright-api79 ACTIVE; старые local-only/pending записи исторические.
+
+GitHub: [PR16](https://github.com/sherzot/ai-business-concierge/pull/16), source c79e5d5 + Hono pin c03b7bd, main release3e7dfd9. PR CI [52662876839](https://github.com/sherzot/ai-business-concierge/actions/runs/52662876839) and main CI [52663235099](https://github.com/sherzot/ai-business-concierge/actions/runs/52663235099) SUCCESS: full backend typecheck0, Deno242/242, frontend164/164, quality/deploy-env/audit/build/security gates. No gate bypass. Initial CI52576593044 failed119 JSON type diagnostics because unversioned npm:hono selected Hono5.0.6 rather than locally tested4.13.3; all tracked imports now pin4.13.3, green fresh CI verifies the exact source.
+
+Netlify production [6b346c948caa54d63e8475da](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b346c948caa54d63e8475da) ready/published2026-12-30T02:30:11Z, commit3e7dfd9, build29s, secrets scan87593 files/no matches. Live /, /dashboard, /dashboard/reports, /dashboard/analytics and /assets/index-3pxxUwtH.js HTTP200; production ref, g1-07-v1 guard, CSP/HSTS and no secret key in bundle verified. Later documentation-only commits do not change the application artifact.
+
+Backup: private schema/data snapshots and previous v78 source in /tmp/ai-concierge-g1-07-release-20261229; pre-deploy files refreshed before mutation, manifest hashes retained. Dump emitted existing collation-version and data-only circular-FK restore warnings; schema and data were both retained, no restore rehearsal claimed. Function download first lacked a workdir; directory created and download completed before release. Schema history exact44 ->45, no seed/role/provider/Telegram changes. Supabase verify_jwt=false preserved for bright-api’s own auth boundary.
+
+Production security advisor: ERROR0, WARN3, INFO16. Follow-up references: [public extension](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [outdated extension versions](https://supabase.com/docs/guides/database/database-linter?lint=0022_extension_versions_outdated), [leaked password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). No automatic extension/paid-plan or policy changes. INFO no-policy entries include deliberately server-only private/audit tables; browser audit SELECT/INSERT and service audit UPDATE/DELETE/TRUNCATE read-back are false.
+
+Production authenticated smoke45/45 PASS: native/foreign/platform scope, resource ACL, task/Inbox/document counts, unavailable finance/health/approval/trends, membership scope, проверенный actor/server trace независимо от spoof header, stored payload redaction, path/IP/UA minimization, запрет service audit UPDATE, metadata audit viewer, закрытый risk-scan, real WebSocket с5 metadata полями, real TOTP/AAL2 и KB create HTTP201/delete. Health200, unauthenticated tasks/realtime/admin401. Это не full browser visual/E2E или live AI provider acceptance.
+
+Cleanup PASS:3 synthetic Auth users,2 tenants; fixture tasks/documents/Inbox/notifications/chunks/memberships/hints0.36 metadata-only audit rows сохранены append-only, historical audit не изменён. Реальные counts равны preflight: tasks3/documents2/Inbox4/notifications15, tenants9 (старый blocked JIT-audit test tenant без изменений).
+
+Остаются JIT/MFA UI/full browser acceptance, legacy ownership, historical retention и atomic human actor/outcome design; finance sources/models/ledger и immutable snapshots отсутствуют. Весь G1 gate не закрыт. Далее review UI/ownership/audit acceptance, новый implementation scope требует отдельного одобрения.
+
+Files: approved69-file release in PR16 +11 Hono import pins and four-language closeout; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,AUDIT_KPI_CONTRACT}.md and English/Russian/日本語. Evidence: /tmp/ai-concierge-g1-07-release-20261229/{production-migration,production-backend,production-smoke}.log; frontend-smoke.json, smoke-proof.json, backup manifests; metadata/cleanup SQL read-back verified separately. Original duplicate files, diagrams and supabase/.branches preserved.
+
+
 ## 2026-12-29 — Release CI — исправлен Hono major drift
 
 CI52576593044 остановился с119 JSON-body diagnostic: npm:hono без версии получил Hono5.0.6 вместо локально проверенного4.13.3. Все tracked Hono imports закреплены на npm:hono@4.13.3. Локально full check0, Deno242/242 и quality47 PASS. Это фиксация проверенного runtime, не миграция на Hono5. Production44/v78, schema/data и v78 source backups готовы; deploy ждёт green CI.

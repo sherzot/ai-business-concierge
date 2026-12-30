@@ -11,8 +11,8 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-025 | Digital Workplace editors | Planned | Версии/ACL/согласование документов, безопасные таблицы, экспорт/workflow |
 | R-026 | Finance A | Planned | Реальные операции, AR/AP, бюджет, сверка/бухгалтерская интеграция |
 | R-027 | ERP B / Payroll | Planned | Сбалансированный ledger, закрытый payroll, независимое одобрение, проверка правил страны |
-| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | Локальные G1-07 fixes/tests/docs завершены; rollout не одобрен. JIT/MFA UI, browser acceptance, legacy ownership, historical retention и atomic actor/outcome audit — следующий отдельный scope. |
+| R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. Остаются JIT/MFA UI/full browser acceptance, legacy ownership, historical retention и atomic human actor/outcome design; finance sources/models/ledger и immutable snapshots отсутствуют. Весь G1 gate не закрыт. Далее review UI/ownership/audit acceptance, новый implementation scope требует отдельного одобрения. |
 | R-030 | Landing UX 3.0 | Planned | Честное интерактивное role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Внутренняя замена и отдельно согласованный полный вывод активных зависимостей |
 
@@ -69,7 +69,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 | R-021 | AI Документовед binary output | Production / authenticated acceptance green; real PDF/DOCX, embedded Noto Sans JP, O(n) PDF wrap, binary-before-DB publish, private immutable Storage, lease/CAS, restrictive RLS и 60s signed URL работают. Authenticated DOCX/PDF downloads green; direct Storage `400`, cross-tenant `404`, delete `200`, authoritative residue 0/0/0 и final fixture 0/0/0/0/0. Smart CDN invalidation может занять до 60 секунд | Docs |
 | R-022 | Polishing preview AI Документолога | Partial; tenant-scoped endpoint, current-draft input, untrusted-data prompt, full-body timeout, atomic quota, stale-draft protection, viewport scrolling, scoped cache и four-locale UX local/CI green; frontend в production, staging 37/37 и `bright-api` v11. Real-provider smoke возвращает `503 AI_UNAVAILABLE`, потому что в staging нет `ANTHROPIC_API_KEY`; остаются secret setup и production backend rollout | Docs |
 | R-003 | Биллинг/Платежи | Подписка, планы, история платежей | Новый |
-| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-004 | Audit log | Partial — G1-07 deployed | Metadata-only new writes, canonical application actor, append-only/strict intent-read audit verified production; historical retention and atomic human actor/outcome remain. |
 | R-005 | Экспорт/Импорт | Excel, CSV экспорт; массовый импорт | Reports, Tasks |
 
 ### 2.2 Средний приоритет
@@ -86,7 +86,7 @@ AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудн
 |----|------------|----------|--------|
 | R-011 | SSO / OAuth | Вход через Google, Microsoft | Auth |
 | R-012 | 2FA | Двухфакторная аутентификация | Auth |
-| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
+| R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Исходящие вебхуки | Отправка событий во внешние системы | Integrations |
 
 ---

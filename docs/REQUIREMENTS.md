@@ -11,8 +11,8 @@
 | R-025 | Digital Workplace editors | Planned | Docs version/ACL/review, xavfsiz spreadsheet, export va workflow |
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
-| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | G1-07 lokal tuzatishlar/test/docs yakunlandi; rollout tasdiqlanmagan. JIT/MFA UI, browser acceptance, legacy ownership, historical log retention va atomic actor/outcome audit qarorlari keyingi scope. |
+| R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. Qolgan: JIT/MFA UI va full browser acceptance, legacy ownership review, historical log retention va atomic human actor/outcome modeli; moliyaviy ledger/model/source hamda immutable snapshots hali yo‘q. G1 gate to‘liq yopildi deyilmaydi. Birinchi keyingi action — shu UI/ownership/audit follow-up acceptance matritsasini review qilish; yangi implementation scope alohida tasdiq bilan. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 
@@ -29,7 +29,7 @@
 |---|---|---|
 | Supabase Auth | Done | Email/password, reset va setup oqimlari |
 | Multi-tenant va RBAC | Done | Tenant membership, role guards va tenant switcher |
-| Reports | Partial — local source truth verified | Current operational counts/provenance; unavailable finance/health/trends are not substituted with demo values. No immutable report history yet. |
+| Reports | Partial — source truth guard deployed | Current operational counts/provenance; unavailable finance/health/trends stay unavailable. Immutable report history remains planned. |
 | Inbox | Partial | UI/API mavjud; real Resend delivery qayta tasdiqlanishi kerak |
 | Tasks | Done | Board/list CRUD, Realtime, assignment notification va acknowledge |
 | HR employee management | Done | Employee profile/invite/status oqimlari |
@@ -57,7 +57,7 @@
 | R-021 | AI Hujjatchi binary output | Production / authenticated acceptance green | Real PDF/DOCX, embedded Noto Sans JP, O(n) PDF wrap, binary-before-DB publish, private immutable Storage, lease/CAS, restrictive RLS va 60s signed URL productionda. Authenticated DOCX/PDF download green; direct Storage `400`, cross-tenant `404`, delete `200`, authoritative residue 0/0/0 va final fixture 0/0/0/0/0. Smart CDN invalidatsiyasi 60 soniyagacha tarqalishi mumkin |
 | R-022 | AI Hujjatchi polishing preview | Partial | Tenant-scoped endpoint, current-draft input, untrusted-data prompt, full-body timeout, atomic quota, stale-draft himoyasi, viewport scroll, scoped cache va 4-locale UX local/CI green; frontend productionda, staging 37/37 va `bright-api` v11. Stagingda `ANTHROPIC_API_KEY` yo'qligi sabab real-provider smoke `503 AI_UNAVAILABLE`; secret o'rnatish va production backend rollout qolgan |
 | R-003 | Billing/To'lovlar | Planned | Click/Payme, subscription lifecycle va idempotency |
-| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-004 | Audit log | Partial — G1-07 deployed | Metadata-only new writes, canonical application actor, append-only/strict intent-read audit verified production; historical retention and atomic human actor/outcome remain. |
 | R-005 | Export/Import | Planned | Reports/Tasks CSV/Excel va bulk import |
 
 ### O'rta prioritet
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | R-011 | SSO/OAuth | Planned | Google/Microsoft |
 | R-012 | 2FA | Planned | Auth hardening |
-| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
+| R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Outbound webhooks | Planned | Tashqi tizimlarga event yuborish |
 
 ## Talab qo'shish qoidasi

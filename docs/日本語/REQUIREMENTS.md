@@ -11,8 +11,8 @@
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
 | R-026 | Finance A | Planned | 実取引、債権債務、予算、照合/会計連携 |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
-| R-028 | Verified reports & decisions | Partial — local data-truth guard | Operational KPI provenance/nullable availability verified locally; finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — deployed G1-01/02/03/04/05/06; G1-07 local only | G1-07 ローカル fixes/tests/docs 完了、rollout は未承認。JIT/MFA UI、browser acceptance、legacy ownership、historical retention、atomic actor/outcome audit は次の別 scope。 |
+| R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-029 | Security & permission design | Partial — G1-01/02/03/04/05/06/07 deployed | Production45 migrations, bright-api79; authenticated audit/KPI/MFA/WS smoke45/45 PASS. 残項目: JIT/MFA UI/full browser acceptance、legacy ownership、historical retention、atomic human actor/outcome design。Finance sources/models/ledger と immutable snapshots は未提供。G1 全体の完了ではない。次は UI/ownership/audit acceptance review。追加実装 scope は別途承認が必要。 |
 | R-030 | Landing UX 3.0 | Planned | 合成データの正確なrole demo・native onboarding |
 | R-031 | Telegram sunset | Planned | 内製代替と別途承認された全active依存廃止 |
 
@@ -69,7 +69,7 @@
 | R-021 | AI書類メーカーbinary output | Production / authenticated acceptance green。実PDF/DOCX、embedded Noto Sans JP、O(n) PDF wrap、binary-before-DB publish、private immutable Storage、lease/CAS、restrictive RLS、60s signed URLは稼働中。Authenticated DOCX/PDF downloadsはgreen、direct Storage `400`、cross-tenant `404`、delete `200`、authoritative residue 0/0/0、final fixture 0/0/0/0/0。Smart CDN invalidationには最大60秒かかり得る | Docs |
 | R-022 | AI文書作成polishing preview | Partial。Tenant-scoped endpoint、current-draft input、untrusted-data prompt、full-body timeout、atomic quota、stale-draft protection、viewport scrolling、scoped cache、4-locale UXはlocal/CI green。Frontendはproduction、stagingは37/37・`bright-api` v11。Stagingに`ANTHROPIC_API_KEY`がなくreal-provider smokeは`503 AI_UNAVAILABLE`。Secret設定とproduction backend rolloutが残る | Docs |
 | R-003 | 課金/支払い | サブスクリプション、プラン、支払い履歴 | 新規 |
-| R-004 | Audit log | Partial — local G1-07 hardening | Metadata-only new writes, canonical application actor, append-only DB audit and mandatory privileged intent/read audit; historical retention and atomic actor/outcome gap remain. [Contract](AUDIT_KPI_CONTRACT.md). |
+| R-004 | Audit log | Partial — G1-07 deployed | Metadata-only new writes, canonical application actor, append-only/strict intent-read audit verified production; historical retention and atomic human actor/outcome remain. |
 | R-005 | エクスポート/インポート | Excel、CSVエクスポート、一括インポート | Reports、Tasks |
 
 ### 2.2 中優先度
@@ -86,7 +86,7 @@
 |----|------|------|----------|
 | R-011 | SSO / OAuth | Google、Microsoftログイン | Auth |
 | R-012 | 2FA | 二要素認証 | Auth |
-| R-013 | Advanced analytics | Partial — local provenance verified | ACL-scoped current counts and membership semantics; missing finance/health/completion history unavailable, no invented trends. Immutable snapshots/drilldown remain planned. |
+| R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Webhook送信 | 外部システムへのイベント送信 | Integrations |
 
 ---

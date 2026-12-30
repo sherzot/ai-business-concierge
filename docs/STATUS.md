@@ -1,5 +1,26 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-30 — G1-07 va backend typecheck productionga chiqarildi
+
+Owner push/deploy/smoke ruxsati bajarildi. Oldin production44 migrations/bright-api78 edi; G1-07 va typecheck lokalda tayyor edi. PR #16 main’ga 3e7dfd996c0f84e080a226deaa01ccc0ea8d97ec bilan merge qilindi. Frontend provenance guard avval, keyin 20261229165113 audit migration va backend chiqarildi. Production hozir45 migrations, bright-api79 ACTIVE; eski local-only/pending qaydlar tarixiy.
+
+GitHub: [PR16](https://github.com/sherzot/ai-business-concierge/pull/16), source c79e5d5 + Hono pin c03b7bd, main release3e7dfd9. PR CI [52662876839](https://github.com/sherzot/ai-business-concierge/actions/runs/52662876839) and main CI [52663235099](https://github.com/sherzot/ai-business-concierge/actions/runs/52663235099) SUCCESS: full backend typecheck0, Deno242/242, frontend164/164, quality/deploy-env/audit/build/security gates. No gate bypass. Initial CI52576593044 failed119 JSON type diagnostics because unversioned npm:hono selected Hono5.0.6 rather than locally tested4.13.3; all tracked imports now pin4.13.3, green fresh CI verifies the exact source.
+
+Netlify production [6b346c948caa54d63e8475da](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b346c948caa54d63e8475da) ready/published2026-12-30T02:30:11Z, commit3e7dfd9, build29s, secrets scan87593 files/no matches. Live /, /dashboard, /dashboard/reports, /dashboard/analytics and /assets/index-3pxxUwtH.js HTTP200; production ref, g1-07-v1 guard, CSP/HSTS and no secret key in bundle verified. Later documentation-only commits do not change the application artifact.
+
+Backup: private schema/data snapshots and previous v78 source in /tmp/ai-concierge-g1-07-release-20261229; pre-deploy files refreshed before mutation, manifest hashes retained. Dump emitted existing collation-version and data-only circular-FK restore warnings; schema and data were both retained, no restore rehearsal claimed. Function download first lacked a workdir; directory created and download completed before release. Schema history exact44 ->45, no seed/role/provider/Telegram changes. Supabase verify_jwt=false preserved for bright-api’s own auth boundary.
+
+Production security advisor: ERROR0, WARN3, INFO16. Follow-up references: [public extension](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [outdated extension versions](https://supabase.com/docs/guides/database/database-linter?lint=0022_extension_versions_outdated), [leaked password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). No automatic extension/paid-plan or policy changes. INFO no-policy entries include deliberately server-only private/audit tables; browser audit SELECT/INSERT and service audit UPDATE/DELETE/TRUNCATE read-back are false.
+
+Production authenticated smoke45/45 PASS: native/foreign/platform scope, resource ACL, task/Inbox/document counts, unavailable finance/health/approval/trends, membership scope, spoof headerdan mustaqil actor/server trace, stored payload redaction, request path/IP/UA minimization, service audit UPDATE deny, audit metadata viewer, yopiq risk-scan, minimal5-field real WebSocket, real TOTP/AAL2 va KB create HTTP201/delete. Health200; authsiz tasks/realtime/admin401. Bu full browser visual/E2E yoki live AI provider acceptance emas.
+
+Tozalash PASS:3 synthetic Auth user,2 tenant, tasks/documents/Inbox/notifications/chunks/memberships va hint qoldig‘i0.36 metadata-only audit row ataylab append-only sifatida saqlandi; historical auditga tegilmadi. Yakuniy haqiqiy business counts preflight bilan teng: tasks3/documents2/Inbox4/notifications15, tenants9 (oldingi JIT audit uchun saqlangan blocked test tenant o‘zgarmadi).
+
+Qolgan: JIT/MFA UI va full browser acceptance, legacy ownership review, historical log retention va atomic human actor/outcome modeli; moliyaviy ledger/model/source hamda immutable snapshots hali yo‘q. G1 gate to‘liq yopildi deyilmaydi. Birinchi keyingi action — shu UI/ownership/audit follow-up acceptance matritsasini review qilish; yangi implementation scope alohida tasdiq bilan.
+
+Files: approved69-file release in PR16 +11 Hono import pins and four-language closeout; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,AUDIT_KPI_CONTRACT}.md and English/Russian/日本語. Evidence: /tmp/ai-concierge-g1-07-release-20261229/{production-migration,production-backend,production-smoke}.log; frontend-smoke.json, smoke-proof.json, backup manifests; metadata/cleanup SQL read-back verified separately. Original duplicate files, diagrams and supabase/.branches preserved.
+
+
 ## 2026-12-29 — Release CI — Hono major drift tuzatildi
 
 CI52576593044 full typecheck’da119 JSON body diagnostic bilan to‘xtadi: versiyasiz npm:hono yangi Hono5.0.6 ni olgan, lokal tekshirilgan graph esa4.13.3 edi. Barcha tracked Hono importlari npm:hono@4.13.3 ga mahkamlandi. Lokal full entrypoint check0, Deno242/242 va quality47 PASS. Bu Hono5 migratsiyasi emas, tekshirilgan runtime’ni takrorlanadigan qilish. Production hali44/v78; backup schema/data va v78 source olindi. CI qayta tekshirilmaguncha deploy yo‘q.

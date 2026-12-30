@@ -1,5 +1,26 @@
 # 開発ログ — AI Business Concierge
 
+## 2026-12-30 — G1-07 と backend typecheck を production に反映
+
+所有者承認済み push/deploy/smoke を完了。以前は production44 migrations/bright-api78、G1-07/typecheck はローカル。PR #16 を3e7dfd996c0f84e080a226deaa01ccc0ea8d97ecで統合。Frontend provenance guard を先に公開し、migration20261229165113、backend の順に反映。現在45 migrations、bright-api79 ACTIVE。以前の local-only/pending 記録は履歴。
+
+GitHub: [PR16](https://github.com/sherzot/ai-business-concierge/pull/16), source c79e5d5 + Hono pin c03b7bd, main release3e7dfd9. PR CI [52662876839](https://github.com/sherzot/ai-business-concierge/actions/runs/52662876839) and main CI [52663235099](https://github.com/sherzot/ai-business-concierge/actions/runs/52663235099) SUCCESS: full backend typecheck0, Deno242/242, frontend164/164, quality/deploy-env/audit/build/security gates. No gate bypass. Initial CI52576593044 failed119 JSON type diagnostics because unversioned npm:hono selected Hono5.0.6 rather than locally tested4.13.3; all tracked imports now pin4.13.3, green fresh CI verifies the exact source.
+
+Netlify production [6b346c948caa54d63e8475da](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b346c948caa54d63e8475da) ready/published2026-12-30T02:30:11Z, commit3e7dfd9, build29s, secrets scan87593 files/no matches. Live /, /dashboard, /dashboard/reports, /dashboard/analytics and /assets/index-3pxxUwtH.js HTTP200; production ref, g1-07-v1 guard, CSP/HSTS and no secret key in bundle verified. Later documentation-only commits do not change the application artifact.
+
+Backup: private schema/data snapshots and previous v78 source in /tmp/ai-concierge-g1-07-release-20261229; pre-deploy files refreshed before mutation, manifest hashes retained. Dump emitted existing collation-version and data-only circular-FK restore warnings; schema and data were both retained, no restore rehearsal claimed. Function download first lacked a workdir; directory created and download completed before release. Schema history exact44 ->45, no seed/role/provider/Telegram changes. Supabase verify_jwt=false preserved for bright-api’s own auth boundary.
+
+Production security advisor: ERROR0, WARN3, INFO16. Follow-up references: [public extension](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [outdated extension versions](https://supabase.com/docs/guides/database/database-linter?lint=0022_extension_versions_outdated), [leaked password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). No automatic extension/paid-plan or policy changes. INFO no-policy entries include deliberately server-only private/audit tables; browser audit SELECT/INSERT and service audit UPDATE/DELETE/TRUNCATE read-back are false.
+
+Production authenticated smoke45/45 PASS: native/foreign/platform scope、resource ACL、task/Inbox/document counts、未提供 finance/health/approval/trends、membership scope、spoof header に依存しない actor/server trace、stored payload redaction、path/IP/UA minimization、service audit UPDATE 拒否、metadata audit viewer、閉じた risk-scan、5 metadata field の real WebSocket、real TOTP/AAL2 と KB create HTTP201/delete。Health200、未認証 tasks/realtime/admin401。Full browser visual/E2E や live AI provider acceptance ではない。
+
+Cleanup PASS: synthetic Auth users3件、tenants2件を削除し fixture tasks/documents/Inbox/notifications/chunks/memberships/hints は0。metadata-only audit36行は append-only として保持、historical audit は未変更。実 business counts は preflight と一致: tasks3/documents2/Inbox4/notifications15、tenants9（以前の blocked JIT-audit test tenant は維持）。
+
+残項目: JIT/MFA UI/full browser acceptance、legacy ownership、historical retention、atomic human actor/outcome design。Finance sources/models/ledger と immutable snapshots は未提供。G1 全体の完了ではない。次は UI/ownership/audit acceptance review。追加実装 scope は別途承認が必要。
+
+Files: approved69-file release in PR16 +11 Hono import pins and four-language closeout; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,AUDIT_KPI_CONTRACT}.md and English/Russian/日本語. Evidence: /tmp/ai-concierge-g1-07-release-20261229/{production-migration,production-backend,production-smoke}.log; frontend-smoke.json, smoke-proof.json, backup manifests; metadata/cleanup SQL read-back verified separately. Original duplicate files, diagrams and supabase/.branches preserved.
+
+
 ## 2026-12-29 — Release CI — Hono major drift 修正
 
 CI52576593044 で JSON-body diagnostic119件。バージョン未固定 npm:hono が Hono5.0.6 を取得し、ローカル検証の4.13.3と不一致。Tracked Hono imports を npm:hono@4.13.3 に固定。ローカル full check0、Deno242/242、quality47 PASS。Hono5移行ではなく検証済み runtime の固定。Production44/v78、schema/data と v78 source backup 済み。Green CI まで deploy しない。
