@@ -1,5 +1,21 @@
 ## 2026-12-30 — 口座と UZS 開始残高を production 公開
 
+## 2026-12-31 JST — 訂正・取消を production 公開、ローカルデータ完了
+
+承認済 release 完了。[PR21](https://github.com/sherzot/ai-business-concierge/pull/21)、source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81。訂正・取消は production 公開済。この証拠は以前の PENDING/local-only rollout 記録を更新する。各テーブル5件の synthetic dataset はローカル限定。
+
+Production Auth/API/MFA・4言語 mobile browser57/57、artifact/public smoke14/14 PASS。native4 role 許可/6拒否、他 tenant/platform/browser RPC 拒否、実 fresh TOTP、自己承認拒否、並列 checker で effect1件。correction は当初2500.50を保持し effective1800.25、reversal は null/frozen、二重取消拒否、後続独立 correction で実際の0.00を承認。retry 重複なし、original/effective UI 分離、overflow/runtime errors0、全 browser Supabase host は production のみ。archive 履歴と role revoke 拒否維持。provider/legacy 全体や全 browser mutation の回帰検証とはしない。
+
+新 synthetic Auth10人/membership を削除、fixture notifications/Realtime hints0。secondary tenant 削除。不変履歴として blocked primary1件に accounts5/initial1/proposals4/effects3/metadata audit44 を保持。以前の fixture は保持。original/effect-link/maker-checker/redaction 違反0、local-demo tenants/templates0。Tasks3/documents2/Inbox4、tenants12→13 は blocked fixture のみ。Notifications baseline18/後続 snapshot19。同時刻に実 tenant の task_assigned が発生し、fixture 外であることを metadata で確認し保持。cleanup のため実業務イベントを削除しない。実 pilot 残高なし。
+
+Runtime: Supabase48 migrations (only20261230224758 applied, no seeds/roles), bright-api83 ACTIVE, verify_jwt=false retained with verified Auth boundary; source SHA256294f24c409aed9087b50949ee512bfc477e35d3afccb252c9b1e6920e4eb53c8. New private2 tables RLS+FORCE, browser/service direct DML=false, service RPC=true/browser RPC=false. Backend health200/anonymous correction401. Netlify6b358f1fb27f4bbfb790a901 ready, commitd0539c04, published2026-12-30T23:09:59.655Z,38s, assets index-CZkF4xkl.js/index-CN--z_ox.css. [PR CI52858954030](https://github.com/sherzot/ai-business-concierge/actions/runs/52858954030) and [main CI52859294846](https://github.com/sherzot/ai-business-concierge/actions/runs/52859294846) SUCCESS: backend308/frontend273/types0/PGlite47+75/seed guards2/deploy-env14/build/security/production audit0 high-critical. ws8.23.4 lock-only patch verified; [buffer advisory](https://github.com/advisories/GHSA-rx28-c24h-x234), [frame advisory](https://github.com/advisories/GHSA-w7p6-25gg-jppr). Fresh48 replay/pgTAP310, protected scoped business backup/restore PASS; not full Auth/Storage DR. Existing chunk/dynamic-import/Browserslist warnings retained.
+
+Security advisors: ERROR0/WARN3/INFO1 grouped default-deny private RLS notice. Existing [public vector](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [extension versions](https://supabase.com/docs/guides/database/database-linter?lint=0022_extension_versions_outdated), [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) remain separately scoped. No provider/env/secret/Telegram change. R-026 Partial — deployed accounts/UZS opening correction/reversal, not full Finance A.
+
+Evidence: /tmp/ai-concierge-corrections-release/{pr-ci,main-ci,production-migration,production-backend,production-smoke,artifact-smoke,seed-final,seed-idempotent,seed-guards-final,pgtap-final,restore-summary}.log; {release,live,artifact,restore}-proof.json; screenshots; protected backup and previous-backend. Newly created DB-only scratch stopped with volume retained; original local stack/Vite kept. Source release45 paths; closeout docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,ARCHITECTURE}.md + English/Russian/日本語 (28 paths). ROADMAP unchanged; original15 owner paths and branches preserved. No secrets or real private payloads in Git/docs/logs.
+
+Owner は production Accounts → freeze → correction/reversal → 独立 MFA review を確認。次は実 pilot 日付・根拠・checker/professional acceptance。FX/transactions/import/ledger/payroll/full Auth+Storage DR は別 scope。
+
 ## 2026-12-31 JST — 開始残高の訂正・取消とローカル業務テストデータ
 
 Owner は実装・テスト・文書更新と GitHub push/production deploy/smoke を承認。Baseline main79c01ae は freeze/archive のみで連結訂正は未実装だった。凍結した UZS 口座に根拠参照・理由を付け correction/reversal を直接 submitted で申請し、別 draft は作らない。申請者は取下げ可能。別の leader/company_admin が却下、または sourceVerified=true と直近300s TOTP/AAL2 で承認する。申請者と元口座作成者は、role/session を変えても自己承認できない。

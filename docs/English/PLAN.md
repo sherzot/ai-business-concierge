@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] Record release CI/production smoke, then owner UI review and actual pilot date/evidence/checker/professional acceptance. FX openings, transactions/import/ledger/payroll and full Auth/Storage DR remain separate.
+- [ ] Owner reviews production Accounts → freeze → correction/reversal → independent MFA review. Next actual pilot date/evidence/checker/professional acceptance. FX openings/transactions/import/ledger/payroll/full Auth+Storage DR remain separately scoped.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.

@@ -1,5 +1,13 @@
 # FA-01 — Finance A scope and accounting policy review
 
+## 2026-12-31 JST — Correction/reversal deployed; local dataset complete
+
+Owner authorization completed: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Previously local-only correction/reversal is now live. This evidence supersedes earlier PENDING/local-only rollout qualifiers. The five-per-table synthetic dataset stays local.
+
+Production48 migrations/bright-api83/Netlify6b358f1fb27f4bbfb790a901. PR21, CI308+273, production57+14 PASS. [STATUS](STATUS.md).
+
+Owner reviews production Accounts → freeze → correction/reversal → independent MFA review. Next actual pilot date/evidence/checker/professional acceptance. FX openings/transactions/import/ledger/payroll/full Auth+Storage DR remain separately scoped.
+
 ## 2026-12-31 JST — Opening correction/reversal and synthetic local business dataset
 
 Owner authorized implementation/tests/docs and GitHub push/production deploy/smoke. Baseline main79c01ae previously supported freeze/archive but no linked correction. A frozen UZS account now accepts a source reference and reason with a correction or reversal proposal, submitted directly without a separate draft step. Its maker may withdraw; a different leader/company_admin rejects or approves with sourceVerified=true and fresh300s TOTP/AAL2. Neither the proposal maker nor original account creator may approve, even after changing role/session.

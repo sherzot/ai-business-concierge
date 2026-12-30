@@ -1,5 +1,13 @@
 # Finance A — hisoblar va boshlang‘ich qoldiqlar rejasi
 
+## 2026-12-31 JST — Tuzatish/reversal productionda; lokal dataset yakunlandi
+
+Owner ruxsati bajarildi: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Oldin bu oqim faqat lokalda edi, endi productionda. Quyidagi dalillar oldingi PENDING/local-only rollout qaydlarini almashtiradi; synthetic5-per-table dataset esa faqat lokalda qoldi.
+
+Production48 migrations/bright-api83/Netlify6b358f1fb27f4bbfb790a901. PR21, CI308+273, production57+14 PASS. [STATUS](STATUS.md).
+
+Owner production Hisoblar → freeze → correction/reversal → mustaqil MFA review oqimini ko‘rib chiqadi. Keyin haqiqiy pilot sana, dalil, checker shaxsi va professional acceptance. FX opening/transactions/import/ledger/payroll/full Auth+Storage DR alohida scope.
+
 ### Lokal demo datasetni qayta yaratish
 
 Faqat mavjud izolyatsiyalangan `g1-auth-acceptance-20261229` stack uchun:

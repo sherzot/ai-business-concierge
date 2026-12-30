@@ -1,5 +1,13 @@
 # FA-01 — scope Finance A и проект учётной политики
 
+## 2026-12-31 JST — Исправление/сторно в production; локальные данные готовы
+
+Разрешённый release завершён: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Исправление/сторно теперь в production. Эти данные заменяют прежние PENDING/local-only отметки rollout; synthetic dataset по5 записей/таблицу остаётся только локально.
+
+Production48 migrations/bright-api83/Netlify6b358f1fb27f4bbfb790a901. PR21, CI308+273, production57+14 PASS. [STATUS](STATUS.md).
+
+Owner review production Accounts → freeze → correction/reversal → независимая MFA проверка. Далее реальные pilot дата/источник/checker/professional acceptance. FX/transactions/import/ledger/payroll/full Auth+Storage DR отдельно.
+
 ## 2026-12-31 JST — Исправление/сторно начальных остатков и локальные тестовые данные
 
 Владелец разрешил реализацию, тесты, документацию, push и production deploy со smoke. Baseline main79c01ae поддерживал freeze/archive, но не связанное исправление. Для замороженного UZS счёта создаётся заявка correction/reversal с источником и причиной, сразу submitted, без отдельного draft. Автор может отозвать; другой leader/company_admin отклоняет либо подтверждает с sourceVerified=true и свежей300s TOTP/AAL2. Автор заявки и создатель исходного счёта не могут утвердить её даже после смены роли/session.

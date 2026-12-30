@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] Записать CI/production smoke, затем owner review UI и реальные pilot дата/источники/checker/professional acceptance. FX openings, transactions/import/ledger/payroll и full Auth/Storage DR отдельно.
+- [ ] Owner review production Accounts → freeze → correction/reversal → независимая MFA проверка. Далее реальные pilot дата/источник/checker/professional acceptance. FX/transactions/import/ledger/payroll/full Auth+Storage DR отдельно.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.
