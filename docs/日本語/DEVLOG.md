@@ -1,3 +1,19 @@
+## 2026-12-30 — CBU/Finance — production リリース完了
+
+以前は estimator/Finance UI のローカル検証済み、production は v80 でした。Owner の push/deploy/smoke 承認に基づき PR19 を merge し、backend/frontend を production に公開しました。以下が今回確認した production の証拠です。
+
+Release: [PR #19](https://github.com/sherzot/ai-business-concierge/pull/19), release commit `2ed55b0c9eda91bbeb9e22740f8f88cc4885f96f`, main merge `775c0c737ff350ff5aaf7b7f22a93078d4e8b9dd`. [Production](https://ai-business-concierge1.netlify.app): Netlify `6b3503b2c9e9b9a8faf17266`, ready/published 2026-12-30T13:14:55.914Z; `index-C1TQwpyr.js` / `index-BKTV8r7i.css`. Supabase bright-api **v81 ACTIVE**, verify_jwt=false (existing application Auth preserved); source SHA256 `7735899564831ec90b199bac403f3378566c1a7138372c2a47eb7394ea709d12`. No migration/env/secret change; migrations46.
+
+CI: [PR run52757082587](https://github.com/sherzot/ai-business-concierge/actions/runs/52757082587) + [main run52757523825](https://github.com/sherzot/ai-business-concierge/actions/runs/52757523825) SUCCESS. Backend285/285, frontend42 files/251/251, focused PGlite75/75, full backend/frontend typecheck0, fmt/lint/build/security12 files PASS, deploy-env14/14, production dependency audit0 high/critical. Existing chunk/dynamic-import/Browserslist warnings remain.
+
+Production smoke: **46/46** Auth/tenant/role/CBU/browser checks, **14/14** artifact/header/health/anonymous checks, **16/16** visual checks across5 mobile variants (UZ light/dark, EN/RU/JA dark). Nine roles; leader/company_admin/accounting/accountant allowed, HR/employee/department_head/super_admin/sub_admin denied. Leader all5 currencies, foreign tenant403, synthetic role revocation403 plus UI output clearing, production-only Supabase browser requests; runtime errors0/overflow0. Visual harness retained its old “Local” log label; actual URL/project and proof are production. No application regression failure in this production run.
+
+Cleanup:10 synthetic Auth users/4 tenants removed; independent SQL confirmed synthetic users/tenants/memberships/tasks/documents/notifications/Realtime hints all0. Business counts remain tenants10/tasks3/documents2/Inbox4/notifications18. Immutable finance audit24 rows retained, verified actor/source true, forbidden amount/rate/body payload rows0. No historical audit deletion.
+
+Evidence/checkpoint: `/tmp/ai-concierge-finance-release-20261230/` — `{pr-ci,main-ci,backend-deploy,production-smoke,production-visual,artifact-smoke}.log`, `{backend,deploy,browser,artifact,cleanup}-proof.json`, `visual/browser-visual-proof.json`, screenshots, previous backend source/manifest and preserved-file hashes; credentials excluded from Git. Changed paths: approved41-file Finance release (see previous entry/PR19); closeout updates `docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_POLICY}.md` + `English/`, `Russian/`, `日本語/` equivalents. Application source unchanged by closeout.
+
+R-026 **Partial — deployed read-only estimator**。Finance A 全体は未完了です。Bank import、simulator、ledger/posting、実際の金融記録保存、historical recognition、rounding、closing は別途承認する scope です。15s 後の再認証は即時 push revoke の保証ではありません。次の操作は owner による production Finance review、その後 accounts/write/approval の acceptance と policy/audit/permission contract の承認です。今回の release に追加承認は不要、後続 write scope は別承認が必要です。
+
 ## 2026-12-30 — CBU/Finance release — owner push/deploy 承認
 
 Owner は CBU estimator/Finance UI の GitHub push・production deploy・smoke を承認。41-file release の local-only を解除。Baseline main@0ed7441。PR CI → bright-api backend → main/Netlify frontend → 実 production Auth/CBU/browser smoke → synthetic cleanup。Preflight46 migrations/bright-api80、Netlify6b34bffa35b4504167b9aa63 ready、tasks3/docs2/Inbox4/notifications18/tenants10。SQL/env/provider-secret 変更なし。Local285 backend/251 frontend/45 role checks/5 visual variants 証跡保持、新 release PENDING。

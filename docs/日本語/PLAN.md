@@ -4,7 +4,7 @@
 
 ## P0 — 次の review
 
-- [ ] Finance A: owner review of local live CBU Finance estimator; next accounts/write/approval batch needs explicit acceptance and policy/audit/permission contract. Current integration tests complete; bank import/simulator deferred. [Policy](FINANCE_A_POLICY.md).
+- [ ] Finance A: owner が production CBU/Finance estimator を review。後続 accounts/write/approval の acceptance と policy/audit/permission contract を承認。今回の push/deploy/smoke は完了、bank import/simulator は延期。 [Policy](FINANCE_A_POLICY.md).
 - [ ] FA-02: FA-01 回答に基づく permission/maker-checker design が次 scope。G2 accounting fixtures と G4 API/DB/audit/test contract は未完了。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。

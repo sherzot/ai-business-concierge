@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] Finance A: owner review of local live CBU Finance estimator; next accounts/write/approval batch needs explicit acceptance and policy/audit/permission contract. Current integration tests complete; bank import/simulator deferred. [Policy](FINANCE_A_POLICY.md).
+- [ ] Finance A: owner review of production CBU/Finance estimator; approve acceptance and policy/audit/permission contracts for next accounts/write/approval batch. Current push/deploy/smoke complete; bank import/simulator deferred. [Policy](FINANCE_A_POLICY.md).
 - [ ] FA-02: permission/maker-checker design based on FA-01 answers is the next scope; G2 accounting fixtures and G4 API/DB/audit/test contracts remain pending.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.

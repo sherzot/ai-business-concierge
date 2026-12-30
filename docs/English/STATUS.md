@@ -1,5 +1,21 @@
 # AI Business Concierge — current status
 
+## 2026-12-30 — CBU/Finance — production rollout completed
+
+Previous state: locally verified estimator/Finance UI, production v80. Owner-authorized push/deploy/smoke completed: PR19 merged and backend/frontend released to production. The evidence below establishes the newly verified production state.
+
+Release: [PR #19](https://github.com/sherzot/ai-business-concierge/pull/19), release commit `2ed55b0c9eda91bbeb9e22740f8f88cc4885f96f`, main merge `775c0c737ff350ff5aaf7b7f22a93078d4e8b9dd`. [Production](https://ai-business-concierge1.netlify.app): Netlify `6b3503b2c9e9b9a8faf17266`, ready/published 2026-12-30T13:14:55.914Z; `index-C1TQwpyr.js` / `index-BKTV8r7i.css`. Supabase bright-api **v81 ACTIVE**, verify_jwt=false (existing application Auth preserved); source SHA256 `7735899564831ec90b199bac403f3378566c1a7138372c2a47eb7394ea709d12`. No migration/env/secret change; migrations46.
+
+CI: [PR run52757082587](https://github.com/sherzot/ai-business-concierge/actions/runs/52757082587) + [main run52757523825](https://github.com/sherzot/ai-business-concierge/actions/runs/52757523825) SUCCESS. Backend285/285, frontend42 files/251/251, focused PGlite75/75, full backend/frontend typecheck0, fmt/lint/build/security12 files PASS, deploy-env14/14, production dependency audit0 high/critical. Existing chunk/dynamic-import/Browserslist warnings remain.
+
+Production smoke: **46/46** Auth/tenant/role/CBU/browser checks, **14/14** artifact/header/health/anonymous checks, **16/16** visual checks across5 mobile variants (UZ light/dark, EN/RU/JA dark). Nine roles; leader/company_admin/accounting/accountant allowed, HR/employee/department_head/super_admin/sub_admin denied. Leader all5 currencies, foreign tenant403, synthetic role revocation403 plus UI output clearing, production-only Supabase browser requests; runtime errors0/overflow0. Visual harness retained its old “Local” log label; actual URL/project and proof are production. No application regression failure in this production run.
+
+Cleanup:10 synthetic Auth users/4 tenants removed; independent SQL confirmed synthetic users/tenants/memberships/tasks/documents/notifications/Realtime hints all0. Business counts remain tenants10/tasks3/documents2/Inbox4/notifications18. Immutable finance audit24 rows retained, verified actor/source true, forbidden amount/rate/body payload rows0. No historical audit deletion.
+
+Evidence/checkpoint: `/tmp/ai-concierge-finance-release-20261230/` — `{pr-ci,main-ci,backend-deploy,production-smoke,production-visual,artifact-smoke}.log`, `{backend,deploy,browser,artifact,cleanup}-proof.json`, `visual/browser-visual-proof.json`, screenshots, previous backend source/manifest and preserved-file hashes; credentials excluded from Git. Changed paths: approved41-file Finance release (see previous entry/PR19); closeout updates `docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_POLICY}.md` + `English/`, `Russian/`, `日本語/` equivalents. Application source unchanged by closeout.
+
+R-026 **Partial — deployed read-only estimator**. Full Finance A remains incomplete. Bank import, simulator, ledger/posting, real financial record storage, historical recognition, rounding and closing require separately approved scope. Visible-result reauthorization after15s is not instant push revocation. Exact next action: owner reviews production Finance; define acceptance and policy/audit/permission contracts for accounts/writes/approval. No further approval needed for this release; future write scope needs approval.
+
 ## 2026-12-30 — CBU/Finance release — owner push/deploy authorization
 
 Owner authorized GitHub push, production deploy and post-deploy smoke for CBU estimator/Finance UI. Previous local-only restriction lifted for this41-file release. Baseline main@0ed7441; PR CI → bright-api backend → main/Netlify frontend → real production Auth/CBU/browser smoke → synthetic cleanup. Preflight46 migrations/bright-api80, Netlify6b34bffa35b4504167b9aa63 ready; tasks3/docs2/Inbox4/notifications18/tenants10. No SQL/env/provider-secret changes. Local285 backend/251 frontend/45 role checks/5 visual variants evidence retained; new release PENDING.
