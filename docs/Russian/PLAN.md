@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-30 — JIT/MFA UI и ownership развёрнуты в production. [STATUS](STATUS.md).
+
 > 2026-12-30 — G1 follow-up — локальный JIT/MFA интерфейс и проверка ownership. Local only; no push/deploy. [STATUS](STATUS.md).
 
 > 2026-12-30 — G1-07 и backend typecheck выпущены в production. [STATUS](STATUS.md).
@@ -13,7 +15,7 @@
 ## P0 — Локальная приёмка и следующие design gates
 
 - [ ] G0: review владельцем целевого scope, ADR и docs PR; без кода/production изменений.
-- [ ] G1 follow-up: локальная JIT/MFA/ownership acceptance завершена. Далее owner review реальных legacy owner mapping и отдельно разрешённый rollout; broader browser regression, factor recovery/removal, historical retention и общий atomic actor/outcome остаются. Finance/models/snapshots planned отдельно. Сейчас без push/deploy.
+- [ ] G1 follow-up: JIT/MFA UI и ownership rollout/smoke завершены. Активны owner review реального legacy mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome design. Finance/models/snapshots planned отдельно; новое coding по отдельному разрешению.
 - [ ] G2: дизайн Finance A и ERP B, примеры и сверка с бухгалтером, правила страны/зарплаты.
 - [ ] G3: дизайн workspaces, Messenger, редакторов, решений, landing; инвентаризация Telegram и приёмка замены.
 - [ ] G4: API/DB/invariants/migrations/rollback/test plan, явное разрешение на код.

@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-30 — JIT/MFA interfeysi va ownership productionga chiqarildi. [STATUS](STATUS.md).
+
 > 2026-12-30 — G1 follow-up — lokal JIT/MFA interfeysi va ownership review. Local only; no push/deploy. [STATUS](STATUS.md).
 
 > 2026-12-30 — G1-07 va backend typecheck productionga chiqarildi. [STATUS](STATUS.md).
@@ -13,7 +15,7 @@
 ## P0 — Lokal acceptance va keyingi design gates
 
 - [ ] G0: canonical target va ADR review; ushbu documentation PR owner review. No code/production changes.
-- [ ] G1 follow-up: lokal JIT/MFA/ownership acceptance yakunlandi. Keyingi ish — haqiqiy legacy owner mappingini owner bilan review, alohida ruxsatdan keyingi rollout; broader browser regression, factor recovery/removal, historical retention va umumiy atomic actor/outcome design qolgan. Finance/model/snapshotlar alohida planned. Hozir push/deploy yo‘q.
+- [ ] G1 follow-up: JIT/MFA UI va ownership rollout/smoke yakunlandi. Faol qolgan ish — haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, broader browser regression, historical retention va umumiy atomic human actor/outcome design. Finance/model/snapshotlar alohida planned; yangi coding alohida tasdiq bilan.
 - [ ] G2: Finance A va ERP B basic/detailed design, accounting specialist reconciliation examples, country/payroll rules.
 - [ ] G3: role workspace/native messenger/editors/decisions/landing design; legacy Telegram inventory and native acceptance.
 - [ ] G4: API, DB, invariants, migrations/rollback, test plan, explicit owner coding approval.

@@ -1,5 +1,26 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-30 — JIT/MFA UI・ownership を production に反映
+
+承認された push/deploy/smoke 完了。以前は45 migrations/bright-api79、UI/ownership はローカルのみ。Release5a9f2ea32b983bd064c0ca96cd3a9ab6b1fc649a を PR17 で main3b61e3bce2467f862819bb04e8902b0fdb7112f2 に merge。release branch 保持。以前の local-only/pending 記載は履歴で、本 entry が現状。
+
+[PR17](https://github.com/sherzot/ai-business-concierge/pull/17); [PR CI52669973985](https://github.com/sherzot/ai-business-concierge/actions/runs/52669973985); [main CI52670485590](https://github.com/sherzot/ai-business-concierge/actions/runs/52670485590); [Netlify production6b34791b237126f3a5ea6f6a](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b34791b237126f3a5ea6f6a).
+
+Production46 migrations、bright-api80 ACTIVE、verify_jwt=false 維持。20261230025626_ownership_review.sql のみ適用、seed/role/provider/env/secret/他 function deploy なし。Catalog read-back で service-only RPC、browser/anon EXECUTE=false、service private-audit SELECT/DELETE/TRUNCATE=false、RLS+FORCE/append-only trigger 確認。backup→migration→backend→main/Netlify。Netlify ready/published2026-12-30T03:23:37.484Z、commit3b61e3b、以前の ready deploy6b347252df9f21e07fd7ac05/5e5637d。/,/app,/admin/security HTTP200、live index-C_pWeKEK.js に UI/ownership path/正しい production ref、CSP/HSTS、secret-shaped key なしを確認。後続 docs-only commit は app artifact を変更しない。
+
+PR/main CI SUCCESS: PGlite75/75、Deno251/251、frontend37 files/183/183、full backend/frontend typecheck0、fmt/check/lint、deploy-env14/14、production dependency audit0 high/critical、build/security10 files PASS。以前の未変更 local pgTAP194/194・browser23/23 証拠を再利用。実 production Chromium/Auth/Edge smoke36/36 PASS: fresh MFA deny/UI message、2ロールの実 TOTP/AAL2、document/task/Inbox ownership、409 replay、foreign tenant/recipient deny、AAL2 platform ownership403、pending/no read、self-approval deny、独立 owner approve、approved content のみ、browser read/15s auto-hide、mobile390×844 overflow0、revoke/403/UI reload、employee own-MFA-only、assigned owner read200、全 browser Supabase requests は production。Screenshot 確認済。全既存機能 E2E/live AI/provider/production audit-outage injection は未実施。
+
+独立 SQL で synthetic Auth users/memberships/documents/tasks/Inbox/notifications/hints0。Final run は4 users/2 tenants、前2回も各4 users を清掃（計12）。JIT FK/audit のため blocked synthetic tenant1件保持、grant revoked。Ownership listed2/assigned3 は正確な verified actor/recipient、JIT reads2、public metadata audit36保持。Historical audit purge なし。Business counts は preflight と一致 tasks3/docs2/Inbox4/notifications18。Tenant9→10 は blocked fixture のみ。実 legacy owner 変更なし。
+
+Private backup schema203191 bytes/data4817531 bytes と v79 source を /tmp/ai-concierge-jit-release-20261230 に保持。0600 files/0700 directory/SHA256 manifest。最初の並行 data dump は temporary CLI login authentication error、後続 dump exit0/完全ファイルを確認。既存 collation153.120/153.121・data-only circular FK warning は保持、restore rehearsal なし。CLI no-comments 形式に footer check を調整。初回 scanner は Japanese Git quotePath で停止、NUL-delimited48/48 PASS。最初の2 browser run は MFA 後 factor-list loading と厳密すぎる nested-label selector で停止、scoped combobox wait で最終36/36。Harness 修正であり deploy 後 application source は未変更。失敗 log/proof 保持。
+
+Production advisor ERROR0/WARN3/INFO1、既存 public vector/extension versions/leaked-password protection。自動 paid-plan/extension/grant 変更なし。残りは実 legacy owner mapping の owner review、factor recovery/removal、広範 browser regression、historical retention、全 CRUD の atomic human actor/outcome。Finance/models/snapshots は別。G1/R-029 Partial。次は残項目 acceptance/scope review、新規実装は別承認。 [public extension](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [extension versions](https://supabase.com/docs/guides/database/database-linter?lint=0022_extension_versions_outdated), [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+
+Files: approved48-file release in PR17; supabase/migrations/20261230025626_ownership_review.sql; server ownership routes and frontend security feature; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,JIT_SUPPORT_ACCESS}.md + English/Russian/日本語 closeout.
+
+Evidence: /tmp/ai-concierge-jit-release-20261230/{backup-manifest,frontend-smoke,smoke-proof,cleanup-proof,advisor-summary}.json; {pr-ci,main-ci,production-migration,production-backend,production-smoke-final}.log; production-jit-mobile.png; both failed harness logs/proofs retained. Private schema/data and previous backend source are outside Git. No credentials or private business payload in documentation.
+
+
 ## 2026-12-30 — JIT/MFA + ownership release — owner authorization
 
 オーナーは JIT/MFA UI・ownership 修正の GitHub push、production deploy、deploy 後 smoke を承認。今回 release の local-only 制限を解除。基準 main@5e5637d、local frontend183/backend251/pgTAP194/PGlite75/browser23 PASS、full backend typecheck0。Production preflight45 migrations/bright-api79、tasks3/documents2/Inbox4/notifications18/tenants9。GitHub CI/preview →private backup →migration46 →bright-api →main/Netlify →synthetic MFA/JIT/ownership smoke と cleanup。結果 PENDING、完了時に新 entry を追加。実 legacy owner mapping と audit purge は対象外。

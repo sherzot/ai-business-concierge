@@ -1,5 +1,7 @@
 # AI Business Concierge — Active Plan
 
+> 2026-12-30 — JIT/MFA UI・ownership を production に反映. [STATUS](STATUS.md).
+
 > 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー. Local only; no push/deploy. [STATUS](STATUS.md).
 
 > 2026-12-30 — G1-07 と backend typecheck を production に反映. [STATUS](STATUS.md).
@@ -13,7 +15,7 @@
 ## P0 — ローカルacceptanceと次のdesign gates
 
 - [ ] G0: 正本方針/ADR/docs PRのオーナーレビュー。コード・本番変更なし。
-- [ ] G1 follow-up: ローカル JIT/MFA/ownership acceptance 完了。次は実 legacy owner mapping の owner review と別承認の rollout。broader browser regression、factor recovery/removal、historical retention、共通 atomic actor/outcome が残る。Finance/models/snapshots は別 planned。現時点 push/deploy なし。
+- [ ] G1 follow-up: JIT/MFA UI・ownership rollout/smoke 完了。残作業は実 legacy mapping の owner review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。Finance/models/snapshots は別 planned、新規 coding は別承認。
 - [ ] G2: Finance A/ERP B設計、会計専門家の照合例と国別給与/税ルール。
 - [ ] G3: workspace/Messenger/editor/decision/landing設計、Telegram棚卸と内製代替の受入条件。
 - [ ] G4: API/DB/不変条件/移行/rollback/test計画、実装の明示承認。

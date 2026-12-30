@@ -12,7 +12,7 @@ AI-native Business OS and Digital Workplace for SMBs with 50–200 employees. Da
 | R-026 | Finance A | Planned | Verified transactions, AR/AP, budgets, reconciliation/accounting integration |
 | R-027 | ERP B / Payroll | Planned | Balanced ledger; private payroll, maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — G1-01..07 deployed; JIT/MFA/ownership UI local only | Local TOTP/step-up, JIT request/approval/revoke and explicit unowned-resource review; browser23/23, frontend183/183, backend251/251, pgTAP194/194. Production baseline45 migrations/bright-api79; this batch is local. Actual owner mapping, recovery, retention and general atomic actor/outcome remain. |
+| R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, real browser/Auth smoke36/36; enrollment/step-up UI, JIT request/independent approval/revoke and explicit unowned-resource review. Actual owner mapping, recovery/removal, retention and general atomic actor/outcome remain. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native equivalent; separately approved complete active dependency retirement |
 
@@ -85,7 +85,7 @@ This document defines project requirements and future directions. Refer to this 
 | ID | Requirement | Description | Module |
 |----|-------------|-------------|--------|
 | R-011 | SSO / OAuth | Google, Microsoft login | Auth |
-| R-012 | MFA / 2FA | Partial — local TOTP enrollment/step-up UI and real AAL2 acceptance; factor recovery/removal and rollout remain. | Auth |
+| R-012 | MFA / 2FA | Partial — deployed TOTP enrollment/step-up UI and real AAL2/browser smoke; recovery/removal and broader acceptance remain. | Auth |
 | R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Webhook output | Send events to external systems | Integrations |
 

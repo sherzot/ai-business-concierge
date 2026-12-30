@@ -12,7 +12,7 @@
 | R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
-| R-029 | Security & permission design | Partial — G1-01..07 deployed; JIT/MFA/ownership UI local only | Lokal TOTP/step-up, JIT request/approval/revoke va explicit unowned-resource review; browser23/23, frontend183/183, backend251/251, pgTAP194/194. Production baseline45 migrations/bright-api79; bu batch remote emas. Real owner mapping, recovery, retention va umumiy atomic actor/outcome qolgan. |
+| R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, real browser/Auth smoke36/36; UI enrollment/step-up, JIT request/independent approval/revoke va explicit unowned-resource review. Real owner mapping, recovery/removal, retention va umumiy atomic actor/outcome qolgan. |
 | R-030 | Landing UX 3.0 | Planned | Truthful interactive synthetic role demo, native onboarding |
 | R-031 | Telegram sunset | Planned | Native almashtirish, keyin tasdiqlangan barcha active dependencies retirement |
 
@@ -75,7 +75,7 @@
 | ID | Talab | Holat | Izoh |
 |---|---|---|---|
 | R-011 | SSO/OAuth | Planned | Google/Microsoft |
-| R-012 | MFA / 2FA | Partial — local only | TOTP enrollment/step-up UI va haqiqiy AAL2 acceptance; factor recovery/removal va rollout qolgan. |
+| R-012 | MFA / 2FA | Partial — deployed | Partial — deployed TOTP enrollment/step-up UI, haqiqiy AAL2/browser smoke; recovery/removal va kengroq acceptance qolgan. |
 | R-013 | Advanced analytics | Partial — provenance guards deployed | ACL-scoped current operational counts; versioned clients reject missing/partial sources instead of fabricated zeros; immutable snapshots/drilldown remain planned. |
 | R-014 | Outbound webhooks | Planned | Tashqi tizimlarga event yuborish |
 

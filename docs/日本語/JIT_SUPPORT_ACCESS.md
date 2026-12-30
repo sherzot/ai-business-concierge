@@ -1,5 +1,17 @@
 # G1-04 — ローカルJIT support API
 
+## 2026-12-30 — JIT/MFA UI・ownership を production に反映
+
+Production46 migrations、bright-api80 ACTIVE、verify_jwt=false 維持。20261230025626_ownership_review.sql のみ適用、seed/role/provider/env/secret/他 function deploy なし。Catalog read-back で service-only RPC、browser/anon EXECUTE=false、service private-audit SELECT/DELETE/TRUNCATE=false、RLS+FORCE/append-only trigger 確認。backup→migration→backend→main/Netlify。Netlify ready/published2026-12-30T03:23:37.484Z、commit3b61e3b、以前の ready deploy6b347252df9f21e07fd7ac05/5e5637d。/,/app,/admin/security HTTP200、live index-C_pWeKEK.js に UI/ownership path/正しい production ref、CSP/HSTS、secret-shaped key なしを確認。後続 docs-only commit は app artifact を変更しない。
+
+PR/main CI SUCCESS: PGlite75/75、Deno251/251、frontend37 files/183/183、full backend/frontend typecheck0、fmt/check/lint、deploy-env14/14、production dependency audit0 high/critical、build/security10 files PASS。以前の未変更 local pgTAP194/194・browser23/23 証拠を再利用。実 production Chromium/Auth/Edge smoke36/36 PASS: fresh MFA deny/UI message、2ロールの実 TOTP/AAL2、document/task/Inbox ownership、409 replay、foreign tenant/recipient deny、AAL2 platform ownership403、pending/no read、self-approval deny、独立 owner approve、approved content のみ、browser read/15s auto-hide、mobile390×844 overflow0、revoke/403/UI reload、employee own-MFA-only、assigned owner read200、全 browser Supabase requests は production。Screenshot 確認済。全既存機能 E2E/live AI/provider/production audit-outage injection は未実施。
+
+独立 SQL で synthetic Auth users/memberships/documents/tasks/Inbox/notifications/hints0。Final run は4 users/2 tenants、前2回も各4 users を清掃（計12）。JIT FK/audit のため blocked synthetic tenant1件保持、grant revoked。Ownership listed2/assigned3 は正確な verified actor/recipient、JIT reads2、public metadata audit36保持。Historical audit purge なし。Business counts は preflight と一致 tasks3/docs2/Inbox4/notifications18。Tenant9→10 は blocked fixture のみ。実 legacy owner 変更なし。
+
+Production advisor ERROR0/WARN3/INFO1、既存 public vector/extension versions/leaked-password protection。自動 paid-plan/extension/grant 変更なし。残りは実 legacy owner mapping の owner review、factor recovery/removal、広範 browser regression、historical retention、全 CRUD の atomic human actor/outcome。Finance/models/snapshots は別。G1/R-029 Partial。次は残項目 acceptance/scope review、新規実装は別承認。
+
+[PR17](https://github.com/sherzot/ai-business-concierge/pull/17); [PR CI52669973985](https://github.com/sherzot/ai-business-concierge/actions/runs/52669973985); [main CI52670485590](https://github.com/sherzot/ai-business-concierge/actions/runs/52670485590); [Netlify production6b34791b237126f3a5ea6f6a](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b34791b237126f3a5ea6f6a).
+
 ## 2026-12-30 — G1 follow-up — ローカル JIT/MFA UI と所有者レビュー
 
 /app ナビゲーションと /admin/security にセキュリティとアクセス画面を追加。全ロールが自身の TOTP を SDK enroll/challengeAndVerify で登録・step-up。コード/QR/キーは一時 state のみ。直近5分の MFA 判定はサーバーが行う。Super Admin は1リソース・明示 fields/reason/TTL で申請し、有効な native leader/company_admin が独立して承認/却下/取消。Sub Admin と従業員は自身の MFA のみ。書込の自動再試行なし、step-up 後は明示的再読込。UZ/EN/RU/JA 対応。
