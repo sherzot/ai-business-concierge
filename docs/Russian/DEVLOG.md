@@ -1,3 +1,127 @@
+## 2026-12-30 — CBU/Finance release — разрешение owner на push/deploy
+
+Owner разрешил GitHub push, production deploy и smoke CBU estimator/Finance UI. Local-only снят для41-file release. Baseline main@0ed7441; PR CI → bright-api backend → main/Netlify frontend → real production Auth/CBU/browser smoke → synthetic cleanup. Preflight46 migrations/bright-api80, Netlify6b34bffa35b4504167b9aa63 ready; tasks3/docs2/Inbox4/notifications18/tenants10. SQL/env/provider-secret без изменений. Локальные285 backend/251 frontend/45 role checks/5 visual variants сохранены; release PENDING.
+
+Files: approved41-file Finance release; four-language documentation. Evidence: /tmp/ai-concierge-finance-release-20261230/. Previous backend source kept privately; no credentials in Git.
+
+## 2026-12-30 — Finance A — локальный live CBU estimator и Finance UI
+
+Owner разрешил CBU/local Finance UI/tenant-role tests/docs; push/deploy не разрешены. Baseline main@0ed7441, предыдущие FA-01/domain изменения сохранены. Ранее был только pure domain.
+
+POST /finance/estimate проверяет Auth subject/session, native_session_active, active DB tenant/membership и platform exclusion. Leader/company_admin/accounting/accountant разрешены, HR/employee/manager/department_head/platform/unknown запрещены. Tenant header проверяется membership; body только amount/currency1024 bytes/3s. No-store, metadata audit fail-closed с server trace без amount/body. После CBU повторная Auth/session/tenant/role проверка. Alias accountant получает только finance; иных grants/RLS/migration нет.
+
+CBU: fixed HTTPS host/currency/date, redirect:error,8s fetch/body timeout,32KiB bound, JSON/currency/rate/nominal/effective-date validation. Asia/Tashkent date. Date-specific response подтверждает prior effective rate; future deny. Не сертификация historical accounting/revaluation. Public evidence cache60s/max8 без private amount/tenant/result, failed-rate/Google fallback нет. Latest — observed within60s, effective date/fetched_at отдельно.
+
+Finance UI: decimal/five currencies/exact UZS/source/rate/nominal/effective/as-of/fetched; UZS без CBU. UZ/EN/RU/JA/mobile/light/dark, explicit estimate. Reset token/user/tenant/role; input/hidden/offline clear, abort/generation guard. Через15s visible result очищается и reauthorize/recalculate, client timeout12s; error не0. Не immediate push revoke.
+
+VERIFIED local: backend285/285 (263+6 CBU+16 HTTP), frontend42 files/251/251 (29 новых), full backend/frontend typecheck0, lint/fmt6 files. Vite6.4.3 index-DQpWZKqc.js/index-gPo5NzZX.css, security12 PASS, deploy-env14/14, production audit0 high/critical. Real local Auth/Edge/PostgreSQL/Chromium+public CBU:39 native checks/7 identities и6/6 platform checks/2 роли; всего relevant45 check для9 ролей.5 валют leader, foreign tenant deny, live revoke403/15s clear; audit/session unit.5 locale/theme/mobile variants16/16 PASS, errors/overflow0; dark input screenshot просмотрен. Не production smoke.
+
+Диагностика сохранена: mock fetch signal type и lint inner declaration исправлены; h1/h2/admin aside selectors уточнены; select accessibility и dark input color исправлены. Причина одного repeated company_admin cross-currency UI timeout независимо не доказана; scope пересмотрен: leader all-currency плюс USD permission/UI каждой роли. Native harness прошёл39 check и остановился на admin selector, отдельный platform6/6 PASS; split записан в acceptance-summary.json. Для mobile visual использован настоящий hamburger/backdrop flow, final16/16 PASS. Нет force-click/gate bypass. Старые chunk/dynamic-import/Browserslist warnings остаются.
+
+Независимый local SQL cleanup finance-ui Auth/tenants/memberships/docs/tasks/notifications/hints —0; immutable audit сохранён.15 owner paths hash-preserved. Remote DB/Auth/env/secrets не менялись. Bank import/simulator/ledger/posting/historical recognition/rounding/closing/real financial storage вне scope. R-026 Partial — local integrated estimator. Далее owner review local Finance, acceptance следующего accounts/write/approval scope. Publication требует отдельного разрешения.
+
+Files: .github/workflows/ci.yml; supabase/functions/server/{index.ts,routes/finance{,.test}.ts,services/finance/cbu{,.test}.ts}; frontend/src/{App.tsx,app/{i18n,financeTranslations}.ts,features/finance/{api/financeApi.ts,pages/FinancePage.tsx,__tests__/{FinancePage.test.tsx,financeApi.test.ts}},styles/workplace.css}; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Existing finance foundation source/tests and all prior work preserved.
+
+Evidence: /tmp/ai-concierge-finance-live-20261230/{backend-verified,backend-types-verified,lint-verified,frontend-verified,frontend-types-verified,build-delivery,security-delivery,deploy-env,audit,browser-native,browser-admin,browser-visual-final}.log; {acceptance-summary,cleanup-proof,browser-native-proof,browser-admin-proof,browser-visual-proof}.json; actual local screenshots. Failed harness attempts retained. Credentials remain outside Git.
+
+## 2026-12-30 — Finance A — локальная разработка начата, bank integration отложена
+
+Owner запросил development по D-01…D-05, отложив сложность D-06 bank/import. Разрешён bounded local foundation coding; прежний no-code для этого scope исторический. Все20 решений не блокируют изолированный модуль, но posting/real-data/go-live требуют соответствующих закрытых вопросов. D-06 Deferred, D-01…D-05 Partial;14 Open+5 Partial+1 Deferred/0 closed. Bank reconciliation target сохранён.
+
+VERIFIED: services/finance/foundation.ts — frozen pilot settings, currency/decimal-string validators, exact BigInt amount×rate/nominal estimate с source/effective-date/fetched_at/nominal и estimated status.128-character bound не rounding policy. Non-terminating decimal требует ROUNDING_POLICY_REQUIRED. Float/exponent, unknown currency, missing/wrong source, future rate, invalid date/rate/nominal отклоняются. Prior rate требует explicit caller applicability, не authorization/live CBU proof.
+
+Нет HTTP/DB/Auth/Storage/Realtime/frontend wiring или CBU feed call; pure estimator на переданном synthetic/validated evidence. Pilot config не grant всем tenant. Posting/snapshot/revenue нет. Live estimator/UI/tenant API/CBU adapter — далее. R-026 Partial — local domain foundation, не acceptance финансового продукта. Recognition/rounding/applicability/freshness/privileged audit contract нужны.
+
+VERIFIED local Deno2.1.14: targeted finance12/12; full CI backend list263/263; lint/fmt2 files PASS; full server/index.ts + bright-api/index.ts + finance typecheck0. CI workflow now includes finance tests/quality paths. No new remote CI/build/deploy/browser/DB/CBU acceptance; frontend unchanged. Synthetic rates only, not market quotations. Evidence: /tmp/ai-concierge-finance-foundation-20261230/{tests-final,backend-tests,lint-final,fmt-final,types-final}.log. Initial fetch-time review added impossible-date and millisecond regression coverage before final263/263.
+
+Далее read-only estimator tenant/API permissions и CBU adapter applicability/freshness/error contract, затем Finance UI. Bank import/simulator/posting/real finance требуют отдельного scope. Push/deploy не разрешены.
+
+Files: supabase/functions/server/services/finance/{foundation,foundation.test}.ts; .github/workflows/ci.yml; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Baseline main@0ed7441, prior FA-01 work preserved, no commit/push/deploy. Checkpoint: /tmp/ai-concierge-finance-foundation-20261230/.
+
+## 2026-12-30 — D-05 — платформа выбрана основным финансовым регистром
+
+Owner утвердил нашу платформу основным финансовым регистром со сверкой банковских выписок. Approved platform записи — register authority; выписка — evidence реального bank movement и reconciliation. Нет тихой подмены регистра или duplicate posting.
+
+D-05 partial: object/field mapping, import/sync direction, opening balances, settlement links и conflict reviewer authority ещё требуют выбора. Review queue/no silent overwrite — design proposal, approver не назначен автоматически.15 Open +5 Partial/0 closed; R-026 Planned. Далее D-06: bank/provider, реальный statement format, minimal read-only import. Предложение: CSV/XLSX upload если банк поддерживает; bank API/accounting connector позже отдельным scope. Format/provider не утверждены, R-026 integration acceptance не завершён.
+
+Docs-only verification:4 locales/20 decision IDs each,15 Open+5 Partial/0 closed; historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0, app tests/build0. No commit/push/deploy; baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d05-20261230/. Next: D-06 bank/provider and statement format review.
+
+## 2026-12-30 — D-04 — календарный год, месяцы и Ташкент выбраны
+
+Owner выбрал календарный год1 января–31 декабря, месячные accounting периоды и Asia/Tashkent. Это scope периода/timezone, не утверждение statutory framework или подробных recognition/late-import правил.
+
+D-04 partial: effective/recognition/cutoff mapping, late imports и close/reopen authority остаются на review бухгалтера/D-12. Exclusive boundary следующего месяца00:00 и UTC timestamp/local accounting date — предложения detailed design.16 Open +4 Partial/0 closed, R-026 Planned. Далее D-05 authority для account/transaction/invoice/settlement/balance, sync direction и conflict reviewer. Platform register/bank evidence/external accounting не должны повторно post одно событие.
+
+Docs-only verification:4 locales/20 decision IDs each,16 Open+4 Partial/0 closed, historical DEVLOG preserved, local links/git diff --check PASS. Application changes/tests/build0. Baseline main@0ed7441; no commit/push/deploy. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d04-20261230/. Next: owner D-05 source-authority review; earlier professional reviews remain pending.
+
+## 2026-12-30 — D-03 — выбран accrual и отдельный cash-flow
+
+Owner явно утвердил метод начисления (accrual) с отдельным cash-flow. Одна recognition basis и отдельный отчёт движения денег, без переключения cash/accrual для изменения прибыли. Доход/расход относится к периоду признания; поступления/платежи и AR/AP отдельно.
+
+D-03 Partially approved: классификация advance/fee/refund/loan/capital, service recognition evidence/date и gross/operating/net ожидают бухгалтера. D-01/D-02 follow-up сохранены;17 Open +3 Partial/0 closed, R-026 Planned. D-04 предложение: год1 января–31 декабря, месячные периоды, квартальные/годовые агрегаты, Asia/Tashkent; start inclusive/end exclusive до00:00 следующего месяца. UTC system timestamp и local accounting date отдельно; late import не меняет closed period молча, close/reopen D-12.
+
+Docs verification:4 locales,20 decision IDs each; D-03 partial/D-04 Open; local links and git diff --check PASS. Historical DEVLOG preserved. Application code/config/schema changes0, app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d03-20261230/. Next: owner D-04 period/timezone selection.
+
+## 2026-12-30 — D-02 — owner утвердил политику даты курса
+
+Owner утвердил: booked UZS по курсу CBU, действующему на applicable accounting дату; estimator по последнему опубликованному сейчас действующему курсу; без новой публикации предыдущий курс только при подтверждённом действии; historical rate не проверен — posting block, estimator stale/unavailable. Posted значения не меняются молча по текущему курсу. CBU Date/requested date/fetched_at/nominal раздельны.
+
+Mapping recognition даты по виду операции требует review бухгалтера; timezone/calendar D-04, revaluation и D-09 precision/rounding открыты. D-02 partial:18 Open +2 Partial/0 closed; D-01 framework/reviewer pending, R-026 Planned. Далее D-03 cash vs accrual. Предложение: accrual income/expense и отдельный cash-flow view, не две конкурирующие basis и пока не approval.
+
+Docs-only:4 locales/20 decision IDs each, historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0; app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-date-20261230/.
+
+## 2026-12-30 — D-02 — CBU утверждён как источник курса
+
+Owner явно выбрал CBU для accounting и estimator. UZS base/accounting/report, UZS/USD/EUR/JPY/RUB, estimator сначала/simulator позже сохранены. Provider утверждён; effective-date/timezone, missing-day/outage, rate type, revaluation и D-09 rounding открыты. D-02 partial,18 Open +2 Partial/0 closed; R-026 Planned. Google не выбран, auto fallback нет.
+
+Далее date policy: предложение — действующий на operation/recognition дату курс CBU для accounting с review бухгалтера; последний опубликованный сейчас действующий курс для estimator, future-effective не применять раньше. Requested date/CBU Date/fetched_at/Nominal раздельны. Предыдущий курс только при подтверждённом действии; non-publication не равна outage. Непроверенный historical rate блокирует posting, estimator stale/unavailable. Date/failure policy пока не утверждена.
+
+Docs-only: policy/DEVLOG/STATUS/PLAN synchronized in4 locales;20 IDs per policy; local links/git diff --check PASS; app changes/tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-cbu-20261230/. D-01 framework/reviewer remains pending.
+
+## 2026-12-30 — D-02 — сначала estimator, simulator позже
+
+Owner утвердил планирование estimator первым, simulator — позже. Утверждён порядок, не implementation и не Google/CBU provider. UZS base/accounting/report, original currency и UZS/USD/EUR/JPY/RUB сохраняются. FX source/date/review открыты;18 Open +2 Partial/0 closed.
+
+Предложение для review: официальный CBU API; для booked UZS курс на согласованную бухгалтером effective operation/recognition дату, для estimator последний опубликованный действующий курс. Rate date/nominal/source/fetched_at раздельны. Нет данных — unavailable/stale, без ложного real-time/тихого Google fallback. Реальный банковский курс/комиссия — отдельное evidence. Provider/date ещё не утверждены.
+
+Docs-only: four policy summaries, STATUS/DEVLOG/PLAN synchronized;20 decision IDs per locale, local links and git diff --check PASS. Code/schema/config changes0; app tests/build0; no commit/push/deploy. D-01 framework/reviewer pending, R-026 Planned. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-estimator-20261230/. Next: owner selects FX provider/date proposal; accountant recognition/rounding review remains.
+
+## 2026-12-30 — D-02 — UZS base/accounting и общий report утверждены
+
+Owner утвердил original-currency операции, UZS base/accounting и общий report. UZS/USD/EUR/JPY/RUB сохранены. FX source/rate/date/revaluation/rounding открыты; D-02 partial,18 Open +2 Partial/0 closed. Google estimator и what-if simulator — предложения, не approval implementation/provider. Source/as_of/stale обязательны в предложении, сценарии не меняют posted/approved reports. Google accuracy/usage restrictions требуют review commercial rights/API/currency coverage.
+
+Docs-only: policy/STATUS/DEVLOG/PLAN synchronized UZ/EN/RU/JA; local links and git diff --check PASS. App tests/build0; no code/config/schema/import/commit/push/deploy. Next: FX source/date and estimator/simulator scope review; D-01 framework/reviewer pending. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + translations.
+
+## 2026-12-30 — FA-01 D-02 — выбраны UZS/USD/EUR/JPY/RUB
+
+Owner выбрал UZS/USD/EUR/JPY/RUB. Policy v0.3, D-02 owner-01:18 Open +2 Partial (D-01/D-02),0 closed. Base/report currency, account mapping, FX source/type/date/conversion/revaluation и rounding не выбраны. UZS base/report только предложение; список не подтверждает реальные accounts/transactions. D-01 framework/reviewer pending, R-026 Planned.
+
+Далее owner подтверждает UZS base/report или другой вариант, затем FX/accountant review. Code/import/push/deploy не разрешены.
+
+Docs checks:4 locales ×20 IDs;18 Open/2 Partial/0 closed,26 policy link targets, prior DEVLOG preserved,15 owner paths preserved, git diff --check PASS. Application code/config/schema changes0; app tests/build0 (docs-only). Baseline main@0ed7441; no commit/push/deploy. Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + translations. Evidence: /tmp/ai-concierge-fa01-d02-20261230/.
+
+## 2026-12-30 — FA-01 D-01 — выбран pilot сервисного MChJ в Узбекистане
+
+Owner явно утвердил сервисное MChJ в Узбекистане для первого pilot. Policy v0.2: вместо20 Open в v0.1 теперь19 Open +1 Partially approved, полностью закрытых0. D-01 owner-01 содержит chat approval/rationale. Реальная компания/реквизиты, accounting framework, professional reviewer/approval, tax regime, currency/basis/cutover не выбраны. D-02 UZS-only/UZS+нужные foreign accounts/multi-currency — предложения без currency/FX approval. R-026 Planned.
+
+Далее D-02: реальные валютные операции и выбор owner base/account/report currency; FX source/time/precision review при необходимости. D-01 framework/reviewer остаётся открытым. Code/schema/config/remote test/push/deploy нет; прежние owner файлы сохранены.
+
+Docs verification:4 locales/20 decision IDs each,26 policy local link targets,19 Open +1 Partial in each policy, historical DEVLOG suffix preserved,15 user paths preserved; git diff --check PASS. Application tests/build0: docs-only. Baseline main@0ed7441 remains unchanged; no commit.
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence/checkpoint: /tmp/ai-concierge-fa01-d01-20261230/.
+
+## 2026-12-30 — FA-01 — локально оформлен проект учётной политики и scope
+
+Owner разрешил документирование FA-01 политики, scope Finance A и решений для утверждения; code/push/deploy не разрешены. Baseline main@0ed7441fb4686616d199e4e9fef4e43a4741aa03. Ранее были target design и порядок работ в чате, без отдельного policy/decision register.
+
+Создан FINANCE_A_POLICY.md v0.1 Draft: полный scope Finance A и early partial slice, вне scope ERP B/payroll/tax/funds,12 target principles,20/20 Open решений с reviewers, sign-off,10 плановых synthetic acceptance сценариев, зависимости FA-02…FA-12. Новых policy-choice approvals0; jurisdiction/currency/basis/provider/rounding/retention/approvers не выбраны. Drafting завершён, policy approval открыт. R-026 Planned.
+
+VERIFIED docs-only:4 policy/review документа, одинаковые20 decision ID в каждом языке (80 rows),10 canonical scenarios и26 local link targets PASS;15 прежних user-owned path сохранены. App code/config/schema diff0; app test/build/DB/remote smoke0 (не требуются для этого batch). Прежний production snapshot — история, не новый live check. README index, PLAN/REQUIREMENTS и UZ/EN/RU/JA DEVLOG/STATUS синхронизированы. ROADMAP/ARCHITECTURE не менялись, направление/границы прежние. No commit/push/deploy.
+
+Далее owner/бухгалтер отвечают и утверждают FA01-D-01…D-07 context/source/cutover, затем D-08…D-20 controls/acceptance. N/A требует причины/approval. Для следующих FA-02/G4 implementation или real import нужен отдельный scope/разрешение.
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語 review summaries; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-fa01-20261230/{verification,preserved-files}.json.
+
 ## 2026-12-30 — LP и ролевые dashboard выпущены в production
 
 Разрешённые владельцем push/deploy/smoke выполнены. Ранее новый LP и native/platform dashboard были только локально. Release6311e192d56630d95c3e03b44be17e32bafaf016 (45 файлов) через [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) merge в main dd84ec62085358b1fc9e56bfa6469c76d8c05ea5. Release branch сохранена; старые owner diagrams, * 2.* и supabase/.branches не изменены. Прежние local-only/pending записи исторические.

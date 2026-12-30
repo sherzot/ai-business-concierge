@@ -4,6 +4,9 @@
 
 ## P0 — keyingi review
 
+- [ ] Finance A: owner review of local live CBU Finance estimator; next accounts/write/approval batch needs explicit acceptance and policy/audit/permission contract. Current integration tests complete; bank import/simulator deferred. [Policy](FINANCE_A_POLICY.md).
+- [ ] FA-02: FA-01 javoblariga tayangan permission/maker-checker dizayni keyingi scope; G2 accounting fixtures va G4 API/DB/audit/test kontrakti hali kutilmoqda.
+
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.
 - [ ] G0: target/ADR va documentation review bo‘yicha qolgan owner qarorlari.

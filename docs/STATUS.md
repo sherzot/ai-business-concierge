@@ -1,5 +1,139 @@
 # AI Business Concierge — joriy holat
 
+## 2026-12-30 — CBU/Finance release — owner push/deploy ruxsati
+
+Owner CBU estimatori va Finance UI o‘zgarishlarini GitHubga push, production deploy va keyingi smoke bilan chiqarishni tasdiqladi. Oldingi local-only cheklovi ushbu41 faylli release uchun bekor. Baseline main@0ed7441; PR CI → bright-api backend → main/Netlify frontend → haqiqiy production Auth/CBU/browser smoke → synthetic cleanup. Production preflight46 migrations/bright-api80; Netlify6b34bffa35b4504167b9aa63 ready; tasks3/docs2/Inbox4/notifications18/tenants10. SQL/env/provider secret o‘zgarishi yo‘q. Lokal285 backend/251 frontend/45 role checks/5 visual variants dalillari saqlandi; yangi release natijasi PENDING.
+
+Files: approved41-file Finance release; four-language documentation. Evidence: /tmp/ai-concierge-finance-release-20261230/. Previous backend source kept privately; no credentials in Git.
+
+
+## 2026-12-30 — Finance A — lokal live CBU estimator va Finance interfeysi
+
+Owner estimatorni haqiqiy CBU, lokal Finance UI, tenant/rol ruxsatlari, test va docs bilan ulashni tasdiqladi; push/deploy yo‘q. Baseline main@0ed7441 va oldingi FA-01/domain o‘zgarishlari saqlandi. Oldin faqat pure domain foundation bor edi; yangi endpoint/UI yo‘q edi.
+
+POST /finance/estimate joriy native Auth subject/session, native_session_active va DB membership/active tenant/platform exclusionni tekshiradi. Faqat leader/company_admin/accounting/accountant; HR/employee/department_head/manager/platform/unknown deny. Tenant header faol membership bilan tekshiriladi, user/role/rate/date bodydan olinmaydi. Strict amount/currency JSON body1024 byte/3s; no-store, server trace bilan metadata-only audit fail-closed; auditda amount/body yo‘q. CBU kutishidan keyin Auth/session/tenant/rol yana tekshiriladi. ACCOUNTANT aliasiga faqat finance permission qo‘shildi; boshqa yangi grant yoki RLS/migration yo‘q.
+
+CBU adapter fixed HTTPS host/date/currency path, redirect:error,8s full fetch/body timeout,32KiB response bound, JSON/currency/rate/nominal/effective-date tekshiruvi. Sana server Asia/Tashkent. Date-specific response bilan prior effective rate qabul qilinadi, future rate rad; bu historical accounting/revaluation sertifikatsiyasi emas. Faqat public rate evidence currency/date bo‘yicha60s cache, ko‘pi bilan8 entry; private amount/tenant/result cache yo‘q, failure yoki Google fallback yo‘q. Latest means latest observed within this60s bound; fetched_at/effective date alohida.
+
+Finance ekranida summa/5 valyuta, exact UZS estimate, source/rate/nominal/effective date/as-of/fetched time; UZS identity CBU talab qilmaydi. UZ/EN/RU/JA, mobile/light/dark va visible estimate disclosure. Token/user/tenant/rol almashganda keyed subtree reset; input change/visibility hidden/offline old outputni tozalaydi, abort/sequence kech javobni rad etadi. Visible natija15sdan keyin tozalanib reauthorize+recalculate qilinadi,12s client timeout; error/deny/provider outage natijani0ga aylantirmaydi. Bu instant push revocation kafolati emas.
+
+VERIFIED lokal: backend285/285 (oldingi263 +6 CBU +16 HTTP), frontend42 files/251/251 (29 yangi), full server/bright-api va frontend typecheck0; new backend lint/fmt6 files PASS. Build Vite6.4.3 PASS, index-DQpWZKqc.js/index-gPo5NzZX.css; security12 files PASS, deploy-env14/14, production dependency audit0 high/critical. Haqiqiy isolated local Auth/Edge/PostgreSQL/Chromium+public CBU:7 native identity bo‘yicha39 check, platform2 rol6/6; jami9 rolning tegishli45 checklari PASS. Leader5 currency real UI, foreign tenant4role deny, actual role revoke403 va15s refreshda output clear, audit/session boundaries unitda. Alohida5 locale/theme/mobile variant16/16 PASS, runtime errors0/overflow0; dark input text fix screenshot bilan ko‘rildi. Bular production smoke emas.
+
+Retained diagnostics: ilk backend test fetch mock signal overload TypeScript xatosi explicit RequestInit bilan yopildi, lint inner declaration arrowga almashtirildi. Browser dastlab duplicate h1/h2 selector, select accessibility label va admin desktop/mobile aside strict selector sabab to‘xtadi; haqiqiy select nomi va dark input color tuzatildi. Bitta takroriy company_admin cross-currency UI wait timeoutining asl sababi mustaqil tasdiqlanmadi; all-currency leader acceptance va har rolning USD permission/UI tekshiruvi bilan scope qayta ajratildi. Native39-check harness admin selectorida to‘xtagan, keyingi alohida platform run6/6 PASS; acceptance-summary.json bu splitni aniq qayd etadi. Visual harness mobile sidebar yopiq holatda click qila olmadi; real hamburger/backdrop navigatsiyasi bilan final16/16 PASS. Failed log/prooflar saqlandi; gate bypass/force-click yo‘q. Oldingi chunk/dynamic-import/Browserslist warninglari qolgan.
+
+Cleanup mustaqil lokal SQL: finance-ui synthetic Auth users/tenants/memberships/documents/tasks/notifications/Realtime hints har biri0; immutable metadata audit saqlandi. Original owner15 path hash bilan saqlandi. Remote DB/Auth/env/secret o‘zgarmadi. Bank importi, simulator, ledger/posting, historical accounting-date mapping/rounding/closing va real financial record saqlash hali scope tashqarisida. R-026 Partial — local integrated estimator. Keyingi action: owner lokal Finance ekranini review; write/accounts/approval kabi keyingi batchning acceptance kontraktini belgilash. Publish uchun alohida ruxsat kerak.
+
+Files: .github/workflows/ci.yml; supabase/functions/server/{index.ts,routes/finance{,.test}.ts,services/finance/cbu{,.test}.ts}; frontend/src/{App.tsx,app/{i18n,financeTranslations}.ts,features/finance/{api/financeApi.ts,pages/FinancePage.tsx,__tests__/{FinancePage.test.tsx,financeApi.test.ts}},styles/workplace.css}; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS,ARCHITECTURE}.md + English/Russian/日本語. Existing finance foundation source/tests and all prior work preserved.
+
+Evidence: /tmp/ai-concierge-finance-live-20261230/{backend-verified,backend-types-verified,lint-verified,frontend-verified,frontend-types-verified,build-delivery,security-delivery,deploy-env,audit,browser-native,browser-admin,browser-visual-final}.log; {acceptance-summary,cleanup-proof,browser-native-proof,browser-admin-proof,browser-visual-proof}.json; actual local screenshots. Failed harness attempts retained. Credentials remain outside Git.
+
+
+## 2026-12-30 — Finance A — lokal development boshlandi, bank integratsiyasi kechiktirildi
+
+Owner D-06dagi bank/import murakkabligini hozircha keyinga qoldirib, D-01…D-05 tanlovlari asosida developmentga o‘tishni so‘radi. Bu lokal poydevor bo‘lagi uchun coding ruxsati; oldingi no-code qaydlari ushbu scope uchun tarixiy. Barcha20 policy band yopilishi bu cheklangan modul uchun shart qilinmaydi; actual posting/real-data/go-live uchun tegishli ochiq qarorlar gate bo‘lib qoladi. D-06 Deferred, D-01…D-05 Partial;14 Open+5 Partial+1 Deferred/0 closed. Bank reconciliation targeti bekor qilinmadi.
+
+VERIFIED implementation: services/finance/foundation.ts — frozen pilot sozlamalari (UZS/USD/EUR/JPY/RUB, UZS base/report, accrual+separate cash-flow, calendar-year/monthly/Asia-Tashkent, CBU, platform register), qat’iy currency va decimal-string validatorlar. estimateUzs BigInt orqali amount×rate/nominalni aniq hisoblaydi; source/effective date/fetched_at/nominal dalilini saqlaydi va estimated qaytaradi.128-belgili input bound currency rounding siyosati emas. Non-terminating decimal ROUNDING_POLICY_REQUIRED; float/scientific notation, unsupported currency, missing/wrong source, future effective rate, invalid date/rate/nominal rad etiladi. Oldingi rate uchun caller explicit applicability dalili talab qilinadi; bu flag authorization yoki live CBU verifikatsiyasi emas.
+
+Chegara: yangi modul HTTP/DB/Auth/Storage/Realtime/frontendga ulanmagan, CBU feed chaqirilmagan; estimator faqat kiritilgan synthetic/validated rate evidence bilan pure funksiya. Static pilot config barcha tenantga avtomatik policy/grant emas. Posting/snapshot/revenue yo‘q; live estimator, UI, tenant-scoped API va CBU adapter keyingi implementation. R-026 Partial — local domain foundation, moliyaviy mahsulot acceptance emas. Recognition, monetary rounding, rate applicability/freshness va privileged-write audit uchun keyingi kontraktlar kerak.
+
+VERIFIED local Deno2.1.14: targeted finance12/12; full CI backend list263/263; lint/fmt2 files PASS; full server/index.ts + bright-api/index.ts + finance typecheck0. CI workflow now includes finance tests/quality paths. No new remote CI/build/deploy/browser/DB/CBU acceptance; frontend unchanged. Synthetic rates only, not market quotations. Evidence: /tmp/ai-concierge-finance-foundation-20261230/{tests-final,backend-tests,lint-final,fmt-final,types-final}.log. Initial fetch-time review added impossible-date and millisecond regression coverage before final263/263.
+
+Keyingi action: read-only estimator uchun tenant/API permission va CBU adapter applicability/freshness/error kontraktini belgilab, keyin Finance UIga ulash; bank importi, simulyator, posting va real financial data uchun alohida scope. Push/deploy ruxsati yo‘q.
+
+Files: supabase/functions/server/services/finance/{foundation,foundation.test}.ts; .github/workflows/ci.yml; docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Baseline main@0ed7441, prior FA-01 work preserved, no commit/push/deploy. Checkpoint: /tmp/ai-concierge-finance-foundation-20261230/.
+
+
+## 2026-12-30 — D-05 — platforma asosiy moliyaviy registr sifatida tanlandi
+
+Owner platformamiz asosiy moliyaviy registr bo‘lishini, bank ko‘chirmalari bilan solishtirishni tasdiqladi. Tasdiqlangan platforma yozuvi moliyaviy registr authority’si; ko‘chirma real bank harakati va reconciliation dalili. Ko‘chirma registrni jim almashtirmaydi va bitta hodisa qayta post qilinmaydi.
+
+D-05 qisman: obyekt/field bo‘yicha mapping, import/sync yo‘nalishi, opening balances, settlement linking va conflict reviewer vakolatlari hali tasdiqlanishi kerak. Farqlarni review navbatiga chiqarish, silent overwrite yo‘qligi — detailed-design taklifi; approver shaxsi avtomatik tanlanmaydi.15 Open +5 Partial/0 closed; R-026 Planned. Navbat D-06: birinchi bank/provider, real statement formati va minimal read-only import scope. Tavsiya — bank qo‘llasa CSV/XLSX file upload bilan pilot reconciliation; bank API va accounting connector alohida keyingi scope. Bu format/provider tanlovi yoki R-026 integratsiya acceptance tugallanganini anglatmaydi.
+
+Docs-only verification:4 locales/20 decision IDs each,15 Open+5 Partial/0 closed; historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0, app tests/build0. No commit/push/deploy; baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d05-20261230/. Next: D-06 bank/provider and statement format review.
+
+
+## 2026-12-30 — D-04 — kalendar yil, oylik davrlar va Toshkent vaqti tanlandi
+
+Owner hisob yilini1-yanvar–31-dekabr, asosiy hisob davrlarini kalendar oylar va vaqt mintaqasini Asia/Tashkent sifatida tanladi. Tasdiq hisob davri/timezone scope’iga tegishli; rasmiy framework yoki recognition/late-import qoidalari tasdiqlandi deb olinmaydi.
+
+D-04 qisman tasdiqlangan: effective/recognition/cutoff date mappingi, late import va closing/reopen vakolatlari buxgalter review’i/D-12da qoladi. End-exclusive keyingi oy00:00 va UTC system timestamp/local accounting date ajratilishi detailed-design taklifi, alohida tasdiq kutiladi.16 Open +4 Partial/0 closed; R-026 Planned. Navbat D-05 — account/transaction/invoice/settlement/balance bo‘yicha authority, sync yo‘nalishi va conflict mas’ulini tanlash. Platforma registri, bank dalili va tashqi accounting bir hodisani qayta post qilmasligi kerak.
+
+Docs-only verification:4 locales/20 decision IDs each,16 Open+4 Partial/0 closed, historical DEVLOG preserved, local links/git diff --check PASS. Application changes/tests/build0. Baseline main@0ed7441; no commit/push/deploy. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d04-20261230/. Next: owner D-05 source-authority review; earlier professional reviews remain pending.
+
+
+## 2026-12-30 — D-03 — hisoblash usuli va alohida pul oqimi tanlandi
+
+Owner hisoblash usuli (accrual) va alohida cash-flow ko‘rinishini aniq tasdiqladi. Bu yagona recognition basis va alohida pul harakati hisoboti; cash/accrual orasida foydani o‘zgartiruvchi almashtirish emas. Daromad ishlab topilgan, xarajat yuzaga kelgan davrga tegishli bo‘ladi; tushum/to‘lov va qarzdorlik alohida kuzatiladi.
+
+D-03 Qisman tasdiqlangan: advance/fee/refund/loan/capital tasnifi, xizmat bo‘yicha recognition evidence/date va gross/operating/net ta’riflari buxgalter review’ida qoladi. D-01/D-02 ochiq follow-up saqlanadi;17 Open +3 Partial/0 closed. R-026 Planned. D-04 taklif (hali tasdiq emas): kalendar yil1-yanvar…31-dekabr; oylik period, chorak/yillik agregatlar; Asia/Tashkent; davr start inclusive/end exclusive, keyingi oy00:00 chegarasi. UTC system timestamp va local accounting date alohida. Kech import yopiq davrni jim o‘zgartirmaydi; close/reopen qoidasi D-12da.
+
+Docs verification:4 locales,20 decision IDs each; D-03 partial/D-04 Open; local links and git diff --check PASS. Historical DEVLOG preserved. Application code/config/schema changes0, app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-d03-20261230/. Next: owner D-04 period/timezone selection.
+
+
+## 2026-12-30 — D-02 — kurs sanasi siyosati owner tomonidan tasdiqlandi
+
+Owner tasdiqladi: hisobdagi UZS ekvivalenti — tegishli hisobga olish sanasida amal qiluvchi CBU kursi; estimator — eng so‘nggi e’lon qilingan, hozir amal qiluvchi CBU kursi; dam olish kuni faqat amal qilishi tasdiqlangan oldingi kurs; historical kursni tekshirib bo‘lmasa posting to‘xtaydi, estimator stale/unavailable. Eski posted qiymat joriy kurs bilan jim o‘zgarmaydi. CBU Date, requested date, fetched_at va nominal alohida.
+
+Aniq recognition sana mappingi operatsiya turiga qarab buxgalter bilan tekshiriladi; timezone/calendar D-04, revaluation va precision/rounding D-09 hamda tegishli policy review hali ochiq. D-02 partial saqlanadi:18 Open +2 Partial/0 closed. D-01 framework/reviewer kutilmoqda, R-026 Planned. Keyingi: D-03 cash vs accrual tanlovi. Taklif — accrual daromad/xarajat hisobi va alohida cash-flow ko‘rinishi; bu ikki raqobatdagi hisob siyosati yoki owner tasdig‘i emas.
+
+Docs-only:4 locales/20 decision IDs each, historical DEVLOG preserved; local links/git diff --check PASS. App code/config/schema changes0; app tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-date-20261230/.
+
+
+## 2026-12-30 — D-02 — CBU kurs manbasi tasdiqlandi
+
+Owner CBUni hisob va estimator uchun kurs manbasi sifatida aniq tanladi. UZS base/accounting/report va UZS/USD/EUR/JPY/RUB, estimator avval/simulyator keyin saqlanadi. Provider tanlovi tasdiqlandi; kurs sanasi/effective-date/timezone, missing-day/outage, rate turi, revaluation va D-09 rounding hali ochiq. D-02 qisman,18 Open +2 Partial/0 closed; R-026 Planned. Google source tanlanmagan, avtomatik fallback yo‘q.
+
+Navbat — sana siyosati review: hisob uchun tasdiqlangan operatsiya/recognition sanasida amal qiluvchi CBU kursi (buxgalter review); estimator uchun eng so‘nggi e’lon qilingan, hozir amal qiluvchi kurs. Future effective rate erta ishlatilmaydi. Requested date, CBU Date, fetched_at va Nominal ajratiladi. Dam olish kunida faqat haqiqatan amal qiluvchi oldingi kurs; taxminiy kun qoidasi yo‘q. Provider uzilishi normal non-publication bilan tenglashtirilmaydi; historical rate tasdiqlanmasa posting bloklash va estimator stale/unavailable taklifi. Bu sana/failure qoidalari hali tasdiqlanmagan.
+
+Docs-only: policy/DEVLOG/STATUS/PLAN synchronized in4 locales;20 IDs per policy; local links/git diff --check PASS; app changes/tests/build0. No commit/push/deploy. Baseline main@0ed7441. Files: docs/{FINANCE_A_POLICY,DEVLOG,STATUS,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-cbu-20261230/. D-01 framework/reviewer remains pending.
+
+
+## 2026-12-30 — D-02 — avval estimator, simulyator keyingi bosqich
+
+Owner avval estimatorni rejalashtirishni, simulyatorni keyingi bosqichga qoldirishni tasdiqladi. Bu delivery tartibining tasdig‘i; implementation yoki Google/CBU provider tanlovi emas. UZS base/accounting/report, original-currency saqlash va UZS/USD/EUR/JPY/RUB ro‘yxati tasdiqlangan holda qoladi. D-02 FX source/date va tegishli review sabab qisman;18 Open +2 Partial/0 closed.
+
+Keyingi review taklifi: Markaziy bank (CBU) rasmiy API manbasi; hisobdagi UZS ekvivalenti uchun buxgalter bilan tasdiqlanadigan operatsiya/recognition sanasida amal qiluvchi kurs, estimator uchun eng so‘nggi amal qiluvchi e’lon qilingan kurs. Kurs sanasi, nominali, source va fetched_at alohida saqlanadi; manba yo‘q bo‘lsa unavailable/stale, soxta real-time yoki jim Google fallback yo‘q. Bankning haqiqiy konvertatsiya kursi/komissiyasi alohida dalil. Bu variantlar hali owner/buxgalter tomonidan tasdiqlanmagan.
+
+Docs-only: four policy summaries, STATUS/DEVLOG/PLAN synchronized;20 decision IDs per locale, local links and git diff --check PASS. Code/schema/config changes0; app tests/build0; no commit/push/deploy. D-01 framework/reviewer pending, R-026 Planned. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + English/Russian/日本語. Checkpoint: /tmp/ai-concierge-fa01-estimator-20261230/. Next: owner selects FX provider/date proposal; accountant recognition/rounding review remains.
+
+
+## 2026-12-30 — D-02 — UZS asosiy hisob va hisobot valyutasi tasdiqlandi
+
+Owner operatsiyalarni asl valyutada saqlashni, asosiy hisob va umumiy hisobotni UZSda yuritishni tasdiqladi. UZS/USD/EUR/JPY/RUB ro‘yxati saqlanadi. FX source/rate/date/revaluation/rounding hali ochiq; D-02 qisman tasdiqlangan,18 Open +2 Partial/0 closed. Google kursli estimator va what-if simulyator owner taklifi sifatida qayd etildi, implementatsiya yoki provider tanlovi tasdiqlanmadi. Taklif: estimator manba/as_of/stale bilan taxminiy; simulator ssenariysi posted yozuv, approved report yoki audit tarixini o‘zgartirmaydi. Google Finance aniqlik kafolatlamaydi va foydalanish cheklovlari bor; tijoriy integration huquqi/API/valyuta qamrovi tekshirilishi kerak.
+
+Docs-only: policy/STATUS/DEVLOG/PLAN synchronized UZ/EN/RU/JA; local links and git diff --check PASS. App tests/build0; no code/config/schema/import/commit/push/deploy. Next: FX source/date and estimator/simulator scope review; D-01 framework/reviewer pending. Files: docs/{FINANCE_A_POLICY,STATUS,DEVLOG,PLAN}.md + translations.
+
+
+## 2026-12-30 — FA-01 D-02 — UZS/USD/EUR/JPY/RUB tanlandi
+
+Owner qo‘llab-quvvatlanadigan valyutalar sifatida UZS, USD, EUR, Yaponiya yeni (JPY) va Rossiya rubli (RUB)ni tanladi. Policy v0.3, D-02 owner-01 qaydi:18 ochiq +2 qisman (D-01/D-02), to‘liq yopilgan0. Base/report currency, account mapping, FX source/rate/date/conversion/revaluation va rounding tasdiqlanmagan; UZS base/report faqat tavsiya. Ro‘yxat actual account/transaction mavjudligini anglatmaydi. D-01 framework/reviewer pending, R-026 Planned.
+
+Navbat — asosiy hisob va umumiy hisobot uchun UZSni owner bilan tasdiqlash yoki boshqa variantni qayd etish; so‘ng FX/buxgalter review. Kod/import/push/deploy ruxsati yo‘q.
+
+Docs checks:4 locales ×20 IDs;18 Open/2 Partial/0 closed,26 policy link targets, prior DEVLOG preserved,15 owner paths preserved, git diff --check PASS. Application code/config/schema changes0; app tests/build0 (docs-only). Baseline main@0ed7441; no commit/push/deploy. Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + translations. Evidence: /tmp/ai-concierge-fa01-d02-20261230/.
+
+## 2026-12-30 — FA-01 D-01 — O‘zbekiston xizmat ko‘rsatish MChJ piloti tanlandi
+
+Owner birinchi pilotni O‘zbekistondagi xizmat ko‘rsatish MChJ bilan boshlashni aniq tasdiqladi. FINANCE_A_POLICY v0.1dagi20 ochiq qaror o‘rniga v0.2da19 ochiq +1 qisman tasdiqlangan, to‘liq yopilgan0. D-01 owner-01 chat tasdiq qaydi va rationale kiritildi; real kompaniya rekvizitlari, accounting framework, professional reviewer/tasdig‘i, soliq rejimi, currency/basis/cutover tanlanmagan. D-02ga UZS-only/UZS+zarur foreign account/multi-currency variantlari tavsiya sifatida berildi, tanlov yoki FX manbasi tasdiqlanmadi. R-026 Planned.
+
+Keyingi action — D-02: pilotda foreign-currency operatsiyalar borligini aniqlab, base/account/report valyutalarini owner bilan tanlash; zarur bo‘lsa FX source/time/precision review. D-01 framework/reviewer ochiq qoladi. Kod/schema/config/remote test/push/deploy yo‘q; avvalgi barcha user fayllari saqlanadi.
+
+Docs verification:4 locales/20 decision IDs each,26 policy local link targets,19 Open +1 Partial in each policy, historical DEVLOG suffix preserved,15 user paths preserved; git diff --check PASS. Application tests/build0: docs-only. Baseline main@0ed7441 remains unchanged; no commit.
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence/checkpoint: /tmp/ai-concierge-fa01-d01-20261230/.
+
+## 2026-12-30 — FA-01 — hisob siyosati va scope loyihasi lokalda hujjatlashtirildi
+
+Owner FA-01 hisob siyosati, Finance A scope va tasdiqlanishi kerak bo‘lgan qarorlarni hujjatlashtirishni tasdiqladi; kod/push/deploy ruxsati yo‘q. Baseline main@0ed7441fb4686616d199e4e9fef4e43a4741aa03. Oldin Finance A target dizayni va chatdagi ish tartibi bor edi, alohida policy/decision register yo‘q edi.
+
+FINANCE_A_POLICY.md v0.1 Draft yaratildi: yakuniy Finance A scope va early partial slice chegarasi, ERP B/payroll/tax/funds non-goals,12 target policy tamoyili,20/20 ochiq qaror va mas’ullar, sign-off shakli,10 rejalashtirilgan synthetic acceptance misoli, FA-02…FA-12 qaramligi. Yangi hisob siyosati tanlovi tasdiqlari0; mamlakat/currency/basis/provider/rounding/retention/approverlar tanlanmadi. Hujjat drafting tayyor; policy approval gate ochiq. R-026 Planned saqlandi.
+
+VERIFIED docs-only:4 policy/review hujjati, har tilda bir xil20 decision ID (jami80 row), canonical10 scenario,26 lokal link target PASS;15 avvalgi user-owned path saqlandi. App code/config/schema diff0; application test/build/DB/remote smoke0 (bu batch uchun talab qilinmadi). Oldingi production snapshot tarixiy dalil, yangi live tekshiruv emas. README index, PLAN, REQUIREMENTS pointer va UZ/EN/RU/JA DEVLOG/STATUS sinxron. ROADMAP/ARCHITECTURE o‘zgarmadi: mahsulot yo‘nalishi yoki texnik chegara o‘zgarmadi. No commit/push/deploy.
+
+Keyingi action: owner va buxgalter FA01-D-01…D-07 kontekst/source/cutover savollariga, so‘ng D-08…D-20 control/acceptance bandlariga javob va tasdiq beradi. N/A ham sabab/tasdiq bilan. Keyingi FA-02/G4 implementation yoki real import uchun alohida scope/ruxsat kerak.
+
+Files: docs/FINANCE_A_POLICY.md + English/Russian/日本語 review summaries; docs/README.md; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS}.md + English/Russian/日本語. Evidence: /tmp/ai-concierge-fa01-20261230/{verification,preserved-files}.json.
+
 ## 2026-12-30 — LP va rol dashboardlari productionga chiqarildi
 
 Owner push/deploy/smoke ruxsati bajarildi. Oldin LP va native/platform dashboardlar faqat lokalda edi.45-faylli release6311e192d56630d95c3e03b44be17e32bafaf016 [PR18](https://github.com/sherzot/ai-business-concierge/pull/18) orqali main’ga dd84ec62085358b1fc9e56bfa6469c76d8c05ea5 bilan merge qilindi. Release branch saqlandi; unrelated owner diagrammalari, * 2.* nusxalar va supabase/.branches o‘zgarmadi. Avvalgi local-only/pending qaydlar tarixiy.

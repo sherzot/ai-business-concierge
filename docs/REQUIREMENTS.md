@@ -9,7 +9,7 @@
 | R-023 | Role-Based Workspace | Partial — deployed | 5 native rol va alohida platform metadata dashboard productionda, scoped API/ACL; real browser59/59 PASS. To‘liq native workflow qolgan. |
 | R-024 | Native collaboration | Planned | Messenger, e’lonlar, Inbox, notification, approval; member-only realtime |
 | R-025 | Digital Workplace editors | Planned | Docs version/ACL/review, xavfsiz spreadsheet, export va workflow |
-| R-026 | Finance A | Planned | Real transactions, reconciliation, AR/AP, budget, accounting integration; no demo KPI |
+| R-026 | Finance A | Partial — local integrated estimator | [FA-01 v0.12](FINANCE_A_POLICY.md): live CBU/Finance UI, tenant-role checks, backend285/frontend251, local9-role checks and5 visual variants; no posting/import/ledger or remote rollout. |
 | R-027 | ERP B / Payroll | Planned | Ledger balans, privacy/maker-checker, country validation |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations, bright-api80, real browser/Auth smoke36/36; UI enrollment/step-up, JIT request/independent approval/revoke va explicit unowned-resource review. Real owner mapping, recovery/removal, retention va umumiy atomic actor/outcome qolgan. |

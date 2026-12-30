@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-30 — Local Finance estimator boundary
+
+POST /finance/estimate は Auth subject/session、native_session_active、active DB tenant/membership、platform exclusion を検証。Leader/company_admin/accounting/accountant のみ許可、HR/employee/manager/department_head/platform/unknown 拒否。Tenant header は membership 検証、body は amount/currency1024 bytes/3s のみ。No-store、server trace の metadata audit fail-closed、amount/body なし。CBU 後も Auth/session/tenant/role 再検証。Accountant alias は finance のみ追加、他 grant/RLS/migration なし。
+
+CBU は固定 HTTPS host/currency/date、redirect:error、8s fetch/body timeout、32KiB limit、JSON/currency/rate/nominal/effective-date validation。Asia/Tashkent date。Date-specific response から prior effective rate 適用を確認、future 拒否。Historical accounting/revaluation 認証ではない。Public evidence cache60s/max8、private amount/tenant/result なし、failed-rate/Google fallback なし。Latest は60s以内の観測、effective date/fetched_at は別。
+
+Finance UI: decimal/five currencies/exact UZS/source/rate/nominal/effective/as-of/fetched、UZS は CBU 不要。UZ/EN/RU/JA/mobile/light/dark、estimate 明示。Token/user/tenant/role reset、input/hidden/offline clear、abort/generation guard。Visible result は15s後 clear＋reauthorize/recalculate、client timeout12s。Error は0にしない。Instant push revoke ではない。
+
+[STATUS](STATUS.md). Local integration only, no publication.
+
 ## 2026-12-30 — LP・ロール別ワークデスク — 実際のローカル frontend
 
 Public LP demo は synthetic local data のみで private Auth/report API は呼ばない。Native は useDashboard/useScopedData 経由の既存 scoped API を使い、frontend role/action filter は server ACL を代替しない。Platform admin は metadata API のみ、unknown/platform role は native dashboard を load しない。Token/user/tenant/role 分離と error/empty を維持し finance/planned KPI を捏造しない。この frontend 境界は deploy 済み。Runtime 証跡は STATUS。

@@ -34,6 +34,8 @@ import { InboxPage } from "./features/inbox/pages/InboxPage";
 import { ReportsPage } from "./features/reports/pages/ReportsPage";
 import { AnalyticsPage } from "./features/reports/pages/AnalyticsPage";
 import { DashboardPage } from "./features/reports/pages/DashboardPage";
+import { FinancePage } from "./features/finance/pages/FinancePage";
+import { financeRoleAllowed } from "./features/finance/api/financeApi";
 import { RoleBasedDashboard } from "./features/reports/pages/RoleBasedDashboard";
 import { TasksPage } from "./features/tasks/pages/TasksPage";
 import { HrCasesPage } from "./features/hr/pages/HrCasesPage";
@@ -74,6 +76,7 @@ const ROLE_KEYS: Record<string, string> = {
 };
 
 const NAV_MAIN: { key: string; module: string; icon: React.ReactNode; permission: string }[] = [
+  { key: "finance", module: "finance", icon: <BarChart3 size={20} />, permission: "finance" },
   { key: "inbox", module: "inbox", icon: <Inbox size={20} />, permission: "inbox" },
   { key: "tasks", module: "tasks", icon: <CheckSquare size={20} />, permission: "tasks" },
   { key: "docs", module: "docs", icon: <FileText size={20} />, permission: "docs" },
@@ -174,7 +177,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [canAccess]);
 
-  const allowedMain = NAV_MAIN.filter((m) => canAccess(m.permission));
+  const allowedMain = NAV_MAIN.filter((m) => canAccess(m.permission) && (m.module !== "finance" || financeRoleAllowed(currentTenant?.role)));
   const allowedHr = NAV_HR.filter((m) => canAccess(m.permission));
   const canAccessHr = canAccess("hr");
   const canAccessReports = canAccess("reports");
@@ -219,6 +222,8 @@ export default function App() {
     switch (activeModule) {
       case "dashboard":
         return <RoleBasedDashboard tenant={tenant} onNavigate={setActiveModule} />;
+      case "finance":
+        return <FinancePage />;
       case "reports":
         return <ReportsPage tenant={tenant} />;
       case "analytics":
@@ -345,7 +350,7 @@ export default function App() {
             <NavItem
               key={m.key}
               icon={m.icon}
-              label={m.key === "inbox" ? translate("nav.inboxShort") : m.key === "tasks" ? translate("nav.tasksTitle") : translate("nav.docsTitle")}
+              label={m.key === "finance" ? translate("finance.title") : m.key === "inbox" ? translate("nav.inboxShort") : m.key === "tasks" ? translate("nav.tasksTitle") : translate("nav.docsTitle")}
               active={activeModule === m.module}
               onClick={() => setActiveModule(m.module)}
             />
@@ -432,6 +437,7 @@ export default function App() {
             <div className="hidden min-w-0 lg:block">
               <h2 className="text-base font-semibold tracking-[-0.02em] text-foreground">
                 {activeModule === "dashboard" && translate("workplace.home")}
+                {activeModule === "finance" && translate("finance.title")}
                 {activeModule === "reports" && translate("nav.reports")}
                 {activeModule === "inbox" && translate("nav.inbox")}
                 {activeModule === "tasks" && translate("nav.tasksTitle")}
