@@ -1,5 +1,16 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-31 JST — Approver full names in production
+
+[PR24](https://github.com/sherzot/ai-business-concierge/pull/24): source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88. Only migration20261231124455 applied: production49, service wrappertrue/browserfalse/private core servicefalse. bright-api84 unchanged. Netlify6b3652a66354052ecc6704a7 ready, published2026-12-31T13:04:08.342Z,32s. Names come only from current-tenant memberships for authorized account participants; immutable UUID audit retained.
+
+Production read-only synthetic accounting API +4-language desktop/mobile30/30 PASS:5 DEMO_1…5 retained alongside the owner's additional sixth account; DEMO_2 active/version10, original200000.00/Sevara DEMO, effective245000.00/Jasurbek Abdullayev, preparer Adham DEMO. No raw actor UUID, runtime/overflow0. Browser used an Auth-issued magic-link session for the controlled @example.test fixture only; no email sent, owner login/MFA or financial mutation. Labels are current membership names, not historical snapshots; localized fallback for absent names/memberships.
+
+[PR CI52969234857](https://github.com/sherzot/ai-business-concierge/actions/runs/52969234857) and [main CI52969572672](https://github.com/sherzot/ai-business-concierge/actions/runs/52969572672) SUCCESS: backend311/frontend280/types0/PGlite51+75/deploy-env14/seed guards2/build/security/audit0 high-critical. Local fresh49 migrations/pgTAP327 and real Auth/MFA/Edge/Chromium47/47 PASS. Public/artifact14/14 PASS; assets /assets/index-DRtIqDSg.js / /assets/index-cim_7erK.css; no secret/JWT, production endpoint isolation retained. Only name/UI/RPC projection changed; no amount/approval/MFA/role/provider/env/Telegram change. Protected schema/data backup exists; no restore rehearsal claimed.
+
+Four-language DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE/FINANCE_A_ACCOUNTS_OPENING updated. Evidence /tmp/ai-concierge-finance-names/{production-names,artifact-smoke,pr-ci-full,main-ci-full,db-deploy,live,pgtap,pglite,frontend}.log and proof JSON/screenshots. Source release33 paths; original15 owner files hash-unchanged. Next: owner refreshes and reviews names; R-026 partial, real pilot/professional review and FX/transactions/ledger separately scoped.
+
+
 ## 2026-12-31 JST — Finance approver names — locally verified
 
 The owner independently approved DEMO_2: active/version10, original200000.00 approved by Sevara DEMO, effective245000.00 approved by Jasurbek Abdullayev. Raw UUID display was a UI defect. Financial values, immutable approval history and maker/checker/MFA rules remain unchanged.

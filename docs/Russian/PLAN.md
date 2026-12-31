@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] Имена утверждающих: CI, одна DB миграция, frontend CD и demo read-only smoke; далее реальный пилот/профессиональный review.
+- [ ] Владелец проверяет отображение имён; реальный пилот/professional review и FX/transactions/ledger отдельно.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.

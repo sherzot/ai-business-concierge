@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] Approver names: CI, single DB migration, frontend CD and demo read-only smoke; then real pilot/professional review.
+- [ ] Owner reviews the displayed names; real pilot/professional review and FX/transactions/ledger separately scoped.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.

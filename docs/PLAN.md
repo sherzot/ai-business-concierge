@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] Tasdiqlovchi nomlari: CI, bitta DB migratsiyasi, frontend CD va demo read-only smoke; keyin real pilot/professional review.
+- [ ] Owner yangilangan nomlarni review qiladi; real pilot/professional review va FX/transactions/ledger alohida scope.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

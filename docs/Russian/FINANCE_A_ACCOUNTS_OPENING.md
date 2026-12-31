@@ -1,5 +1,16 @@
 # Finance A — счета и начальные остатки
 
+## 2026-12-31 JST — Имена утверждающих в production
+
+[PR24](https://github.com/sherzot/ai-business-concierge/pull/24): source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88. Применена только20261231124455: production49, service wrappertrue/browserfalse/private core servicefalse. bright-api84 без изменений. Netlify6b3652a66354052ecc6704a7 ready, published2026-12-31T13:04:08.342Z,32s. Имена только из текущего tenant для участников разрешённого detail; неизменяемый UUID аудит сохранён.
+
+Read-only synthetic accounting API +4 языка desktop/mobile30/30 PASS:5 DEMO_1…5 и дополнительный шестой счёт владельца сохранены; DEMO_2 active/version10, исходные200000.00/Sevara DEMO, действующие245000.00/Jasurbek Abdullayev, подготовил Adham DEMO. UUID не отображаются, runtime/overflow0. Auth-issued magic-link только для управляемого @example.test fixture, без отправки email, входа владельца/MFA или финансовых изменений. Имена текущие, не исторический snapshot; локализованный fallback при отсутствии имени/членства.
+
+[PR CI52969234857](https://github.com/sherzot/ai-business-concierge/actions/runs/52969234857) и [main CI52969572672](https://github.com/sherzot/ai-business-concierge/actions/runs/52969572672) SUCCESS: backend311/frontend280/types0/PGlite51+75/deploy-env14/seed guards2/build/security/audit0 high-critical. Local fresh49 migrations/pgTAP327, real Auth/MFA/Edge/Chromium47/47 PASS. Public/artifact14/14 PASS; assets /assets/index-DRtIqDSg.js / /assets/index-cim_7erK.css, secret/JWT отсутствуют, production endpoint isolation сохранена. Изменена только проекция имён/UI/RPC; суммы/approval/MFA/roles/provider/env/Telegram прежние. Schema/data backup защищены; restore rehearsal не заявляется.
+
+DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE/FINANCE_A_ACCOUNTS_OPENING синхронизированы на4 языках. Доказательства /tmp/ai-concierge-finance-names/{production-names,artifact-smoke,pr-ci-full,main-ci-full,db-deploy,live,pgtap,pglite,frontend}.log и proof JSON/screenshots. Source release33 пути,15 файлов владельца hash-unchanged. Далее владелец обновляет страницу и проверяет имена; R-026 partial, реальный пилот/professional review и FX/transactions/ledger отдельно.
+
+
 ## 2026-12-31 JST — Имена утверждающих Finance — локально проверено
 
 Владелец самостоятельно подтвердил DEMO_2: active/version10; исходные200000.00 — Sevara DEMO, действующие245000.00 — Jasurbek Abdullayev. UUID вместо имени был дефектом интерфейса. Суммы, неизменяемая история и правила maker/checker/MFA сохраняются.

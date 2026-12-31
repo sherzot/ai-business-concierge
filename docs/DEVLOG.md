@@ -1,3 +1,13 @@
+## 2026-12-31 JST — Tasdiqlovchi ism-familiyasi productionda
+
+[PR24](https://github.com/sherzot/ai-business-concierge/pull/24): source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88. Bitta20261231124455 migratsiya qo‘llandi: production49; service wrappertrue/browserfalse/private core servicefalse. bright-api84 o‘zgarmadi. Netlify6b3652a66354052ecc6704a7 ready, published2026-12-31T13:04:08.342Z,32s. Nomlar joriy tenant a’zoligidan, faqat account detail ishtirokchilariga; immutable UUID audit saqlangan.
+
+Production synthetic accounting orqali read-only API+4 til desktop/mobile30/30 PASS:5 DEMO_1…5 saqlangan, owner qo‘shgan oltinchi hisob ham saqlangan; DEMO_2 active/version10, asl200000.00/Sevara DEMO va amaldagi245000.00/Jasurbek Abdullayev; tayyorlovchi Adham DEMO. Actor UUID ko‘rinmaydi, runtime/overflow0. Browser test faqat boshqariladigan @example.test fixturega Auth-issued magic-link sessiya oldi, xat yubormadi; owner login/MFA yoki moliyaviy mutation yo‘q. Ismlar hozirgi a’zolik nomi, tarixiy snapshot emas; a’zolik/ism yo‘q bo‘lsa lokalizatsiyalangan fallback.
+
+[PR CI52969234857](https://github.com/sherzot/ai-business-concierge/actions/runs/52969234857) va [main CI52969572672](https://github.com/sherzot/ai-business-concierge/actions/runs/52969572672) SUCCESS: backend311/frontend280/types0/PGlite51+75/deploy-env14/seed guards2/build/security/audit0 high-critical. Local fresh49 migrations/pgTAP327 va real Auth/MFA/Edge/Chromium47/47 PASS. Public/artifact14/14 PASS; assets /assets/index-DRtIqDSg.js / /assets/index-cim_7erK.css. Secret/JWT yo‘q, production endpoint isolation saqlangan. Scope faqat nomlar/UI/RPC projection, sum/approval/MFA/role/provider/env/Telegram o‘zgarmagan. Protected schema/data backup mavjud; restore rehearsal da’vo qilinmaydi.
+
+To‘rt til DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE/FINANCE_A_ACCOUNTS_OPENING yangilandi. Dalillar /tmp/ai-concierge-finance-names/{production-names,artifact-smoke,pr-ci-full,main-ci-full,db-deploy,live,pgtap,pglite,frontend}.log va proof JSON/screenshots. Source release33 yo‘l; owner15 fayl hash bo‘yicha o‘zgarmagan. Keyingi ish: owner sahifani yangilab nomlarni review qiladi; R-026 partial, real pilot/professional review va FX/transactions/ledger alohida scope.
+
 ## 2026-12-31 JST — Finance tasdiqlovchi ism-familiyasi — lokal tekshiruv
 
 Owner DEMO_2 tuzatishini o‘zi tasdiqladi: hisob active/version10, asl qoldiq200000.00/Sevara DEMO, amaldagi qoldiq245000.00/Jasurbek Abdullayev. UUID ko‘rinishi UI kamchiligi edi. Moliyaviy qiymatlar, tasdiqlash tarixi va maker/checker/MFA qoidalari o‘zgartirilmaydi.
