@@ -4,7 +4,9 @@
 
 ## P0 — next review
 
-- [ ] Owner reviews the displayed names; real pilot/professional review and FX/transactions/ledger separately scoped.
+- [ ] FA-06: local UX/acceptance review; real-pilot professional/source/cutover/checker gate. Separate push/deploy authorization.
+
+- [ ] Owner reviews the displayed names; real pilot/professional review and FX/ledger separately scoped.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.

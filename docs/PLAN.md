@@ -4,7 +4,9 @@
 
 ## P0 — keyingi review
 
-- [ ] Owner yangilangan nomlarni review qiladi; real pilot/professional review va FX/transactions/ledger alohida scope.
+- [ ] FA-06: lokal UX/acceptance review; real-pilot professional/source/cutover/checker gate. Push/deploy uchun alohida ruxsat.
+
+- [ ] Owner yangilangan nomlarni review qiladi; real pilot/professional review va FX/ledger alohida scope.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

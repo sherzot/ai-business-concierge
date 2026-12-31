@@ -4,7 +4,9 @@
 
 ## P0 — 次の review
 
-- [ ] オーナーが氏名表示をreview。実pilot/professional review、FX/transactions/ledgerは別scope。
+- [ ] FA-06: local UX/acceptance review; real-pilot professional/source/cutover/checker gate. Separate push/deploy authorization.
+
+- [ ] オーナーが氏名表示をreview。実pilot/professional review、FX/ledgerは別scope。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。

@@ -1,0 +1,17 @@
+import React from 'react';
+import {act,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {beforeEach,expect,it,vi} from 'vitest';
+import {TransactionsWorkspace} from '../pages/TransactionsWorkspace';
+import {listAccounts} from '../api/accountsApi';
+import {listTransactions,transactionDetail,mutateTransaction} from '../api/transactionsApi';
+vi.mock('../../../app/providers/I18nProvider',()=>({useI18n:()=>({translate:(k:string)=>k,locale:'en'})}));
+vi.mock('../../security/components/MfaPanel',()=>({MfaPanel:()=> <p>MFA</p>}));
+vi.mock('../api/accountsApi',()=>({listAccounts:vi.fn()}));
+vi.mock('../api/transactionsApi',()=>({listTransactions:vi.fn(),transactionDetail:vi.fn(),mutateTransaction:vi.fn(),transactionReceipt:vi.fn(),tashkentToday:()=> '2026-12-31'}));
+const id='11111111-1111-4111-8111-111111111111',maker='22222222-2222-4222-8222-222222222222',leader='33333333-3333-4333-8333-333333333333';
+const model=()=>({id,tenantId:'a',kind:'income' as const,accountId:id,toAccountId:null,originalId:null,amount:'100.00',currency:'UZS' as const,accountingDate:'2026-12-31',sourceRef:'PRIVATE-REF',category:'advance',counterparty:'Synthetic',department:'',costCenter:'',note:'',createdBy:maker,submittedBy:maker,approvedBy:null,status:'submitted' as const,version:2,reversed:false,rejectionReason:null,postedAt:null,policyVersion:'TX-D01-08-v1'});
+beforeEach(()=>{vi.resetAllMocks();vi.mocked(listAccounts).mockResolvedValue({items:[],next:null});vi.mocked(listTransactions).mockResolvedValue({items:[model()],next:null});vi.mocked(transactionDetail).mockResolvedValue({transaction:model(),history:[],actorNames:{[maker]:'Maker Name'}});});
+async function open(){await screen.findByText('PRIVATE-REF');fireEvent.click(screen.getByRole('button',{name:/100.00 UZS/}));await screen.findByText('Maker Name');}
+it('independent checker must verify evidence; self checker sees no approve',async()=>{const view=render(<TransactionsWorkspace tenantId="a" userId={maker} role="leader"/>);await open();expect(screen.queryByRole('button',{name:'financeTransactions.approve'})).not.toBeInTheDocument();view.unmount();render(<TransactionsWorkspace tenantId="a" userId={leader} role="leader"/>);await open();expect(screen.getByRole('button',{name:'financeTransactions.approve'})).toBeDisabled();fireEvent.click(screen.getByRole('checkbox'));expect(screen.getByRole('button',{name:'financeTransactions.approve'})).toBeEnabled();});
+it('unknown outcome keeps original idempotency key for explicit retry',async()=>{vi.mocked(mutateTransaction).mockRejectedValue(new TypeError('network'));render(<TransactionsWorkspace tenantId="a" userId={leader} role="leader"/>);await open();fireEvent.click(screen.getByRole('checkbox'));fireEvent.click(screen.getByRole('button',{name:'financeTransactions.approve'}));await screen.findByText('financeAccounts.uncertain');const first=vi.mocked(mutateTransaction).mock.calls[0][1];fireEvent.click(screen.getByRole('button',{name:'financeAccounts.retryRequest'}));await waitFor(()=>expect(mutateTransaction).toHaveBeenCalledTimes(2));expect(vi.mocked(mutateTransaction).mock.calls[1][1]).toEqual(first);});
+it('offline clears private rows and detail',async()=>{render(<TransactionsWorkspace tenantId="a" userId={leader} role="leader"/>);await open();act(()=>window.dispatchEvent(new Event('offline')));expect(screen.queryByText('Maker Name')).not.toBeInTheDocument();expect(screen.queryByText('PRIVATE-REF')).not.toBeInTheDocument();});
