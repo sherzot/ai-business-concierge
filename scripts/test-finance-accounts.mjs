@@ -39,7 +39,7 @@ try {
   await db.exec(
     `create role anon;create role authenticated;create role service_role bypassrls;create schema private;create schema auth;
  create table public.tenants(id text primary key,status text);
- create table public.user_tenants(user_id uuid,tenant_id text,role text,status text);
+ create table public.user_tenants(user_id uuid,tenant_id text,role text,status text,full_name text);
  create table auth.sessions(id uuid primary key,user_id uuid,aal text,factor_id uuid,not_after timestamptz);
  create table auth.mfa_amr_claims(session_id uuid,authentication_method text,updated_at timestamptz);
  create table auth.mfa_factors(id uuid,user_id uuid,factor_type text,status text);
@@ -65,6 +65,15 @@ try {
       "utf8",
     ),
   );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261231124455_finance_actor_display_names.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   check(true, "fresh finance migrations execute");
   for (
     const [n, role] of [
@@ -76,8 +85,8 @@ try {
     ]
   ) {
     await db.query(
-      "insert into public.user_tenants values($1,'a',$2,'active')",
-      [uid(n), role],
+      "insert into public.user_tenants values($1,'a',$2,'active',$3)",
+      [uid(n), role, "Actor " + n],
     );
     await db.query("insert into auth.sessions values($1,$2,'aal2',$3,null)", [
       uid(n + 100),
@@ -462,6 +471,38 @@ try {
       );
     }
   }
+  const names = (await state()).actorNames;
+  check(
+    names[uid(1)] === "Actor 1" && names[uid(2)] === "Actor 2" &&
+      names[uid(3)] === "Actor 3",
+    "actor labels resolve participants in the current tenant",
+  );
+  await db.query(
+    "insert into public.user_tenants values($1,'a','employee','active','Unrelated member')",
+    [uid(600)],
+  );
+  check(
+    !(uid(600) in (await state()).actorNames),
+    "directory members not participating are never exposed",
+  );
+  await db.query(
+    "insert into public.user_tenants values($1,'b','leader','active','Foreign identity')",
+    [uid(2)],
+  );
+  await db.query(
+    "delete from public.user_tenants where user_id=$1 and tenant_id='a'",
+    [uid(2)],
+  );
+  check(
+    !(uid(2) in (await state()).actorNames),
+    "deleted local membership cannot resolve through another tenant",
+  );
+  check(
+    !(await db.query(
+      "select has_function_privilege('service_role','private.finance_accounts_command_v1(text,uuid,uuid,text,uuid,jsonb,uuid,bigint,uuid)','EXECUTE') allowed",
+    )).rows[0].allowed,
+    "service cannot call the private implementation directly",
+  );
   await db.query(
     "update public.user_tenants set status='blocked' where user_id=$1",
     [uid(1)],

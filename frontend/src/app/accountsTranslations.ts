@@ -1,5 +1,18 @@
 import type { Locale } from "./i18n";
 const rows: Record<string, [string, string, string, string]> = {
+  unknownActor: [
+    "Ism-familiya mavjud emas",
+    "Name unavailable",
+    "Имя недоступно",
+    "氏名不明",
+  ],
+  latestApprover: [
+    "Oxirgi tuzatishni tasdiqlagan",
+    "Latest adjustment approved by",
+    "Последнее изменение утвердил",
+    "最終変更の承認者",
+  ],
+  preparedBy: ["Tayyorlovchi", "Prepared by", "Подготовил", "作成者"],
   networkError: [
     "Serverdan tasdiqlangan javob olinmadi. So‘rov holatini tekshiring; avtomatik qayta yuborilmaydi.",
     "No verified server response. Check request status; it will not be retried automatically.",

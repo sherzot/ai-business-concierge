@@ -210,8 +210,32 @@ export async function accountDetail(
         : e.kind === "correction" && decimal(e.amount))
     ) fail();
   }
+  const participants = new Set(
+    [
+      a.createdBy,
+      a.opening?.createdBy,
+      a.initialBalance?.approvedBy,
+      a.correction?.createdBy,
+      ...(d.history as AccountHistory[]).map((h) => h.actorId),
+      ...(d.effects as BalanceEffect[]).flatMap(
+        (e) => [e.approvedBy, e.preparedBy],
+      ),
+    ].filter(Boolean),
+  );
+  const actorNames: Record<string, string> = {};
+  if (d.actorNames !== undefined) {
+    const labels = record(d.actorNames);
+    if (Object.keys(labels).length > 304) return fail();
+    for (const [id, name] of Object.entries(labels)) {
+      if (
+        !uuid(id) || !participants.has(id) || !text(name, 200) || !name.trim()
+      ) return fail();
+      actorNames[id] = name;
+    }
+  }
   return {
     account: a,
+    actorNames,
     history: d.history as AccountHistory[],
     effects: d.effects as BalanceEffect[],
   };
