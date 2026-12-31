@@ -403,6 +403,14 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
               </p>
             </div>
           )}
+          {selected.registerBalance && (
+            <div className="finance-balance-panel">
+              <h3>{t("financeTransactions.registerBalance")}</h3>
+              <strong>{displayAmount(selected.registerBalance.balance, locale)} UZS</strong>
+              <p>{t("financeTransactions.incoming")}: {displayAmount(selected.registerBalance.incoming,locale)} · {t("financeTransactions.outgoing")}: {displayAmount(selected.registerBalance.outgoing,locale)}</p>
+              <p>{t("financeTransactions.asOf")}: {selected.registerBalance.asOf}</p>
+            </div>
+          )}
           {selected.correction && (
             <dl className="finance-opening-evidence">
               <dt>{tr(selected.correction.kind)}</dt>
@@ -597,7 +605,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
       {checker && selected && (
         <details className="finance-mfa">
           <summary>{tr("mfa")}</summary>
-          <MfaPanel />
+          <MfaPanel helpText={t("financeTransactions.mfaHelp")} />
         </details>
       )}
     </section>

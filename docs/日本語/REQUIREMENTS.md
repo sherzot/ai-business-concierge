@@ -1,5 +1,19 @@
 # AI Business Concierge – 要件定義
 
+## 2026-12-31 JST — FA-06 — TX-D01…08承認、取引をローカル実装
+
+オーナーが8/8決定とlocal implementation/test/docsを承認。push/deploy禁止。UZS入金/出金/振替、独立checker+MFA≤300s、atomic posting/audit、full reversal、overdraft禁止、本日タシケント日付のみ、period guardを実装。Posted source referenceはtenant内で一意、split/importは後続。Opening不変、posted transactionがあればopening correction/reversal禁止。4言語UI、opening/register balance分離、氏名、receipt/retry。
+
+検証：PGlite45、backend CI set317（new targeted12）、types0、final frontend47files/287tests（MFAとタシケント日付境界を含む）。Fresh50 migrations/pgTAP12files/361、real local Auth/MFA/Edge/Chromium101（3 browser posting、overspend race、reversal200/409、4言語desktop/mobile）。Build/security12/audit0 high-critical PASS。初回frontend env不足はCI placeholdersで解消、旧browser selector更新。最終SQLはfresh replay/PGliteで検証。ACL付きfresh dumpを別scratch DBへbuilt-in supabase_adminでrestoreし12files/361 pgTAP PASS。初期clean/schema/restricted-postgres Realtime restore失敗後、正しいbootstrap/admin/grantsで成功。Production data restoreではない。Advisorsは既存public.vector WARNのみ。
+
+Baseline main4be7287、オーナー15files保持。CI、migration/pgTAP/PGlite、transaction route/service/tests、real integration、frontend API/UI/tests/translations、accounts register projection、MfaPanel optional helpText、canonical FA-06と4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE更新。証跡/tmp/ai-concierge-finance-tx/ logs/proof/screenshots。Synthetic local Auth/memberships削除、immutable historyはblocked tenantsに保持、DB/volumes保持。R-026 partial：transactionsはlocal、productionは既存accounts/estimator。Push/deploy/remote DB/provider/env/secrets/Telegram変更なし。次はowner local UX review、実pilot専門家/source/cutover/checker gate、公開は別許可。
+
+
+## 2026-12-31 JST — FA-06 — 入金・出金・口座間振替のローカル計画
+
+オーナーの許可は計画のみ。[ウズベク語canonical FA-06計画](../FINANCE_A_TRANSACTIONS.md)に10作業、8未承認決定TX-D01…08、tenant/owner/role権限、fresh MFA/独立checker、atomic transfer/approve-post/reversal、balance/overdraft/date/period/opening連携の不変条件とacceptance testsを記載。新defaultはowner/accountant/security承認前の提案。R-026 partial、transactions planned。Bank execution/import/FX/AR/AP/ledgerは後続。次：8決定review、その後別途coding許可。Baseline main4be7287、既存49 migrations/bright-api84/PR24記録は新runtime検証ではない。Docsのみ、application test/build/DB/smoke/push/deployなし。Docs links/IDs/diffを確認。Canonical計画と4言語README/DEVLOG/STATUS/PLAN/REQUIREMENTS更新、オーナー15paths保持。Architecture/SPEC/ROADMAP/policy変更なし。
+
+
 ## 2026-12-31 JST — 承認者氏名をproductionへ反映
 
 [PR24](https://github.com/sherzot/ai-business-concierge/pull/24)：source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88。20261231124455のみ適用：production49、service wrappertrue/browserfalse/private core servicefalse。bright-api84変更なし。Netlify6b3652a66354052ecc6704a7 ready、published2026-12-31T13:04:08.342Z、32秒。許可済み口座参加者の現在tenant所属名のみ返し、不変UUID監査を保持。
@@ -31,7 +45,7 @@ Detail RPCは、この口座の許可済みdetailに既に登場する参加者�
 | R-023 | Role-Based Workspace | Partial — deployed | 5 native role と分離 platform metadata dashboard を scoped API/ACL で deploy。Real browser59/59 PASS。完全な native workflow は残る。 |
 | R-024 | Native collaboration | Planned | 内製メッセージ、告知、通知、承認・scope付きrealtime |
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
-| R-026 | Finance A | Partial — deployed accounts/UZS opening correction/reversal | PR21, production48 migrations/bright-api83, independent fresh-MFA approval, immutable original/effects, audit/idempotency; CI308+273, production57+14 PASS. Local seed22 tables×5 retained locally; separate owner-authorized visible production demo5 per implemented module, native membership and explicit DEMO UI. Compact Finance UI deployed PR22/Netlify6b35ce074dd9d3c0807ffc4e; CI277, production browser20+API9+artifact14 PASS. Browser Finance mutations: CORS hotfix deployed PR23/bright-api84; CI311/277, real local browser46, production transport4+artifact14 PASS. Transactions/FX/ledger remain separate. [Contract](FINANCE_A_ACCOUNTS_OPENING.md), [STATUS](STATUS.md). |
+| R-026 | Finance A | Partial — deployed accounts/UZS opening correction/reversal | PR21, production48 migrations/bright-api83, independent fresh-MFA approval, immutable original/effects, audit/idempotency; CI308+273, production57+14 PASS. Local seed22 tables×5 retained locally; separate owner-authorized visible production demo5 per implemented module, native membership and explicit DEMO UI. Compact Finance UI deployed PR22/Netlify6b35ce074dd9d3c0807ffc4e; CI277, production browser20+API9+artifact14 PASS. Browser Finance mutations: CORS hotfix deployed PR23/bright-api84; CI311/277, real local browser46, production transport4+artifact14 PASS. Transactions/FX/ledger remain separate. [Contract](FINANCE_A_ACCOUNTS_OPENING.md), [STATUS](STATUS.md).  Local FA-06: UZS transactions/transfer/reversal implemented and tested, NOT deployed; TX-D01…08 owner-approved. |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations、bright-api80、実 browser/Auth smoke36/36。Enrollment/step-up UI、JIT request/independent approval/revoke、明示 unowned-resource review。実 owner mapping/recovery/removal/retention/共通 atomic actor/outcome は残る。 |

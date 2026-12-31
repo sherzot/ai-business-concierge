@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { TransactionsWorkspace } from "./TransactionsWorkspace";
 import { AccountsWorkspace } from "./AccountsWorkspace";
 import { useAuthContext } from "../../auth/context/AuthContext";
 import { useI18n } from "../../../app/providers/I18nProvider";
@@ -52,6 +53,7 @@ export function FinancePage() {
         >
           {t("financeAccounts.title")}
         </button>
+        <button className="security-button" aria-pressed={tab === "transactions"} onClick={() => setTab("transactions")}>{t("financeTransactions.title")}</button>
         <button
           className="security-button"
           aria-pressed={tab === "estimator"}
@@ -69,6 +71,7 @@ export function FinancePage() {
             userId={session?.user.id ?? ""}
           />
         )
+        : tab === "transactions" ? <TransactionsWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id} role={currentTenant.role} userId={session?.user.id ?? ""}/>
         : (
           <Estimator
             key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`}

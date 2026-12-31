@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../shared/lib/supabase";
 import { useI18n } from "../../../app/providers/I18nProvider";
 
-export function MfaPanel() {
+export function MfaPanel({ helpText }: { helpText?: string } = {}) {
   const { translate: t } = useI18n();
   const [factors, setFactors] = useState<{ id: string; friendly_name?: string }[]>([]);
   const [factorId, setFactorId] = useState("");
@@ -50,7 +50,7 @@ export function MfaPanel() {
   }
   return <section className="space-y-3 border border-border p-4" aria-label={t("security.mfa")}>
     <h3 className="font-semibold">{t("security.mfa")}</h3>
-    <p className="text-sm text-muted-foreground">{t("security.mfaHelp")}</p>
+    <p className="text-sm text-muted-foreground">{helpText ?? t("security.mfaHelp")}</p>
     {message && <p role="status">{t(message)}</p>}
     {!factors.length && !enrollment && <button className="security-button" disabled={busy} onClick={() => void enroll()}>{t("security.enroll")}</button>}
     {enrollment && <div className="space-y-2">

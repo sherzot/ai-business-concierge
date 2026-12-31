@@ -41,6 +41,7 @@ export type FinanceAccount = {
     currency: "UZS";
     cutoverDate: string;
   };
+  registerBalance?: null | { opening: string | null; incoming: string; outgoing: string; balance: string | null; currency: "UZS"; asOf: string; cutoverDate: string | null };
   initialBalance: null | {
     amount: string;
     currency: "UZS";
@@ -149,6 +150,12 @@ function account(v: unknown, tenant: string): FinanceAccount {
         : e.status === "posted" && decimal(e.amount))
     ) fail();
   } else if (a.initialBalance !== null) fail();
+  if (a.registerBalance !== undefined && a.registerBalance !== null) {
+    const r = record(a.registerBalance);
+    for (const k of ["incoming", "outgoing"]) if (typeof r[k] !== "string" || !/^\d+(?:\.\d{1,2})?$/.test(r[k] as string)) return fail();
+    for (const k of ["opening", "balance"]) if (r[k] !== null && (typeof r[k] !== "string" || !/^\d+(?:\.\d{1,2})?$/.test(r[k] as string))) return fail();
+    if (r.currency !== "UZS" || typeof r.asOf !== "string" || (r.cutoverDate !== null && !date(r.cutoverDate))) return fail();
+  }
   return a as unknown as FinanceAccount;
 }
 export async function listAccounts(

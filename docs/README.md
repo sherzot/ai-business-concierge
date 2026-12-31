@@ -55,3 +55,5 @@ FIRST_PUSH (UZ/EN/RU/JA) va archive tarixiy reference, active startup/indexdan c
 ## Arxiv
 
 Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichida saqlanadi. Arxiv fayllaridagi ochiq checkboxlar joriy backlog hisoblanmaydi.
+
+- [FA-06: kirim/chiqim/transfer — canonical Uzbek planning](FINANCE_A_TRANSACTIONS.md): TX-D01…08 open; implementation not authorized.

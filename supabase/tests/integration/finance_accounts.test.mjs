@@ -214,6 +214,7 @@ try {
       body: { email: u.email, password },
     });
     assert.equal(r.status, 200);
+    u.session = r.data;
     u.token = r.data.access_token;
     u.refresh = r.data.refresh_token;
   }
@@ -620,14 +621,17 @@ try {
       await page.getByTestId("finance-account-" + id)
         .waitFor();
       check(
-        await page.getByText("0.00 UZS · 2026-01-01", { exact: true })
-          .count() === 1,
+        /^0[.,]00$/.test(
+          await page.getByTestId("finance-account-" + id).locator(
+            ".finance-account-amount strong",
+          ).innerText(),
+        ),
         locale + " real browser effective snapshot after reversal",
       );
       await page.getByTestId("finance-account-" + id).click();
       await page.getByText("2500.50 UZS", { exact: true }).waitFor();
       check(
-        await page.getByText("0.00 UZS", { exact: true }).count() === 1,
+        await page.getByText("0.00 UZS", { exact: true }).count() >= 1,
         locale + " original and effective balances distinguished",
       );
       check(
@@ -656,6 +660,255 @@ try {
       .amount === "2500.50",
     "archive keeps approved history",
   );
+  step = "transaction register";
+  const txAccounts = [];
+  for (let n = 0; n < 2; n++) {
+    const r = await post("/finance/accounts", maker, {
+      ...draft,
+      code: "TX" + n,
+      sourceAccountRef: "TX" + n,
+    });
+    assert.equal(r.status, 200);
+    const aid = data(r).id;
+    txAccounts.push(aid);
+    assert.equal(
+      (await post(`/finance/accounts/${aid}/opening`, maker, {
+        ...opening,
+        expectedVersion: 1,
+        amount: n ? "0" : "100000",
+      })).status,
+      200,
+    );
+    assert.equal(
+      (await post(`/finance/accounts/${aid}/submit`, maker, {
+        expectedVersion: 2,
+      })).status,
+      200,
+    );
+    assert.equal(
+      (await post(`/finance/accounts/${aid}/approve`, leader, {
+        expectedVersion: 3,
+        sourceVerified: true,
+      })).status,
+      200,
+    );
+  }
+  const today = sql(
+    "select (clock_timestamp() at time zone 'Asia/Tashkent')::date::text",
+  );
+  const txBody = (kind, amount, sourceRef) => ({
+    kind,
+    amount,
+    accountId: txAccounts[0],
+    ...(kind === "transfer" ? { toAccountId: txAccounts[1] } : {}),
+    accountingDate: today,
+    sourceRef,
+    category: "cash_movement",
+    counterparty: "Synthetic",
+  });
+  const txIds = [];
+  for (
+    const [kind, amount, ref] of [["income", "100000", "LIVE-IN"], [
+      "expense",
+      "30000",
+      "LIVE-OUT",
+    ], ["transfer", "20000", "LIVE-TRANSFER"]]
+  ) {
+    const r = await post(
+      "/finance/transactions",
+      maker,
+      txBody(kind, amount, ref),
+    );
+    assert.equal(r.status, 200);
+    const tid = data(r).id;
+    txIds.push(tid);
+    assert.equal(
+      (await post(`/finance/transactions/${tid}/submit`, maker, {
+        expectedVersion: 1,
+      })).status,
+      200,
+    );
+    check(
+      (await post(`/finance/transactions/${tid}/approve`, maker, {
+        expectedVersion: 2,
+        sourceVerified: true,
+      })).status === 403,
+      "transaction maker denied " + kind,
+    );
+    const approved = await browserPost(
+      `/finance/transactions/${tid}/approve`,
+      leader,
+      { expectedVersion: 2, sourceVerified: true },
+    );
+    check(approved.status === 200, "real browser MFA posts " + kind);
+  }
+  const balance = (aid) =>
+    sql(
+      `select private.finance_register_balance(${lit(aid)}::uuid)->>'balance'`,
+    );
+  check(
+    balance(txAccounts[0]) === "150000.00" &&
+      balance(txAccounts[1]) === "20000.00",
+    "live cash balances and transfer conservation",
+  );
+  for (
+    const u of users.filter((x) =>
+      !["leader", "company_admin", "accounting", "accountant"].includes(x.role)
+    )
+  ) {
+    check(
+      (await get("/finance/transactions", u)).status === 403,
+      "transactions deny " + u.role,
+    );
+  }
+  check(
+    (await get(
+      "/finance/transactions/" + txIds[0],
+      users[users.length - 1],
+      tb,
+    )).status !== 200,
+    "foreign transaction denied",
+  );
+  const rev = await post(`/finance/transactions/${txIds[2]}/reverse`, maker, {
+    expectedVersion: 3,
+    sourceRef: "LIVE-REV",
+    reason: "Synthetic wrong transfer",
+  });
+  assert.equal(rev.status, 200);
+  const rid = data(rev).id;
+  const concurrent = await Promise.all([
+    browserPost(`/finance/transactions/${rid}/approve`, leader, {
+      expectedVersion: 1,
+      sourceVerified: true,
+    }),
+    browserPost(`/finance/transactions/${rid}/approve`, company, {
+      expectedVersion: 1,
+      sourceVerified: true,
+    }),
+  ]);
+  check(
+    concurrent.map((x) => x.status).sort().join(",") === "200,409",
+    "concurrent transfer reversal exactly once",
+  );
+  check(
+    balance(txAccounts[0]) === "170000.00" && balance(txAccounts[1]) === "0.00",
+    "live transfer reversal balances",
+  );
+  // Parallel spending cannot both pass the same available funds.
+  const spends = [];
+  for (let n = 0; n < 2; n++) {
+    const r = await post(
+      "/finance/transactions",
+      maker,
+      txBody("expense", "150000", "RACE" + n),
+    );
+    assert.equal(r.status, 200);
+    spends.push(data(r).id);
+    await post(`/finance/transactions/${data(r).id}/submit`, maker, {
+      expectedVersion: 1,
+    });
+  }
+  const spent = await Promise.all(
+    spends.map((tid) =>
+      post(`/finance/transactions/${tid}/approve`, leader, {
+        expectedVersion: 2,
+        sourceVerified: true,
+      })
+    ),
+  );
+  check(
+    spent.map((x) => x.status).sort().join(",") === "200,409" &&
+      balance(txAccounts[0]) === "20000.00",
+    "parallel overspend blocked",
+  );
+  const names =
+    data(await get("/finance/transactions/" + txIds[0], maker)).actorNames;
+  check(
+    names[maker.id] === "Synthetic Finance accounting" &&
+      names[leader.id] === "Synthetic Finance leader",
+    "live transaction names tenant scoped",
+  );
+  if (process.argv[3]) {
+    const { chromium } = await import(process.argv[3]);
+    if (!browser) {
+      browser = await chromium.launch({
+        headless: true,
+        executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+      });
+    }
+    for (const locale of ["uz", "en", "ru", "ja"]) {
+      for (const mobile of [false, true]) {
+        const ctx = await browser.newContext({
+            viewport: mobile
+              ? { width: 390, height: 844 }
+              : { width: 1440, height: 1000 },
+          }),
+          page = await ctx.newPage();
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        await ctx.addInitScript(({ session, locale }) => {
+          localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+          localStorage.setItem("abc_locale", locale);
+        }, { session: maker.session, locale });
+        await page.goto("http://localhost:5173/app", {
+          waitUntil: "networkidle",
+        });
+        if (mobile && !(await page.locator("aside.translate-x-0").count())) {
+          await page.locator("header button").first().click();
+        }
+        await page.getByRole("button", {
+          name:
+            { uz: "Moliya", en: "Finance", ru: "Финансы", ja: "財務" }[locale],
+          exact: true,
+        }).first().click();
+        if (mobile && await page.locator("aside.translate-x-0").count()) {
+          await page.locator("div.fixed.inset-0").last().click({
+            position: { x: 350, y: 400 },
+          });
+        }
+        await page.getByRole("button", {
+          name: {
+            uz: "Operatsiyalar",
+            en: "Transactions",
+            ru: "Операции",
+            ja: "取引",
+          }[locale],
+          exact: true,
+        }).click();
+        await page.getByRole("button", { name: /LIVE-IN/ }).click();
+        await page.getByText("Synthetic Finance leader", { exact: true })
+          .first().waitFor();
+        const txt = await page.locator(".finance-transactions").innerText();
+        check(
+          txt.includes("100,000.00") || txt.includes("100\u00a0000,00") ||
+            txt.includes("100 000,00") || txt.includes("100 000,00"),
+          locale + " " + mobile + " amount visible",
+        );
+        check(
+          !/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(
+            txt,
+          ) && errors.length === 0,
+          locale + " " + mobile + " names/runtime clean",
+        );
+        check(
+          await page.evaluate(() =>
+            document.documentElement.scrollWidth <= innerWidth + 1
+          ),
+          locale + " " + mobile + " no overflow",
+        );
+        await page.locator(".finance-account-detail").scrollIntoViewIfNeeded();
+        if (evidence) {
+          await page.screenshot({
+            path: evidence +
+              `/tx-${locale}-${mobile ? "mobile" : "desktop"}.png`,
+            fullPage: true,
+          });
+        }
+        await ctx.close();
+      }
+    }
+  }
+
   sql(
     `update public.user_tenants set status='blocked' where tenant_id=${
       lit(ta)

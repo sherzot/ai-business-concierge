@@ -1,5 +1,10 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## FA-06 — local transaction boundary / 2026-12-31
+
+Local private transaction/effect/receipt/event/version/locked-period tables; service-only RPC behind bright-api verified native actor/tenant. Shared IAM/tenant finance locks cover opening and posting. Paired transfer effects, immutable posted records/audit, opening-adjustment guard, independent fresh-MFA checker, unique source reference, today-only/period/no-overdraft checks. Browser business access via API only;4 native finance roles; no platform/JIT write. No bank execution or ERP ledger. [Canonical contract](../FINANCE_A_TRANSACTIONS.md).
+
+
 ## 2026-12-31 JST — Approver full names in production
 
 [PR24](https://github.com/sherzot/ai-business-concierge/pull/24): source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88. Only migration20261231124455 applied: production49, service wrappertrue/browserfalse/private core servicefalse. bright-api84 unchanged. Netlify6b3652a66354052ecc6704a7 ready, published2026-12-31T13:04:08.342Z,32s. Names come only from current-tenant memberships for authorized account participants; immutable UUID audit retained.

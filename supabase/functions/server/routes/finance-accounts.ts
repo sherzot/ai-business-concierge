@@ -96,6 +96,7 @@ export function financeAccountRoutes(db: SupabaseClient) {
       });
       if (error) {
         const codes: Record<string, number> = {
+          FINANCE_TRANSACTION_EXISTS: 409,
           FINANCE_DENIED: 403,
           FINANCE_UNAUTHORIZED: 401,
           MFA_STEP_UP_REQUIRED: 403,
