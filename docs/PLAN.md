@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] Owner sahifani yangilaydi, kompaniya menyusidan “DEMO — Biznes namunalari”ni yoki Moliya’dagi demo tugmasini ochadi. Keyingi scope: real pilot acceptance; FX/transactions/ledger alohida.
+- [ ] Owner real saytda demo bilan ishlaydi va keyingi aniq UX feedback beradi; keyin professional real-pilot acceptance. Demo ma’lumotlarini haqiqiy tenantga ko‘chirmaslik.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

@@ -1,5 +1,11 @@
 # FA-01 — Finance A scope and accounting policy review
 
+## 2026-12-31 JST — Visible demo and clear Finance deployed
+
+[PR22](https://github.com/sherzot/ai-business-concierge/pull/22), source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Owner’s visible-demo/UI/push/deploy request completed. Evidence supersedes prior UI rollout PENDING. Refresh with the existing leader account, select “DEMO — Biznes namunalari” in the company menu or Finance → Open demo company. No separate demo login required.
+
+Production CI277+308/browser20+API9+artifact14 PASS; backend83/migrations48 unchanged. [STATUS](STATUS.md). Owner uses the live demo and supplies concrete UX feedback, then professional real-pilot acceptance. Never copy demo records into a real tenant.
+
 ## 2026-12-31 JST — Visible demo company and clearer Finance workspace
 
 Owner reported that samples were invisible and Finance confusing, and authorized five visible samples, simplified UI, tests/push/deploy. Previous data existed only in local-business-demo-v1. A separate production demo-business-visible-v1 / “DEMO — Biznes namunalari” is now provisioned. The screenshot’s unique active Acme leader assignment was verified; only that existing account received demo leader membership. Original tenant/roles/data were preserved; no public access or permission bypass. This explicitly authorized synthetic production batch does not lift local-only restrictions for all existing seed data.

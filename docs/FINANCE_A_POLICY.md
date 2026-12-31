@@ -1,5 +1,11 @@
 # FA-01 — Finance A scope’i va hisob siyosati loyihasi
 
+## 2026-12-31 JST — Demo va yangi Moliya productionga chiqarildi
+
+[PR22](https://github.com/sherzot/ai-business-concierge/pull/22) source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Ownerning demo ko‘rinishi/interfeys/push/deploy talabi bajarildi. Quyidagi dalillar oldingi UI rollout PENDING qaydini almashtiradi. Mavjud rahbar hisobi bilan sahifani yangilab, kompaniya menyusidan “DEMO — Biznes namunalari” yoki Moliya → “Demo kompaniyani ochish” tanlanadi; demo uchun yangi login shart emas.
+
+Production CI277+308/browser20+API9+artifact14 PASS; backend83/migrations48 unchanged. [STATUS](STATUS.md). Owner real saytda demo bilan ishlaydi va keyingi aniq UX feedback beradi; keyin professional real-pilot acceptance. Demo ma’lumotlarini haqiqiy tenantga ko‘chirmaslik.
+
 ## 2026-12-31 JST — Ko‘rinadigan demo kompaniya va sodda Moliya ekrani
 
 Owner rasmlar bilan demo ko‘rinmasligini va Finance tushunarsizligini ko‘rsatib,5 tadan namunani o‘z hisobida ko‘rish, interfeysni soddalashtirish, test/push/deployni tasdiqladi. Oldingi dataset faqat local-business-demo-v1 lokalida qolgan edi. Endi productionda alohida demo-business-visible-v1 / “DEMO — Biznes namunalari” ochildi. Rasmdagi Acme kompaniyasining yagona faol rahbar assignmenti tekshirilib, faqat shu mavjud hisobga demo leader membership qo‘shildi. Asl tenant/rol/ma’lumotlar o‘zgartirilmadi; yangi umumiy bypass yoki public-access policy yo‘q. Bu alohida owner-authorized synthetic production batch, oldingi local-only seed cheklovini barcha ma’lumotlar uchun bekor qilmaydi.

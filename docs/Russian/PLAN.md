@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] Обновить страницу, выбрать “DEMO — Biznes namunalari” в меню компании или кнопкой Finance. Далее реальная pilot acceptance; FX/transactions/ledger отдельно.
+- [ ] Owner проверяет live demo и формулирует следующий UX feedback, затем professional real-pilot acceptance. Не переносить demo записи в настоящий tenant.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.

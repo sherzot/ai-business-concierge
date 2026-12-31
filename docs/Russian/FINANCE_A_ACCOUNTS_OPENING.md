@@ -1,5 +1,11 @@
 # Finance A — счета и начальные остатки
 
+## 2026-12-31 JST — Демо и понятный Finance опубликованы
+
+[PR22](https://github.com/sherzot/ai-business-concierge/pull/22), source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Запрос владельца на видимые данные/UI/push/deploy выполнен; прежний rollout PENDING заменён этими доказательствами. Обновить страницу с текущим leader аккаунтом и выбрать “DEMO — Biznes namunalari” в меню компании или кнопкой Finance. Отдельный demo login не требуется.
+
+Production CI277+308/browser20+API9+artifact14 PASS; backend83/migrations48 unchanged. [STATUS](STATUS.md). Owner проверяет live demo и формулирует следующий UX feedback, затем professional real-pilot acceptance. Не переносить demo записи в настоящий tenant.
+
 ## 2026-12-31 JST — Доступная демо-компания и понятный экран Finance
 
 Владелец указал, что примеры не видны, а Finance непонятен, и разрешил5 видимых примеров, упрощение UI, тесты/push/deploy. Ранее dataset был только local-business-demo-v1. Создан отдельный production demo-business-visible-v1 / “DEMO — Biznes namunalari”. Проверено единственное активное leader назначение Acme на снимке; только существующему аккаунту добавлен demo leader. Исходные tenant/роли/данные сохранены, public access и обхода прав нет. Это отдельно разрешённый synthetic production batch, не перенос всех локальных seed данных.

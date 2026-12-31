@@ -1,5 +1,20 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-31 JST — デモと分かりやすい Finance を公開
+
+[PR22](https://github.com/sherzot/ai-business-concierge/pull/22)、source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900。Owner の visible demo/UI/push/deploy を完了。以前の rollout PENDING は本証拠で更新。既存 leader アカウントで更新し、会社メニュー “DEMO — Biznes namunalari” または Finance のデモボタンを選ぶ。別 demo login は不要。
+
+Production desktop/mobile4言語 browser20/20、artifact/public14/14 PASS。口座が初期表示、5行、DEMO banner、pending correction、承認4段階、overflow/runtime errors0。API9/9 は accounts/tasks/Inbox/documents 各5件、他 tenant401/403拒否、他 demo leader の owner notification 読取拒否を検証。Owner membership1・owner notification5・HR profile5 を DB 検証。実 owner パスワードでの login や全 browser mutation 検証とはしない。Owner は追加 membership のため memberships6/employee profiles5。Demo と synthetic Auth5人は意図して active 維持、generic cleanup なし。以前の blocked audit fixture と実会社データ維持。
+
+Accounts/initials/effects 各5、correction proposal6、独立承認用 pending1。指定 demo tenant のみ。以前の22-table dataset はローカル限定。global template/Telegram/provider/billing/salary/fake KPI なし。実 Finance A/pilot acceptance と FX/transactions/ledger は別 scope。
+
+Runtime: Netlify6b35ce074dd9d3c0807ffc4e ready, commit3fa4f0a, published2026-12-31T03:38:14.194Z,29s. Assets /assets/index-DYw41afG.js / /assets/index-cim_7erK.css. [PR CI52894992392](https://github.com/sherzot/ai-business-concierge/actions/runs/52894992392) and [main CI52895233800](https://github.com/sherzot/ai-business-concierge/actions/runs/52895233800) SUCCESS: frontend45 files/277, backend308 unchanged, full typechecks0, PGlite47+75, seed guards2, deploy-env14, build/security, production audit0 high/critical. Supabase bright-api83/migrations48 unchanged; no backend redeploy/schema/grant-policy/env/provider/dependency change. Existing build warnings retained. Source unchanged after final production smoke.
+
+Evidence: /tmp/ai-concierge-finance-visible/{pr-ci,main-ci,production-browser,artifact-smoke,api-smoke-final,tests-final,tests-release,types-release,build-final,security-final,audit-final}.log; release/browser/API/artifact proofs; prod-UZ/EN/RU/JA screenshots. Operational provisioning adapter/SQL/credentials private outside Git, demo intentionally retained. Four-language closeout28 docs; implementation36 paths in PR22. Original15 owner paths/branches preserved. ROADMAP unchanged, R-026 partial.
+
+Owner は live demo を利用し次の具体的 UX feedback を提示。その後 professional real-pilot acceptance。demo 記録を実 tenant に移さない。
+
+
 ## 2026-12-31 JST — アクセス可能なデモ会社と分かりやすい Finance
 
 Owner はサンプルが見えず Finance が分かりにくいと指摘し、各5件の表示、UI改善、test/push/deploy を承認。以前は local-business-demo-v1 のみ。別 production demo-business-visible-v1 / “DEMO — Biznes namunalari” を作成。画像の Acme の唯一の active leader assignment を検証し、その既存アカウントだけに demo leader membership を追加。元 tenant/role/data は維持し、public access や権限 bypass は追加しない。今回限定の承認済 synthetic production batch で、全ローカル seed の公開ではない。

@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] Owner refreshes the page and selects “DEMO — Biznes namunalari” in the company menu or Finance demo button. Next scope: real pilot acceptance; FX/transactions/ledger separate.
+- [ ] Owner uses the live demo and supplies concrete UX feedback, then professional real-pilot acceptance. Never copy demo records into a real tenant.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.

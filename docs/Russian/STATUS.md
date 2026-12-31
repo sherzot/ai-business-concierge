@@ -1,5 +1,20 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-31 JST — Демо и понятный Finance опубликованы
+
+[PR22](https://github.com/sherzot/ai-business-concierge/pull/22), source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Запрос владельца на видимые данные/UI/push/deploy выполнен; прежний rollout PENDING заменён этими доказательствами. Обновить страницу с текущим leader аккаунтом и выбрать “DEMO — Biznes namunalari” в меню компании или кнопкой Finance. Отдельный demo login не требуется.
+
+Production browser4 языков desktop/mobile20/20 и artifact/public14/14 PASS: счета по умолчанию,5 строк, DEMO banner, pending correction,4 этапа, overflow/runtime errors0. API9/9: по5 accounts/tasks/Inbox/documents, foreign tenant401/403 deny, другой demo leader не читает owner notifications. Owner membership1,5 owner notifications и5 HR profiles проверены в DB; login с реальным паролем owner или все browser mutations не заявляются. Дополнительный owner membership даёт6 memberships/5 employee profiles. Demo и5 synthetic Auth пользователей намеренно active; generic cleanup не запускался. Старые blocked audit fixtures и реальные данные сохранены.
+
+По5 accounts/initials/effects,6 correction proposals,1 pending для независимой проверки. Данные только в demo tenant, старый22-table dataset остаётся локальным. Нет global templates/Telegram/providers/billing/salary/fake KPI. Реальные Finance A/pilot acceptance и FX/transactions/ledger отдельно.
+
+Runtime: Netlify6b35ce074dd9d3c0807ffc4e ready, commit3fa4f0a, published2026-12-31T03:38:14.194Z,29s. Assets /assets/index-DYw41afG.js / /assets/index-cim_7erK.css. [PR CI52894992392](https://github.com/sherzot/ai-business-concierge/actions/runs/52894992392) and [main CI52895233800](https://github.com/sherzot/ai-business-concierge/actions/runs/52895233800) SUCCESS: frontend45 files/277, backend308 unchanged, full typechecks0, PGlite47+75, seed guards2, deploy-env14, build/security, production audit0 high/critical. Supabase bright-api83/migrations48 unchanged; no backend redeploy/schema/grant-policy/env/provider/dependency change. Existing build warnings retained. Source unchanged after final production smoke.
+
+Evidence: /tmp/ai-concierge-finance-visible/{pr-ci,main-ci,production-browser,artifact-smoke,api-smoke-final,tests-final,tests-release,types-release,build-final,security-final,audit-final}.log; release/browser/API/artifact proofs; prod-UZ/EN/RU/JA screenshots. Operational provisioning adapter/SQL/credentials private outside Git, demo intentionally retained. Four-language closeout28 docs; implementation36 paths in PR22. Original15 owner paths/branches preserved. ROADMAP unchanged, R-026 partial.
+
+Owner проверяет live demo и формулирует следующий UX feedback, затем professional real-pilot acceptance. Не переносить demo записи в настоящий tenant.
+
+
 ## 2026-12-31 JST — Доступная демо-компания и понятный экран Finance
 
 Владелец указал, что примеры не видны, а Finance непонятен, и разрешил5 видимых примеров, упрощение UI, тесты/push/deploy. Ранее dataset был только local-business-demo-v1. Создан отдельный production demo-business-visible-v1 / “DEMO — Biznes namunalari”. Проверено единственное активное leader назначение Acme на снимке; только существующему аккаунту добавлен demo leader. Исходные tenant/роли/данные сохранены, public access и обхода прав нет. Это отдельно разрешённый synthetic production batch, не перенос всех локальных seed данных.
