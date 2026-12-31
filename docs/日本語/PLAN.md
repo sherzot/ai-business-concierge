@@ -4,7 +4,7 @@
 
 ## P0 — 次の review
 
-- [ ] Owner は live demo を利用し次の具体的 UX feedback を提示。その後 professional real-pilot acceptance。demo 記録を実 tenant に移さない。
+- [ ] CI → backend hotfix → frontend → production browser preflight/401/pending 検証。その後 owner が新しい6桁 MFA コードを確認し DEMO_2 を一度承認。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。

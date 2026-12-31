@@ -69,7 +69,9 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
         setEffects([]);
         const e = error as ApiError;
         setMessage(
-          e.code === "MFA_STEP_UP_REQUIRED"
+          !e.status
+            ? "networkError"
+            : e.code === "MFA_STEP_UP_REQUIRED"
             ? "mfaRequired"
             : e.status === 409
             ? "conflict"

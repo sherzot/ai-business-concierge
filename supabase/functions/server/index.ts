@@ -1,6 +1,6 @@
 import { apiSuccess } from "./services/api-response.ts";
 import { Hono } from "npm:hono@4.13.3";
-import { cors } from "npm:hono@4.13.3/cors";
+import { businessCors } from "./services/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 import { Webhook } from "npm:svix@1.17.0";
 import { logRequest, logAI, logError, truncate } from "../_shared/logging.ts";
@@ -91,27 +91,7 @@ const BASE_PATH = "/make-server-6c2837d6";
 const V1_PATH = `${BASE_PATH}/v1`;
 const GATEWAY_PREFIX = "/bright-api";
 
-app.use(
-  "/*",
-  cors({
-    origin: [
-      "https://ai-business-concierge1.netlify.app",
-      "http://localhost:5173",
-      "http://localhost:4173",
-    ],
-    allowHeaders: [
-      "Content-Type",
-      "Authorization",
-      "X-Tenant-Id",
-      "X-User-Id",
-      "X-Trace-Id",
-    ],
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    exposeHeaders: ["Content-Length"],
-    maxAge: 600,
-    credentials: true,
-  }),
-);
+app.use("/*", businessCors());
 
 // H-008: Security response headers — applied to every response
 app.use("*", async (c, next) => {

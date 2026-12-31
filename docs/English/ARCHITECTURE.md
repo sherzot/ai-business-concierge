@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-31 JST — Finance approval — CORS hotfix verified locally
+
+Owner reported generic permission/unknown-outcome failure despite enrolled MFA. Production OPTIONS confirms correct origin but no Idempotency-Key in Access-Control-Allow-Headers. Browser blocked POST before API/DB execution. DEMO_2 remains frozen/version9, submitted245000.00, owner approval receipts0/effects1. Approval was not applied. This is transport configuration, not a request to expand MFA/owner privileges.
+
+CORS extracted into shared businessCors; only Idempotency-Key added. Existing three origins/methods/credentials/expiry and Auth/MFA/native tenant/maker-checker/audit/idempotency remain intact; no wildcard or security bypass. Frontend distinguishes an unverified server response from permission failure, preserving explicit same-key retry/receipt and no automatic mutation retry. Prior browser coverage mostly read flows; actual browser-origin correction-approve regression closes this gap.
+
+Real local Auth/MFA/Edge/PostgreSQL+Chromium46/46 PASS. Two concurrent real browser correction-approve POSTs produce200/409 and one effect. No-MFA/self/cross-tenant/replay/reversal/redaction checks preserved. Three new CORS tests cover Auth/tenant/idempotency preflight, untrusted-origin denial and visible401 responses. Backend311/frontend277, full types0, lint/fmt/build/security12/production audit0 high-critical PASS. Production v83 unchanged, rollout PENDING. Owner DEMO_2 and MFA factor untouched.
+
+[STATUS](STATUS.md). CI → backend hotfix → frontend → production browser preflight/401 and pending-state checks. Then owner verifies a fresh six-digit MFA code and approves DEMO_2 once.
+
 ## 2026-12-31 JST — Visible demo and clear Finance deployed
 
 [PR22](https://github.com/sherzot/ai-business-concierge/pull/22), source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Owner’s visible-demo/UI/push/deploy request completed. Evidence supersedes prior UI rollout PENDING. Refresh with the existing leader account, select “DEMO — Biznes namunalari” in the company menu or Finance → Open demo company. No separate demo login required.

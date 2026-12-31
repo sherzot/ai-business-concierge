@@ -86,6 +86,37 @@ const get = (path, u, tenant = ta) =>
   req(base + path, { token: u.token, tenant });
 const post = (path, u, body, key = crypto.randomUUID()) =>
   req(base + path, { method: "POST", token: u.token, tenant: ta, body, key });
+async function browserPost(path, u, body, key = crypto.randomUUID()) {
+  if (!process.argv[3]) return post(path, u, body, key);
+  if (!browser) {
+    const { chromium } = await import(process.argv[3]);
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    });
+  }
+  const ctx = await browser.newContext(), page = await ctx.newPage();
+  try {
+    await page.goto(
+      process.env.FINANCE_BROWSER_ORIGIN ?? "http://localhost:5173/login",
+    );
+    return await page.evaluate(async ({ url, token, tenant, body, key }) => {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+          "X-Tenant-Id": tenant,
+          "Idempotency-Key": key,
+        },
+        body: JSON.stringify(body),
+      });
+      return { status: r.status, data: await r.json() };
+    }, { url: api + base + path, token: u.token, tenant: ta, body, key });
+  } finally {
+    await ctx.close();
+  }
+}
 const data = (r) => r.data?.data?.data;
 function totp(secret) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -414,9 +445,16 @@ try {
     })).status === 403,
     "correction requires real fresh MFA",
   );
+  if (process.argv[3]) {
+    const { chromium } = await import(process.argv[3]);
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    });
+  }
   const results = await Promise.all(
     [leader, company].map((u) =>
-      post(cp + "correction-approve", u, {
+      browserPost(cp + "correction-approve", u, {
         expectedVersion: 6,
         sourceVerified: true,
       })
@@ -425,7 +463,9 @@ try {
   check(
     results.filter((r) => r.status === 200).length === 1 &&
       results.filter((r) => r.status === 409).length === 1,
-    "parallel correction checkers one effect",
+    process.argv[3]
+      ? "real browser-origin correction approvals: one effect, one conflict"
+      : "parallel correction checkers one effect",
   );
   let adjusted = data(await get(cp.slice(0, -1), maker));
   check(
@@ -526,10 +566,10 @@ try {
       adjusted.account.status === "active" && adjusted.effects.length === 3,
     "verified zero after reversal distinct",
   );
-  if (process.argv[3]) {
+  if (process.argv[3] && !process.env.FINANCE_BROWSER_MUTATION_ONLY) {
     step = "browser";
     const { chromium } = await import(process.argv[3]);
-    browser = await chromium.launch({
+    browser ??= await chromium.launch({
       headless: true,
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     });

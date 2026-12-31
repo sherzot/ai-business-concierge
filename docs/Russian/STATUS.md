@@ -1,5 +1,18 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-31 JST — Утверждение Finance — CORS hotfix проверен локально
+
+Owner сообщил generic permission/unknown-outcome при подключённой MFA. Production OPTIONS: origin верен, Idempotency-Key отсутствует в Access-Control-Allow-Headers. Browser блокировал POST до API/DB. DEMO_2 frozen/version9, submitted245000.00, owner receipts0/effects1; утверждение не выполнено. Ошибка transport, не недостаток MFA/owner прав.
+
+CORS выделен в businessCors; добавлен только Idempotency-Key. Три origin/methods/credentials/expiry и Auth/MFA/native tenant/maker-checker/audit/idempotency сохранены, wildcard/bypass нет. UI отличает отсутствие подтверждённого ответа от permission error; explicit same-key retry/receipt без auto mutation retry. Прежний browser coverage был преимущественно read; реальный browser-origin correction-approve закрывает пробел.
+
+Local Auth/MFA/Edge/PostgreSQL+Chromium46/46 PASS. Два browser POST correction-approve параллельно:200/409, один effect. No-MFA/self/cross-tenant/replay/reversal/redaction сохранены. Три CORS теста: preflight Auth/tenant/idempotency, отказ чужому origin, доступный401 response. Backend311/frontend277/types0/lint/fmt/build/security12/audit0 high-critical PASS. Production v83, rollout PENDING. Owner DEMO_2/MFA factor не изменены.
+
+Scope: no schema/grant/role/provider/secret/Telegram changes. Docker was initially stopped and prior /tmp workspace missing; reconstructed the same local project without reset/deleting volumes, preserved replaced bind directories privately and served only bright-api (server/telegram-bot disabled locally). Private diagnostics were minimized; local default-key CLI output removed from logs. Production data not mutated in this batch. Evidence: /tmp/ai-concierge-finance-cors-hotfix/{target,backend-full,backend-types,frontend,frontend-types,live-browser-mutation-final,fmt-check,lint,build,security,audit}.log. Existing owner untracked hashes in owner-files.json, secrets excluded. Files: .github/workflows/ci.yml; supabase/functions/server/{index.ts,services/cors{,.test}.ts}; supabase/tests/integration/finance_accounts.test.mjs; frontend/src/{app/accountsTranslations.ts,features/finance/{pages/AccountsWorkspace.tsx,__tests__/AccountsWorkspace.test.tsx}}; four-language docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_ACCOUNTS_OPENING,ARCHITECTURE}.md. ROADMAP/SPEC/policy unchanged.
+
+CI → backend hotfix → frontend → production browser preflight/401/pending. Затем owner подтверждает свежий6-значный MFA код и утверждает DEMO_2 один раз.
+
+
 ## 2026-12-31 JST — Демо и понятный Finance опубликованы
 
 [PR22](https://github.com/sherzot/ai-business-concierge/pull/22), source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Запрос владельца на видимые данные/UI/push/deploy выполнен; прежний rollout PENDING заменён этими доказательствами. Обновить страницу с текущим leader аккаунтом и выбрать “DEMO — Biznes namunalari” в меню компании или кнопкой Finance. Отдельный demo login не требуется.
