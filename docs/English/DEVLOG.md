@@ -1,3 +1,17 @@
+## 2026-12-31 JST — Browser Finance approval CORS hotfix deployed
+
+Owner failure fixed: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Backend deployed before frontend. Production CORS now permits Idempotency-Key while preserving three origins and all Auth/MFA/native tenant/independent-checker/idempotency/audit boundaries. No MFA reenrollment or expanded privileges.
+
+Production transport4/4 PASS: allowlisted OPTIONS204 includes idempotency, foreign origin has no ACAO; actual Chromium no-token/invalid-token POSTs resolve JSON401 instead of TypeError. This is not financial approval as the owner. Positive real browser/MFA approval is verified by local46/46, concurrent200/409 and one effect. Public/artifact14/14 PASS, health200/anonymousFinance401, production endpoint isolation/no secret or JWT.
+
+12:37UTC postflight: ownerDEMO_2 frozen/version9, submitted245000.00, one effect/zero owner approval receipts, migrations48. Prior attempt applied no financial change; agent did not approve the owner proposal. Standard request/audit telemetry is expected; financial/demo data/roles/factors unchanged. User refreshes browser, verifies a fresh six-digit code using the existing MFA factor, reopens the account and confirms once. No reenrollment or automatic mutation retry.
+
+Runtime: bright-api84 ACTIVE, verify_jwt=false preserved with verified Auth boundary; source SHA25605d29a0c97fce4e1b12c50c9696539320cbd354a53a89a6b70161c666c6ea38c. Netlify6b364c2419873021a5bf5aaf ready, commitcc6a76e8, published2026-12-31T12:36:19.854Z,29s. Assets /assets/index-BRH5GtX-.js / /assets/index-cim_7erK.css. [PR CI52965345391](https://github.com/sherzot/ai-business-concierge/actions/runs/52965345391) and [main CI52965706109](https://github.com/sherzot/ai-business-concierge/actions/runs/52965706109) SUCCESS: backend311/frontend277/full types0/PGlite47+75/seed guards2/deploy-env14/build/security/production audit0 high-critical. No DB migration/grant/role/provider/env/secret/Telegram change. Previous v83 source downloaded privately before deployment. Local volumes and owner15 paths preserved; newly created blank browser-origin server stopped after tests, no data reset. Source unchanged after production smoke.
+
+Evidence: /tmp/ai-concierge-finance-cors-hotfix/{pr-ci,main-ci,backend-deploy,production-transport,artifact-smoke,backend-full,frontend,live-browser-mutation-final}.log, transport/artifact proof JSON, protected previous-backend/, owner-files.json. Code/doc release32 paths in PR23; four-language closeout24 docs. R-026 partial; ROADMAP/SPEC/accounting policy unchanged.
+
+Owner approves DEMO_2 with fresh MFA and reviews the result. Real pilot/professional review and FX/transactions/ledger remain separately scoped.
+
 ## 2026-12-31 JST — Finance approval — CORS hotfix verified locally
 
 Owner reported generic permission/unknown-outcome failure despite enrolled MFA. Production OPTIONS confirms correct origin but no Idempotency-Key in Access-Control-Allow-Headers. Browser blocked POST before API/DB execution. DEMO_2 remains frozen/version9, submitted245000.00, owner approval receipts0/effects1. Approval was not applied. This is transport configuration, not a request to expand MFA/owner privileges.

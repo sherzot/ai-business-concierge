@@ -1,5 +1,20 @@
 # AI Business Concierge — текущее состояние
 
+## 2026-12-31 JST — CORS hotfix browser Finance approval в production
+
+Ошибка owner исправлена: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Сначала backend, затем frontend. CORS разрешает Idempotency-Key, сохраняя3 origin и Auth/MFA/native tenant/independent checker/idempotency/audit. Нет повторного enrolment или расширения прав.
+
+Production transport4/4 PASS: OPTIONS204 с idempotency для разрешённого origin, чужой origin без ACAO; настоящий Chromium POST без/с неверным token получает JSON401 вместо TypeError. Это не финансовое утверждение от имени owner. Positive browser/MFA проверен local46/46: параллельно200/409, один effect. Public/artifact14/14 PASS, health200/anonymousFinance401, endpoint isolation, secret/JWT отсутствуют.
+
+Postflight12:37UTC: DEMO_2 frozen/version9, submitted245000.00, effect1/ownerapprovalreceipt0, migrations48. Предыдущая попытка не изменила финансы, агент заявку owner не утверждал. Стандартная request/audit telemetry ожидается, financial/demo data/roles/factors не менялись. Обновить browser, подтвердить новый6-значный код существующего MFA, открыть счёт и утвердить один раз. Повторное подключение MFA и auto mutation retry не нужны.
+
+Runtime: bright-api84 ACTIVE, verify_jwt=false preserved with verified Auth boundary; source SHA25605d29a0c97fce4e1b12c50c9696539320cbd354a53a89a6b70161c666c6ea38c. Netlify6b364c2419873021a5bf5aaf ready, commitcc6a76e8, published2026-12-31T12:36:19.854Z,29s. Assets /assets/index-BRH5GtX-.js / /assets/index-cim_7erK.css. [PR CI52965345391](https://github.com/sherzot/ai-business-concierge/actions/runs/52965345391) and [main CI52965706109](https://github.com/sherzot/ai-business-concierge/actions/runs/52965706109) SUCCESS: backend311/frontend277/full types0/PGlite47+75/seed guards2/deploy-env14/build/security/production audit0 high-critical. No DB migration/grant/role/provider/env/secret/Telegram change. Previous v83 source downloaded privately before deployment. Local volumes and owner15 paths preserved; newly created blank browser-origin server stopped after tests, no data reset. Source unchanged after production smoke.
+
+Evidence: /tmp/ai-concierge-finance-cors-hotfix/{pr-ci,main-ci,backend-deploy,production-transport,artifact-smoke,backend-full,frontend,live-browser-mutation-final}.log, transport/artifact proof JSON, protected previous-backend/, owner-files.json. Code/doc release32 paths in PR23; four-language closeout24 docs. R-026 partial; ROADMAP/SPEC/accounting policy unchanged.
+
+Owner подтверждает DEMO_2 со свежей MFA и проверяет результат. Real pilot/professional review, FX/transactions/ledger отдельно.
+
+
 ## 2026-12-31 JST — Утверждение Finance — CORS hotfix проверен локально
 
 Owner сообщил generic permission/unknown-outcome при подключённой MFA. Production OPTIONS: origin верен, Idempotency-Key отсутствует в Access-Control-Allow-Headers. Browser блокировал POST до API/DB. DEMO_2 frozen/version9, submitted245000.00, owner receipts0/effects1; утверждение не выполнено. Ошибка transport, не недостаток MFA/owner прав.

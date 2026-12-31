@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] CI → backend hotfix → frontend → production browser preflight/401/pending. Затем owner подтверждает свежий6-значный MFA код и утверждает DEMO_2 один раз.
+- [ ] Owner подтверждает DEMO_2 со свежей MFA и проверяет результат. Real pilot/professional review, FX/transactions/ledger отдельно.
 
 - [ ] Owner review production LP/7 ролей; оформить feedback в следующие acceptance criteria. Push/deploy/smoke этого релиза завершены.
 - [ ] G1 follow-up: review реального legacy owner mapping, factor recovery/removal, broader browser regression, historical retention и общий atomic human actor/outcome. Прежний JIT/MFA/ownership rollout завершён.

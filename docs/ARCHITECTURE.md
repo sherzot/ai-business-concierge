@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-31 JST — Finance browser tasdiqlash CORS hotfix productionda
+
+Owner xatosi tuzatildi: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Backend keyin frontend chiqarildi. Production CORS endi Idempotency-Keyni qabul qiladi;3 origin va barcha Auth/MFA/native tenant/independent checker/idempotency/audit chegaralari saqlangan. MFA qayta enrolment yoki ruxsatni kengaytirish bajarilmadi.
+
+Production backend84/Netlify6b364c2419873021a5bf5aaf; CI311+277/local browser46/prod transport4+artifact14 PASS. [STATUS](STATUS.md). Owner fresh MFA bilan DEMO_2ni tasdiqlab natijani ko‘radi. Keyingi scope: real pilot/professional review, FX/transactions/ledger alohida.
+
 ## 2026-12-31 JST — Finance tasdiqlash — CORS hotfix lokalda tekshirildi
 
 Owner MFA ulangan bo‘lsa ham “Tasdiqlash”dan so‘ng generic permission/unknown-outcome xatosini ko‘rsatdi. Production OPTIONS javobi aynan tasdiqlandi: origin to‘g‘ri, lekin Access-Control-Allow-Headers ichida Idempotency-Key yo‘q. Browser POSTni API/DBga yubormasdan bloklagan. DEMO_2 frozen/version9, correction submitted245000.00, owner approval receipt0, effect1; user tasdiqlashi bajarilmagan. Bu MFA yoki owner permissionini kengaytirish talabi emas, transport konfiguratsiyasi xatosi.

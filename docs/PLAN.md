@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] CI → backend hotfix → frontend → production browser preflight/401 smoke va pending holatini tekshirish. Keyin owner yangi6 xonali MFA kodini tasdiqlab, DEMO_2ni bir marta tasdiqlaydi.
+- [ ] Owner fresh MFA bilan DEMO_2ni tasdiqlab natijani ko‘radi. Keyingi scope: real pilot/professional review, FX/transactions/ledger alohida.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

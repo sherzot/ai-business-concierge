@@ -1,5 +1,11 @@
 # Finance A — 口座と開始残高の計画
 
+## 2026-12-31 JST — Browser Finance approval の CORS hotfix 公開
+
+Owner のエラーを修正。[PR23](https://github.com/sherzot/ai-business-concierge/pull/23)、source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da。Backend の後 frontend を公開。CORS は Idempotency-Key を許可し、3 origin と Auth/MFA/native tenant/independent checker/idempotency/audit を維持。MFA 再登録や権限拡大なし。
+
+Production backend84/Netlify6b364c2419873021a5bf5aaf; CI311+277/local browser46/prod transport4+artifact14 PASS. [STATUS](STATUS.md). Owner が新しい MFA で DEMO_2 を承認し結果を確認。Real pilot/professional review、FX/transactions/ledger は別 scope。
+
 ## 2026-12-31 JST — Finance 承認 — CORS hotfix をローカル検証
 
 Owner は MFA 接続済みでも permission/unknown-outcome エラーを報告。Production OPTIONS は正しい origin だが Access-Control-Allow-Headers に Idempotency-Key なし。Browser が API/DB 到達前に POST を阻止。DEMO_2 は frozen/version9、submitted245000.00、owner receipts0/effects1。承認は未実行。MFA/owner 権限の拡張ではなく transport 設定不備。

@@ -1,3 +1,17 @@
+## 2026-12-31 JST — Finance browser tasdiqlash CORS hotfix productionda
+
+Owner xatosi tuzatildi: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Backend keyin frontend chiqarildi. Production CORS endi Idempotency-Keyni qabul qiladi;3 origin va barcha Auth/MFA/native tenant/independent checker/idempotency/audit chegaralari saqlangan. MFA qayta enrolment yoki ruxsatni kengaytirish bajarilmadi.
+
+Production4/4 transport smoke PASS: allowlisted OPTIONS204 idempotency header bilan, begona origin ACAO yo‘q; real Chromiumdagi no-token va invalid-token POSTlar TypeError o‘rniga JSON401 oladi. Bu owner nomidan moliyaviy tasdiqlash emas. Positive real browser/MFA correction approval local46/46da tekshirildi:200/409 va bitta effect. Public/artifact14/14 PASS, health200, anonymousFinance401, production endpoint isolation va secret/JWT yo‘q.
+
+Postflight12:37UTC: ownerDEMO_2 frozen/version9, submitted245000.00, effect1/ownerapprovalreceipt0, migrations48. Oldingi urinish moliyaviy o‘zgarish kiritmagan; agent owner taklifini tasdiqlamadi. Standart request/audit telemetry yaratilishi normal, real financial/demodata/roles/factors o‘zgartirilmadi. User browserni yangilaydi, mavjud MFA faktoriga yangi6 xonali kodni tasdiqlaydi, hisobni qayta ochib checkbox va Tasdiqlashni bir marta bosadi. MFA enrolmentni takrorlamaydi; avtomatik mutation retry yo‘q.
+
+Runtime: bright-api84 ACTIVE, verify_jwt=false preserved with verified Auth boundary; source SHA25605d29a0c97fce4e1b12c50c9696539320cbd354a53a89a6b70161c666c6ea38c. Netlify6b364c2419873021a5bf5aaf ready, commitcc6a76e8, published2026-12-31T12:36:19.854Z,29s. Assets /assets/index-BRH5GtX-.js / /assets/index-cim_7erK.css. [PR CI52965345391](https://github.com/sherzot/ai-business-concierge/actions/runs/52965345391) and [main CI52965706109](https://github.com/sherzot/ai-business-concierge/actions/runs/52965706109) SUCCESS: backend311/frontend277/full types0/PGlite47+75/seed guards2/deploy-env14/build/security/production audit0 high-critical. No DB migration/grant/role/provider/env/secret/Telegram change. Previous v83 source downloaded privately before deployment. Local volumes and owner15 paths preserved; newly created blank browser-origin server stopped after tests, no data reset. Source unchanged after production smoke.
+
+Evidence: /tmp/ai-concierge-finance-cors-hotfix/{pr-ci,main-ci,backend-deploy,production-transport,artifact-smoke,backend-full,frontend,live-browser-mutation-final}.log, transport/artifact proof JSON, protected previous-backend/, owner-files.json. Code/doc release32 paths in PR23; four-language closeout24 docs. R-026 partial; ROADMAP/SPEC/accounting policy unchanged.
+
+Owner fresh MFA bilan DEMO_2ni tasdiqlab natijani ko‘radi. Keyingi scope: real pilot/professional review, FX/transactions/ledger alohida.
+
 ## 2026-12-31 JST — Finance tasdiqlash — CORS hotfix lokalda tekshirildi
 
 Owner MFA ulangan bo‘lsa ham “Tasdiqlash”dan so‘ng generic permission/unknown-outcome xatosini ko‘rsatdi. Production OPTIONS javobi aynan tasdiqlandi: origin to‘g‘ri, lekin Access-Control-Allow-Headers ichida Idempotency-Key yo‘q. Browser POSTni API/DBga yubormasdan bloklagan. DEMO_2 frozen/version9, correction submitted245000.00, owner approval receipt0, effect1; user tasdiqlashi bajarilmagan. Bu MFA yoki owner permissionini kengaytirish talabi emas, transport konfiguratsiyasi xatosi.

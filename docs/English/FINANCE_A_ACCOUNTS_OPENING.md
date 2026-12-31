@@ -1,5 +1,11 @@
 # Finance A — accounts and opening balances
 
+## 2026-12-31 JST — Browser Finance approval CORS hotfix deployed
+
+Owner failure fixed: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Backend deployed before frontend. Production CORS now permits Idempotency-Key while preserving three origins and all Auth/MFA/native tenant/independent-checker/idempotency/audit boundaries. No MFA reenrollment or expanded privileges.
+
+Production backend84/Netlify6b364c2419873021a5bf5aaf; CI311+277/local browser46/prod transport4+artifact14 PASS. [STATUS](STATUS.md). Owner approves DEMO_2 with fresh MFA and reviews the result. Real pilot/professional review and FX/transactions/ledger remain separately scoped.
+
 ## 2026-12-31 JST — Finance approval — CORS hotfix verified locally
 
 Owner reported generic permission/unknown-outcome failure despite enrolled MFA. Production OPTIONS confirms correct origin but no Idempotency-Key in Access-Control-Allow-Headers. Browser blocked POST before API/DB execution. DEMO_2 remains frozen/version9, submitted245000.00, owner approval receipts0/effects1. Approval was not applied. This is transport configuration, not a request to expand MFA/owner privileges.

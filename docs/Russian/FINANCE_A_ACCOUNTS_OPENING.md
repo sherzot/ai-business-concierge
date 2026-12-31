@@ -1,5 +1,11 @@
 # Finance A — счета и начальные остатки
 
+## 2026-12-31 JST — CORS hotfix browser Finance approval в production
+
+Ошибка owner исправлена: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Сначала backend, затем frontend. CORS разрешает Idempotency-Key, сохраняя3 origin и Auth/MFA/native tenant/independent checker/idempotency/audit. Нет повторного enrolment или расширения прав.
+
+Production backend84/Netlify6b364c2419873021a5bf5aaf; CI311+277/local browser46/prod transport4+artifact14 PASS. [STATUS](STATUS.md). Owner подтверждает DEMO_2 со свежей MFA и проверяет результат. Real pilot/professional review, FX/transactions/ledger отдельно.
+
 ## 2026-12-31 JST — Утверждение Finance — CORS hotfix проверен локально
 
 Owner сообщил generic permission/unknown-outcome при подключённой MFA. Production OPTIONS: origin верен, Idempotency-Key отсутствует в Access-Control-Allow-Headers. Browser блокировал POST до API/DB. DEMO_2 frozen/version9, submitted245000.00, owner receipts0/effects1; утверждение не выполнено. Ошибка transport, не недостаток MFA/owner прав.

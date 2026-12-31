@@ -1,3 +1,17 @@
+## 2026-12-31 JST — Browser Finance approval の CORS hotfix 公開
+
+Owner のエラーを修正。[PR23](https://github.com/sherzot/ai-business-concierge/pull/23)、source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da。Backend の後 frontend を公開。CORS は Idempotency-Key を許可し、3 origin と Auth/MFA/native tenant/independent checker/idempotency/audit を維持。MFA 再登録や権限拡大なし。
+
+Production transport4/4 PASS。許可 origin は OPTIONS204/idempotency、未知 origin に ACAO なし。実 Chromium の token なし・無効 token POST が TypeError でなく JSON401 を返す。Owner の代理金融承認ではない。Positive browser/MFA は local46/46 で200/409、effect1件を検証。Public/artifact14/14、health200/anonymousFinance401、endpoint isolation、secret/JWT なし。
+
+12:37UTC postflight: DEMO_2 frozen/version9、submitted245000.00、effect1/owner receipt0、migrations48。以前の試行に金融変更なし、agent は owner 申請を承認していない。通常 request/audit telemetry は発生するが financial/demo data/roles/factors は不変。Browser 更新、既存 MFA の新6桁コードを確認、口座を再度開き一度承認。再登録や自動 mutation retry なし。
+
+Runtime: bright-api84 ACTIVE, verify_jwt=false preserved with verified Auth boundary; source SHA25605d29a0c97fce4e1b12c50c9696539320cbd354a53a89a6b70161c666c6ea38c. Netlify6b364c2419873021a5bf5aaf ready, commitcc6a76e8, published2026-12-31T12:36:19.854Z,29s. Assets /assets/index-BRH5GtX-.js / /assets/index-cim_7erK.css. [PR CI52965345391](https://github.com/sherzot/ai-business-concierge/actions/runs/52965345391) and [main CI52965706109](https://github.com/sherzot/ai-business-concierge/actions/runs/52965706109) SUCCESS: backend311/frontend277/full types0/PGlite47+75/seed guards2/deploy-env14/build/security/production audit0 high-critical. No DB migration/grant/role/provider/env/secret/Telegram change. Previous v83 source downloaded privately before deployment. Local volumes and owner15 paths preserved; newly created blank browser-origin server stopped after tests, no data reset. Source unchanged after production smoke.
+
+Evidence: /tmp/ai-concierge-finance-cors-hotfix/{pr-ci,main-ci,backend-deploy,production-transport,artifact-smoke,backend-full,frontend,live-browser-mutation-final}.log, transport/artifact proof JSON, protected previous-backend/, owner-files.json. Code/doc release32 paths in PR23; four-language closeout24 docs. R-026 partial; ROADMAP/SPEC/accounting policy unchanged.
+
+Owner が新しい MFA で DEMO_2 を承認し結果を確認。Real pilot/professional review、FX/transactions/ledger は別 scope。
+
 ## 2026-12-31 JST — Finance 承認 — CORS hotfix をローカル検証
 
 Owner は MFA 接続済みでも permission/unknown-outcome エラーを報告。Production OPTIONS は正しい origin だが Access-Control-Allow-Headers に Idempotency-Key なし。Browser が API/DB 到達前に POST を阻止。DEMO_2 は frozen/version9、submitted245000.00、owner receipts0/effects1。承認は未実行。MFA/owner 権限の拡張ではなく transport 設定不備。

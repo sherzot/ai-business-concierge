@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] CI → backend hotfix → frontend → production browser preflight/401 and pending-state checks. Then owner verifies a fresh six-digit MFA code and approves DEMO_2 once.
+- [ ] Owner approves DEMO_2 with fresh MFA and reviews the result. Real pilot/professional review and FX/transactions/ledger remain separately scoped.
 
 - [ ] Owner reviews production LP and7 role screens; turn feedback into explicit next acceptance criteria. This release push/deploy/smoke is complete.
 - [ ] G1 follow-up: real legacy owner mapping review, factor recovery/removal, broader browser regression, historical retention and common atomic human actor/outcome design. Prior JIT/MFA/ownership rollout is complete.
