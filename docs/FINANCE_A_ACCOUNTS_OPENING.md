@@ -1,5 +1,15 @@
 # Finance A — hisoblar va boshlang‘ich qoldiqlar rejasi
 
+## 2026-12-31 JST — Ko‘rinadigan demo kompaniya va sodda Moliya ekrani
+
+Owner rasmlar bilan demo ko‘rinmasligini va Finance tushunarsizligini ko‘rsatib,5 tadan namunani o‘z hisobida ko‘rish, interfeysni soddalashtirish, test/push/deployni tasdiqladi. Oldingi dataset faqat local-business-demo-v1 lokalida qolgan edi. Endi productionda alohida demo-business-visible-v1 / “DEMO — Biznes namunalari” ochildi. Rasmdagi Acme kompaniyasining yagona faol rahbar assignmenti tekshirilib, faqat shu mavjud hisobga demo leader membership qo‘shildi. Asl tenant/rol/ma’lumotlar o‘zgartirilmadi; yangi umumiy bypass yoki public-access policy yo‘q. Bu alohida owner-authorized synthetic production batch, oldingi local-only seed cheklovini barcha ma’lumotlar uchun bekor qilmaydi.
+
+Ko‘rinadigan modullarda5 tadan hisob, employee_profile, task, Inbox, document va owner notification bor; qo‘shimcha5 web AI conversation/message. Besh synthetic Auth foydalanuvchi faqat demo tenantda, shu jumladan mustaqil maker/checker. Finance5 initial/5 effect,6 correction taklifi, ulardan1 pending: real Auth/API va yangi TOTP/MFA bilan yaratildi, immutable/audit chetlab o‘tilmadi. Ismlar va mavzular DEMO ekanini ko‘rsatadi. Global shablonlar, Telegram, billing/provider, salary/KPI yoki hali implement qilinmagan modullarga prod namuna qo‘shilmadi. Documents — matnli demo; soxta PDF/Storage fayli yoki ingest muvaffaqiyati deyilmaydi. Ownerga tegishli notificationni boshqa demo leader o‘qiy olmaydi. Provisioning database/unattributed audit bilan belgilandi, tekshirilmagan human actor sifatida ko‘rsatilmagan.
+
+Finance hisoblar bilan ochiladi; estimator ikkinchi bo‘lim. Kichik sarlavha, ko‘rinadigan hisoblar soni, pending/faol/bekor holatlari, exact decimal format, hisob/summa/holat/keyingi-qadam qatorlari. Bitta hisob ochilganda “yaratildi → summa/manba → yuborildi → boshqa rahbar tasdiqladi”4 bosqichi va keyingi amal ko‘rinadi. Reversal nolga aylanmaydi, unknown/error/loading hisoblagichlari “—”. Demo banner barcha modullarda; Finance’da faqat mavjud demo assignmenti bor foydalanuvchiga bir bosishli o‘tish. Native tenant switch va token/tenant/role remount/clearing, mavjud API/MFA/idempotency/CAS saqlandi.
+
+[STATUS](STATUS.md). Owner sahifani yangilaydi, kompaniya menyusidan “DEMO — Biznes namunalari”ni yoki Moliya’dagi demo tugmasini ochadi. Keyingi scope: real pilot acceptance; FX/transactions/ledger alohida.
+
 ## 2026-12-31 JST — Tuzatish/reversal productionda; lokal dataset yakunlandi
 
 Owner ruxsati bajarildi: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Oldin bu oqim faqat lokalda edi, endi productionda. Quyidagi dalillar oldingi PENDING/local-only rollout qaydlarini almashtiradi; synthetic5-per-table dataset esa faqat lokalda qoldi.

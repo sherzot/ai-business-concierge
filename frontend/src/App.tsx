@@ -515,6 +515,7 @@ export default function App() {
           </div>
         </header>
 
+        {currentTenant.id === "demo-business-visible-v1" && <div className="business-demo-banner" role="status">{translate("financeAccounts.demoNotice")}</div>}
         {/* Content */}
         <div className="flex-1 overflow-auto px-4 py-6 lg:px-8 lg:py-8">
           <motion.div

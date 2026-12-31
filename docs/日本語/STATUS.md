@@ -1,5 +1,20 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-31 JST — アクセス可能なデモ会社と分かりやすい Finance
+
+Owner はサンプルが見えず Finance が分かりにくいと指摘し、各5件の表示、UI改善、test/push/deploy を承認。以前は local-business-demo-v1 のみ。別 production demo-business-visible-v1 / “DEMO — Biznes namunalari” を作成。画像の Acme の唯一の active leader assignment を検証し、その既存アカウントだけに demo leader membership を追加。元 tenant/role/data は維持し、public access や権限 bypass は追加しない。今回限定の承認済 synthetic production batch で、全ローカル seed の公開ではない。
+
+口座・employee profile・task・Inbox・document・owner notification を各5件、web AI conversation/message も5件。synthetic Auth5人は demo 限定で独立 maker/checker を含む。Finance initials5/effects5/proposals6、pending1。実 Auth/API/fresh TOTP/MFA で生成し immutable/audit を維持。名前・件名は DEMO と明記。global template、Telegram、billing/provider、salary/KPI、未実装機能の production サンプルは作らない。文書はテキストで PDF/Storage/ingest 成功の偽装なし。他の demo leader は owner notification を読めない。provisioning audit は database/unattributed、未検証 human actor としない。
+
+Finance は口座を最初に開き estimator は補助。小見出し、表示件数・pending/active/reversed、正確な金額、口座/金額/状態/次の操作を一覧化。詳細で作成→金額・根拠→提出→別責任者承認の4段階を表示。reversal と0を区別し unknown/error/loading 件数は “—”。全 demo module に banner、Finance の入口は既存 demo membership のみ。native tenant switch、token/tenant/role remount/clearing、API/MFA/idempotency/CAS 維持。
+
+Verification: frontend45 files/277/277 (4 new), focused Finance55/55, typecheck0, build/security12 files PASS, production dependency audit0 high/critical. Real Auth/API9/9: tasks/Inbox/docs/Finance each5, foreign tenant401/403 denied, other leader owner-notifications0. Browser UZ desktop +EN/RU/JA mobile20/20, five account rows, demo banner, four approval steps, pending correction, overflow/runtime errors0. Initial browser attempts on127.0.0.1:5174/5173 were correctly rejected by existing CORS; verified allowlisted localhost:5173 without loosening CORS. Earlier compile/format and expected-status harness failures resolved; evidence retained. Production frontend rollout PENDING. Backend bright-api83 and migrations48 unchanged; no backend/schema/env/provider/security-policy deployment required.
+
+Evidence: /tmp/ai-concierge-finance-visible/{tests-final,tests-release,types-release,build,security,audit-final,browser-verified,api-smoke-final,finance-seed}.log, browser/API proofs and four locale screenshots. Protected provisioning adapter/SQL/credentials0600 remain outside Git; real owner IDs/tokens/passwords/MFA secrets absent from repository/docs. Original15 owner paths preserved. Changed source: frontend/src/{App.tsx,app/accountsTranslations.ts,features/finance/{pages/{FinancePage,AccountsWorkspace}.tsx,presentation.ts,__tests__/{FinancePage.test,presentation.test}.ts*},styles/workplace.css}; docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_ACCOUNTS_OPENING,FINANCE_A_POLICY,ARCHITECTURE}.md + English/Russian/日本語. ROADMAP unchanged, Finance A remains partial.
+
+ページ更新後、会社メニューまたは Finance のボタンで “DEMO — Biznes namunalari” を選択。次は実 pilot acceptance。FX/transactions/ledger は別。
+
+
 ## 2026-12-31 JST — 訂正・取消を production 公開、ローカルデータ完了
 
 承認済 release 完了。[PR21](https://github.com/sherzot/ai-business-concierge/pull/21)、source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81。訂正・取消は production 公開済。この証拠は以前の PENDING/local-only rollout 記録を更新する。各テーブル5件の synthetic dataset はローカル限定。

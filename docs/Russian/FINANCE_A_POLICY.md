@@ -1,5 +1,15 @@
 # FA-01 — scope Finance A и проект учётной политики
 
+## 2026-12-31 JST — Доступная демо-компания и понятный экран Finance
+
+Владелец указал, что примеры не видны, а Finance непонятен, и разрешил5 видимых примеров, упрощение UI, тесты/push/deploy. Ранее dataset был только local-business-demo-v1. Создан отдельный production demo-business-visible-v1 / “DEMO — Biznes namunalari”. Проверено единственное активное leader назначение Acme на снимке; только существующему аккаунту добавлен demo leader. Исходные tenant/роли/данные сохранены, public access и обхода прав нет. Это отдельно разрешённый synthetic production batch, не перенос всех локальных seed данных.
+
+По5 счетов, employee profiles, задач, Inbox, документов и owner notifications; дополнительно5 web AI conversations/messages. Пять synthetic Auth пользователей только demo, включая независимых maker/checker. Finance5 initials/5 effects/6 proposals,1 pending через реальный Auth/API/fresh TOTP/MFA, без обхода immutable/audit. Имена/темы помечены DEMO. Нет production примеров global templates, Telegram, billing/provider, salary/KPI или нереализованных модулей. Документы текстовые, не имитация PDF/Storage/ingest. Другой demo leader не читает owner notifications. Provisioning audit database/unattributed, не неподтверждённый human actor.
+
+Finance открывает счета, estimator вторичен. Компактные заголовки, счётчики показанных/pending/active/reversed, точные суммы, строки счёт/сумма/статус/следующее действие. Детали показывают4 этапа: создан → сумма/источник → отправлен → другой руководитель утвердил. Reversal отличается от0; unknown/error/loading счётчики “—”. Banner во всех demo модулях; быстрый переход Finance только при существующем demo membership. Native tenant switch, token/tenant/role remount/clearing, API/MFA/idempotency/CAS сохранены.
+
+[STATUS](STATUS.md). Обновить страницу, выбрать “DEMO — Biznes namunalari” в меню компании или кнопкой Finance. Далее реальная pilot acceptance; FX/transactions/ledger отдельно.
+
 ## 2026-12-31 JST — Исправление/сторно в production; локальные данные готовы
 
 Разрешённый release завершён: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Исправление/сторно теперь в production. Эти данные заменяют прежние PENDING/local-only отметки rollout; synthetic dataset по5 записей/таблицу остаётся только локально.

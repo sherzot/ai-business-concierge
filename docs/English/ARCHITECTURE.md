@@ -1,5 +1,15 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2026-12-31 JST — Visible demo company and clearer Finance workspace
+
+Owner reported that samples were invisible and Finance confusing, and authorized five visible samples, simplified UI, tests/push/deploy. Previous data existed only in local-business-demo-v1. A separate production demo-business-visible-v1 / “DEMO — Biznes namunalari” is now provisioned. The screenshot’s unique active Acme leader assignment was verified; only that existing account received demo leader membership. Original tenant/roles/data were preserved; no public access or permission bypass. This explicitly authorized synthetic production batch does not lift local-only restrictions for all existing seed data.
+
+Visible modules contain five accounts, employee profiles, tasks, Inbox items, documents and owner notifications; additionally five web AI conversations/messages. Five synthetic Auth users belong only to the demo, including independent maker/checker. Finance has5 initials/5 effects/6 proposals,1 pending, created through real Auth/API/fresh TOTP/MFA without bypassing immutable/audit controls. Names/topics identify DEMO. No global templates, Telegram, billing/provider, salary/KPI or unimplemented-module production samples. Documents are text samples, not fabricated PDF/Storage/ingest success. Other demo leaders cannot read the owner’s notifications. Provisioning audit is database/unattributed, not an unverified human actor.
+
+Finance opens on accounts; estimator is secondary. Compact headings, account count and pending/active/reversed counts, exact decimal formatting, rows for account/amount/status/next action. Selection shows four steps: created → amount/source → submitted → approved by another leader, plus next action. Reversal stays distinct from zero; unknown/error/loading counts show “—”. All demo modules display a banner; Finance offers one-click entry only for an assigned demo membership. Native tenant switch, token/tenant/role remount/clearing and existing API/MFA/idempotency/CAS remain intact.
+
+[STATUS](STATUS.md). Owner refreshes the page and selects “DEMO — Biznes namunalari” in the company menu or Finance demo button. Next scope: real pilot acceptance; FX/transactions/ledger separate.
+
 ## 2026-12-31 JST — Correction/reversal deployed; local dataset complete
 
 Owner authorization completed: [PR21](https://github.com/sherzot/ai-business-concierge/pull/21), source155b950893540610ed6ffa33b48dd205ae391c2c → main d0539c04eb527b63e2f0448f29dc4ff107b28f81. Previously local-only correction/reversal is now live. This evidence supersedes earlier PENDING/local-only rollout qualifiers. The five-per-table synthetic dataset stays local.

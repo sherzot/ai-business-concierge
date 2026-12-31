@@ -9,9 +9,10 @@ import {
   financeRoleAllowed,
 } from "../api/financeApi";
 export function FinancePage() {
-  const { currentTenant, session, canAccess } = useAuthContext();
+  const { currentTenant, session, canAccess, profile, setCurrentTenant } =
+    useAuthContext();
   const { translate: t } = useI18n();
-  const [tab, setTab] = useState("estimator");
+  const [tab, setTab] = useState("accounts");
   if (
     !currentTenant ||
     !financeRoleAllowed(currentTenant.role) ||
@@ -20,24 +21,43 @@ export function FinancePage() {
     return <p role="alert">{t("finance.denied")}</p>;
   }
   return (
-    <>
+    <div className="finance-page">
+      {profile?.tenants?.find((a) => a.id === "demo-business-visible-v1") &&
+        currentTenant.id !== "demo-business-visible-v1" && (
+        <aside className="finance-demo-invite">
+          <span>{t("financeAccounts.demoAvailable")}</span>
+          <button
+            className="security-button"
+            onClick={() => {
+              setTab("accounts");
+              setCurrentTenant(
+                profile.tenants.find((a) =>
+                  a.id === "demo-business-visible-v1"
+                )!,
+              );
+            }}
+          >
+            {t("financeAccounts.openDemo")}
+          </button>
+        </aside>
+      )}
       <nav
         className="flex flex-wrap gap-3 mb-5"
         aria-label={t("finance.title")}
       >
         <button
           className="security-button"
-          aria-pressed={tab === "estimator"}
-          onClick={() => setTab("estimator")}
-        >
-          {t("finance.intro")}
-        </button>
-        <button
-          className="security-button"
           aria-pressed={tab === "accounts"}
           onClick={() => setTab("accounts")}
         >
           {t("financeAccounts.title")}
+        </button>
+        <button
+          className="security-button"
+          aria-pressed={tab === "estimator"}
+          onClick={() => setTab("estimator")}
+        >
+          {t("finance.intro")}
         </button>
       </nav>
       {tab === "accounts"
@@ -55,7 +75,7 @@ export function FinancePage() {
             tenantId={currentTenant.id}
           />
         )}
-    </>
+    </div>
   );
 }
 function Estimator({ tenantId }: { tenantId: string }) {
