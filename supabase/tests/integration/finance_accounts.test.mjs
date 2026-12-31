@@ -202,7 +202,7 @@ try {
         user_id: u.id,
         tenant_id: ["super_admin", "sub_admin"].includes(u.role) ? tb : ta,
         role: u.role,
-        full_name: "Synthetic Finance",
+        full_name: "Synthetic Finance " + u.role,
         status: "active",
       })),
     })).status,
@@ -409,6 +409,15 @@ try {
       sourceVerified: true,
     })).status === 403,
     "leader self-approval denied even with MFA",
+  );
+  const named = data(await get("/finance/accounts/" + id, maker));
+  check(
+    named.actorNames[maker.id] === "Synthetic Finance accounting" &&
+      named.actorNames[named.account.initialBalance.approvedBy] ===
+        "Synthetic Finance " +
+          users.find((u) => u.id === named.account.initialBalance.approvedBy)
+            .role,
+    "authorized detail resolves maker and approver names without profile exposure",
   );
   step = "freeze and revoke";
   assert.equal(

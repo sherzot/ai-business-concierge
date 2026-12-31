@@ -1,0 +1,36 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select no_plan();
+create function pg_temp.uid(n integer) returns uuid language sql as $$ select ('99999999-9999-4999-8999-'||lpad(n::text,12,'0'))::uuid $$;
+insert into public.tenants(id,name,status) values('finance-test-a','Synthetic','active'),('finance-test-b','Synthetic','active');
+insert into auth.users(id) select pg_temp.uid(n) from generate_series(1,11) n;
+insert into auth.mfa_factors(id,user_id,factor_type,status,secret,created_at,updated_at) select pg_temp.uid(n+200),pg_temp.uid(n),'totp','verified','synthetic-not-a-real-secret',now(),now() from generate_series(1,11) n;
+insert into auth.sessions(id,user_id,aal,factor_id) select pg_temp.uid(n+100),pg_temp.uid(n),'aal2',pg_temp.uid(n+200) from generate_series(1,11) n;
+insert into auth.mfa_amr_claims(id,session_id,authentication_method,created_at,updated_at) select pg_temp.uid(n+300),pg_temp.uid(n+100),'totp',now(),now() from generate_series(1,11) n;
+insert into public.user_tenants(user_id,tenant_id,role,status,full_name) select pg_temp.uid(n::integer),'finance-test-a',r,'active','Synthetic' from unnest(array['leader','company_admin','accounting','accountant','hr','employee','department_head','manager','super_admin','sub_admin']) with ordinality as x(r,n);
+insert into public.user_tenants(user_id,tenant_id,role,status,full_name) values(pg_temp.uid(11),'finance-test-b','leader','active','Synthetic');
+create function pg_temp.fc(cmd text,p jsonb default '{}',actor integer default 3,id uuid default null,k uuid default gen_random_uuid(),tenant text default 'finance-test-a') returns jsonb language sql as $$
+ select public.finance_accounts_command(cmd,pg_temp.uid(actor),pg_temp.uid(actor+100),tenant,id,p,k,(extract(epoch from clock_timestamp())+3600)::bigint,gen_random_uuid()); $$;
+create temporary table fixture(id uuid,key uuid);
+insert into fixture select (pg_temp.fc('create','{"code":"CASH","name":"Synthetic","kind":"cash","currency":"UZS","sourceAccountRef":"SAFE"}')#>>'{data,id}')::uuid,gen_random_uuid();
+
+update public.user_tenants set full_name='Local Maker' where user_id=pg_temp.uid(3) and tenant_id='finance-test-a';
+update public.user_tenants set full_name='Local Checker' where user_id=pg_temp.uid(1) and tenant_id='finance-test-a';
+select is(pg_temp.fc('detail','{}',1,(select id from fixture))#>>array['data','actorNames',pg_temp.uid(3)::text],'Local Maker','maker name returned in authorized detail');
+select ok(not ((pg_temp.fc('detail','{}',1,(select id from fixture))#>'{data,actorNames}')?pg_temp.uid(4)::text),'unrelated member omitted');
+insert into public.user_tenants(user_id,tenant_id,role,status,full_name) values(pg_temp.uid(3),'finance-test-b','accounting','active','Foreign Maker');
+select is(pg_temp.fc('detail','{}',1,(select id from fixture))#>>array['data','actorNames',pg_temp.uid(3)::text],'Local Maker','same UUID resolves only local membership');
+select lives_ok($$select pg_temp.fc('opening','{"expectedVersion":1,"amount":"100.00","cutoverDate":"2026-01-01","sourceType":"cash_count","sourceRef":"DEMO"}',3,(select id from fixture))$$,'prepare with unchanged command');
+select lives_ok($$select pg_temp.fc('submit','{"expectedVersion":2}',3,(select id from fixture))$$,'submit with unchanged command');
+select lives_ok($$select pg_temp.fc('approve','{"expectedVersion":3,"sourceVerified":true}',1,(select id from fixture))$$,'independent MFA approval still works');
+select is(pg_temp.fc('detail','{}',1,(select id from fixture))#>>array['data','actorNames',pg_temp.uid(1)::text],'Local Checker','approver resolves by original UUID');
+select is((select amount::text from private.finance_initial_balances where account_id=(select id from fixture)),'100.00','immutable balance preserved');
+delete from public.user_tenants where user_id=pg_temp.uid(3) and tenant_id='finance-test-a';
+select ok(not ((pg_temp.fc('detail','{}',1,(select id from fixture))#>'{data,actorNames}')?pg_temp.uid(3)::text),'removed member cannot resolve through foreign tenant');
+select ok(not has_function_privilege(r,'private.finance_accounts_command_v1(text,uuid,uuid,text,uuid,jsonb,uuid,bigint,uuid)','EXECUTE'),'private implementation denied '||r) from unnest(array['anon','authenticated','service_role']) r;
+select ok(not has_function_privilege(r,'public.finance_accounts_command(text,uuid,uuid,text,uuid,jsonb,uuid,bigint,uuid)','EXECUTE'),'public RPC browser denied '||r) from unnest(array['anon','authenticated']) r;
+select ok(has_function_privilege('service_role','public.finance_accounts_command(text,uuid,uuid,text,uuid,jsonb,uuid,bigint,uuid)','EXECUTE'),'only service wrapper callable');
+select throws_ok($$select pg_temp.fc('detail','{}',11,(select id from fixture),'11111111-1111-4111-8111-111111111111','finance-test-b')$$,'P0001','FINANCE_NOT_FOUND','foreign-tenant account detail denied');
+select ok(not exists(select 1 from private.finance_events where to_jsonb(finance_events)?'full_name'),'no names added to metadata audit');
+select * from finish();rollback;

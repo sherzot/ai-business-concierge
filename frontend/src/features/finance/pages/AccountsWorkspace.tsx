@@ -23,7 +23,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
     [next, setNext] = useState<string | null>(null),
     [selected, setSelected] = useState<FinanceAccount | null>(null),
     [history, setHistory] = useState<AccountHistory[]>([]),
-    [effects, setEffects] = useState<BalanceEffect[]>([]);
+    [effects, setEffects] = useState<BalanceEffect[]>([]),
+    [actorNames, setActorNames] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [uncertain, setUncertain] = useState<AccountMutation | null>(null),
@@ -45,6 +46,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
     setSelected(null);
     setHistory([]);
     setEffects([]);
+    setActorNames({});
     setBusy(false);
     setMessage("");
     setShowCreate(false);
@@ -67,6 +69,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
         setSelected(null);
         setHistory([]);
         setEffects([]);
+        setActorNames({});
         const e = error as ApiError;
         setMessage(
           !e.status
@@ -105,6 +108,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
     setSelected(detail?.account ?? null);
     setHistory(detail?.history ?? []);
     setEffects(detail?.effects ?? []);
+    setActorNames(detail?.actorNames ?? {});
     setMessage("");
   }
   const reload = () =>
@@ -168,6 +172,10 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
       await fetchData(signal, epoch, result.id);
     });
   }
+  const actorName = (id: string | undefined) =>
+    id && actorNames[id] ? actorNames[id] : tr("unknownActor");
+  const latestApprover = effects[effects.length - 1]?.approvedBy ??
+    selected?.initialBalance?.approvedBy;
   const version = () => ({ expectedVersion: selected!.version });
   const own = selected?.createdBy === userId;
   const draft = selected?.status === "draft";
@@ -285,6 +293,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                     setSelected(d.account);
                     setHistory(d.history);
                     setEffects(d.effects);
+                    setActorNames(d.actorNames);
                     setMessage("");
                   }
                 })}
@@ -373,7 +382,10 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
               <h3>{tr("originalBalance")}</h3>
               <strong>{selected.initialBalance.amount} UZS</strong>
               <p>{selected.initialBalance.cutoverDate}</p>
-              <p>{tr("approvedBy")}: {selected.initialBalance.approvedBy}</p>
+              <p>
+                {tr("approvedBy")}:{" "}
+                {actorName(selected.initialBalance.approvedBy)}
+              </p>
             </div>
           )}
           {selected.effectiveBalance && (
@@ -385,6 +397,10 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                   : selected.effectiveBalance.amount + " UZS"}
               </strong>
               <p>{selected.effectiveBalance.cutoverDate}</p>
+              <p>
+                {tr(effects.length ? "latestApprover" : "approvedBy")}:{" "}
+                {actorName(latestApprover)}
+              </p>
             </div>
           )}
           {selected.correction && (
@@ -394,6 +410,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                 {tr(selected.correction.status)} ·{" "}
                 {selected.correction.amount ?? tr("reversal")}
               </dd>
+              <dt>{tr("preparedBy")}</dt>
+              <dd>{actorName(selected.correction.createdBy)}</dd>
               <dt>{tr("sourceRef")}</dt>
               <dd>{selected.correction.sourceRef}</dd>
               <dt>{tr("reason")}</dt>
@@ -562,7 +580,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                     {e.reversedAmount ?? tr("missing")} ·{" "}
                     {tr("effectiveBalance")}: {e.amount ?? tr("reversed")} ·
                     {" "}
-                    {e.approvedBy} · {e.postedAt}
+                    {actorName(e.approvedBy)} · {e.postedAt}
                   </li>
                 ))}
               </ol>
@@ -571,7 +589,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
           <h3>{tr("history")}</h3>
           <ol>
             {history.map((h, i) => (
-              <li key={i}>{tr(h.action)} · {h.actorId} · {h.at}</li>
+              <li key={i}>{tr(h.action)} · {actorName(h.actorId)} · {h.at}</li>
             ))}
           </ol>
         </section>

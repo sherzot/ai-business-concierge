@@ -62,6 +62,7 @@ beforeEach(() => {
   }));
   vi.mocked(accountDetail).mockImplementation(async () => ({
     account: a,
+    actorNames: {},
     history: [],
     effects: [],
   }));
@@ -356,4 +357,51 @@ it("hides correction approval from its maker even with leader role", async () =>
     .toBeInTheDocument();
   expect(screen.getAllByText("financeAccounts.reversed").length)
     .toBeGreaterThan(0);
+});
+
+it("shows distinct original and latest approver names instead of UUIDs", async () => {
+  a.status = "active";
+  a.initialBalance = {
+    amount: "200000.00",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    approvedBy: maker,
+    postedAt: "2026-12-30T00:00:00Z",
+    policyVersion: "finance-accounts-v1",
+  };
+  a.effectiveBalance = {
+    amount: "245000.00",
+    currency: "UZS",
+    cutoverDate: "2026-01-01",
+    status: "posted",
+    effectId: id,
+  };
+  vi.mocked(accountDetail).mockResolvedValue({
+    account: a,
+    history: [{
+      action: "approve",
+      actorId: leader,
+      version: 2,
+      at: "2026-12-30T00:00:00Z",
+    }],
+    effects: [{
+      id,
+      kind: "correction",
+      amount: "245000.00",
+      reversedAmount: "200000.00",
+      preparedBy: maker,
+      approvedBy: leader,
+      version: 2,
+      postedAt: "2026-12-30T00:00:00Z",
+    }],
+    actorNames: { [maker]: "Original Checker", [leader]: "Current Checker" },
+  });
+  render(<AccountsWorkspace tenantId="a" userId={leader} role="leader" />);
+  await select();
+  expect(screen.getByText("financeAccounts.approvedBy: Original Checker"))
+    .toBeInTheDocument();
+  expect(screen.getByText("financeAccounts.latestApprover: Current Checker"))
+    .toBeInTheDocument();
+  expect(screen.queryByText(new RegExp(leader))).not.toBeInTheDocument();
+  expect(screen.queryByText(new RegExp(maker))).not.toBeInTheDocument();
 });

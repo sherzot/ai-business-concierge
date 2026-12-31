@@ -1,5 +1,16 @@
 # AI Business Concierge – Требования
 
+## 2026-12-31 JST — Имена утверждающих Finance — локально проверено
+
+Владелец самостоятельно подтвердил DEMO_2: active/version10; исходные200000.00 — Sevara DEMO, действующие245000.00 — Jasurbek Abdullayev. UUID вместо имени был дефектом интерфейса. Суммы, неизменяемая история и правила maker/checker/MFA сохраняются.
+
+Detail RPC добавляет actorNames только из full_name текущего tenant user_tenants для участников уже разрешённого detail счёта. Это текущее имя участника, не исторический снимок. Нет поиска в чужом tenant/Auth/HR; отсутствующее имя отображается как «Имя недоступно». UUID остаются в аудите; исходный/последний утверждающий, подготовивший, effects и история показывают имена. Private v1 command недоступен service_role напрямую; service-only wrapper сохраняет транзакционные блокировки и проверки сессии/срока.
+
+Проверено: frontend45 файлов/280 тестов; PGlite51/51; fresh49 миграций + pgTAP11 файлов/327 тестов; реальный local Auth/MFA/Edge/Chromium47/47; frontend typecheck0; build/security12/audit0 high-critical PASS. Защищённые schema/data backup сохранены локально; restore rehearsal не заявляется. Linked dry-run содержит только20261231124455_finance_actor_display_names.sql, seeds/roles[]. Production пока48 миграций/bright-api84; DB/UI release pending, Edge redeploy не требуется.
+
+Изменённые пути: frontend/src/app/accountsTranslations.ts; frontend/src/features/finance/{api/accountsApi.ts,pages/AccountsWorkspace.tsx,__tests__/accountsApi.test.ts,__tests__/AccountsWorkspace.test.tsx}; scripts/test-finance-accounts.mjs; supabase/{migrations/20261231124455_finance_actor_display_names.sql,tests/database/finance_actor_names.test.sql,tests/integration/finance_accounts.test.mjs}; DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE/FINANCE_A_ACCOUNTS_OPENING на4 языках. Доказательства /tmp/ai-concierge-finance-names/.15 файлов владельца сохранены. Далее CI → одна DB миграция → frontend CD → synthetic demo read-only smoke. R-026 partial; реальный пилот/профессиональный review и FX/transactions/ledger отдельно.
+
+
 ## 2026-12-28 — Утверждённые целевые требования (planned)
 
 AI-native Business OS и Digital Workplace для SMB с 50–200 сотрудниками. Ежедневная работа — в собственных role-based рабочих пространствах. Telegram: бот, канал, группа, webhook, API и connector полностью исключены из цели; функции заменят внутренние Messenger, Inbox, уведомления, AI Concierge, Tasks, Approvals, Docs и Reports. Другие согласованные data connectors возможны.

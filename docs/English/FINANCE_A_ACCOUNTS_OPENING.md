@@ -1,5 +1,16 @@
 # Finance A — accounts and opening balances
 
+## 2026-12-31 JST — Finance approver names — locally verified
+
+The owner independently approved DEMO_2: active/version10, original200000.00 approved by Sevara DEMO, effective245000.00 approved by Jasurbek Abdullayev. Raw UUID display was a UI defect. Financial values, immutable approval history and maker/checker/MFA rules remain unchanged.
+
+The detail RPC adds actorNames using only full_name from current-tenant user_tenants memberships for participants already present in this authorized account detail. Names represent current membership labels, not historical name snapshots. No other-tenant/Auth/HR-directory fallback; missing/deleted names show “Name unavailable”. UUIDs stay in audit; original/latest approvers, preparer, effects and history display names. The private v1 command is not directly executable by service_role; the service-only wrapper preserves transaction locks, session and expiry checks.
+
+Verified: frontend45 files/280 tests; PGlite51/51; fresh49 migrations + pgTAP11 files/327 tests; real local Auth/MFA/Edge/Chromium47/47; frontend typecheck0; build/security12/production audit0 high-critical PASS. Protected local schema/data backup exists; no restore rehearsal claimed. Linked dry-run includes only20261231124455_finance_actor_display_names.sql, seeds/roles[]. Production remains48 migrations/bright-api84; DB/UI release pending, no Edge redeploy needed.
+
+Changed paths: frontend/src/app/accountsTranslations.ts; frontend/src/features/finance/{api/accountsApi.ts,pages/AccountsWorkspace.tsx,__tests__/accountsApi.test.ts,__tests__/AccountsWorkspace.test.tsx}; scripts/test-finance-accounts.mjs; supabase/{migrations/20261231124455_finance_actor_display_names.sql,tests/database/finance_actor_names.test.sql,tests/integration/finance_accounts.test.mjs}; four-language DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE/FINANCE_A_ACCOUNTS_OPENING. Evidence /tmp/ai-concierge-finance-names/. Owner15 files preserved. Next CI → single DB migration → frontend CD → synthetic demo read-only smoke. R-026 remains partial; real pilot/professional review and FX/transactions/ledger separately scoped.
+
+
 ## 2026-12-31 JST — Browser Finance approval CORS hotfix deployed
 
 Owner failure fixed: [PR23](https://github.com/sherzot/ai-business-concierge/pull/23), source9c897860aad6d7b9331f00f20c393ed8a64d56ef → maincc6a76e8eeaca92516c33bc5c43a9f1bb198f7da. Backend deployed before frontend. Production CORS now permits Idempotency-Key while preserving three origins and all Auth/MFA/native tenant/independent-checker/idempotency/audit boundaries. No MFA reenrollment or expanded privileges.

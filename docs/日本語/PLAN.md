@@ -4,7 +4,7 @@
 
 ## P0 — 次の review
 
-- [ ] Owner が新しい MFA で DEMO_2 を承認し結果を確認。Real pilot/professional review、FX/transactions/ledger は別 scope。
+- [ ] 承認者名：CI、DB migration1件、frontend CD、demo read-only smoke。その後実pilot/professional review。
 
 - [ ] Owner が production LP・7ロールを review し feedback を次の acceptance にする。この release の push/deploy/smoke は完了。
 - [ ] G1 follow-up: 実 legacy owner mapping review、factor recovery/removal、broader browser regression、historical retention、共通 atomic human actor/outcome design。前回 JIT/MFA/ownership rollout は完了。

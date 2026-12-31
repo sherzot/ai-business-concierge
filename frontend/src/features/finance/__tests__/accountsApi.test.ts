@@ -167,3 +167,32 @@ it("rejects reversal represented as zero instead of null", async () => {
     "FINANCE_INVALID_RESPONSE",
   );
 });
+
+it("returns only names of participants in an authorized detail", async () => {
+  const a = model();
+  vi.mocked(apiRequest).mockResolvedValue(
+    wrap({
+      account: a,
+      history: [],
+      effects: [],
+      actorNames: { [actor]: "Prepared Person" },
+    }),
+  );
+  expect(
+    (await accountDetail("a", id, new AbortController().signal))
+      .actorNames[actor],
+  ).toBe("Prepared Person");
+});
+it("rejects unrelated identities and malformed actor labels", async () => {
+  for (
+    const actorNames of [{ [id]: "Unrelated person" }, {
+      [actor]: " ".repeat(4),
+    }, { [actor]: "a".repeat(201) }]
+  ) {
+    vi.mocked(apiRequest).mockResolvedValue(
+      wrap({ account: model(), history: [], effects: [], actorNames }),
+    );
+    await expect(accountDetail("a", id, new AbortController().signal)).rejects
+      .toThrow("FINANCE_INVALID_RESPONSE");
+  }
+});
