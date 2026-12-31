@@ -1,5 +1,18 @@
 # AI Business Concierge — 現在の状態
 
+## 2026-12-31 JST — Finance 承認 — CORS hotfix をローカル検証
+
+Owner は MFA 接続済みでも permission/unknown-outcome エラーを報告。Production OPTIONS は正しい origin だが Access-Control-Allow-Headers に Idempotency-Key なし。Browser が API/DB 到達前に POST を阻止。DEMO_2 は frozen/version9、submitted245000.00、owner receipts0/effects1。承認は未実行。MFA/owner 権限の拡張ではなく transport 設定不備。
+
+CORS を共有 businessCors に抽出し Idempotency-Key のみ追加。既存3 origin/methods/credentials/expiry と Auth/MFA/native tenant/maker-checker/audit/idempotency は維持、wildcard/bypass なし。UI は未確認 server response と権限エラーを区別し、同一 key の明示 retry/receipt と自動 mutation retry 禁止を維持。従来 browser テストは主に read。実 browser-origin correction-approve 回帰で不足を補う。
+
+Local Auth/MFA/Edge/PostgreSQL+Chromium46/46 PASS。並列 browser POST correction-approve は200/409、effect1件。No-MFA/self/cross-tenant/replay/reversal/redaction 維持。CORS3件は Auth/tenant/idempotency preflight、未知 origin 拒否、401 response を検証。Backend311/frontend277/types0/lint/fmt/build/security12/audit0 high-critical PASS。Production v83、rollout PENDING。Owner DEMO_2/MFA factor は未変更。
+
+Scope: no schema/grant/role/provider/secret/Telegram changes. Docker was initially stopped and prior /tmp workspace missing; reconstructed the same local project without reset/deleting volumes, preserved replaced bind directories privately and served only bright-api (server/telegram-bot disabled locally). Private diagnostics were minimized; local default-key CLI output removed from logs. Production data not mutated in this batch. Evidence: /tmp/ai-concierge-finance-cors-hotfix/{target,backend-full,backend-types,frontend,frontend-types,live-browser-mutation-final,fmt-check,lint,build,security,audit}.log. Existing owner untracked hashes in owner-files.json, secrets excluded. Files: .github/workflows/ci.yml; supabase/functions/server/{index.ts,services/cors{,.test}.ts}; supabase/tests/integration/finance_accounts.test.mjs; frontend/src/{app/accountsTranslations.ts,features/finance/{pages/AccountsWorkspace.tsx,__tests__/AccountsWorkspace.test.tsx}}; four-language docs/{DEVLOG,STATUS,PLAN,REQUIREMENTS,FINANCE_A_ACCOUNTS_OPENING,ARCHITECTURE}.md. ROADMAP/SPEC/policy unchanged.
+
+CI → backend hotfix → frontend → production browser preflight/401/pending 検証。その後 owner が新しい6桁 MFA コードを確認し DEMO_2 を一度承認。
+
+
 ## 2026-12-31 JST — デモと分かりやすい Finance を公開
 
 [PR22](https://github.com/sherzot/ai-business-concierge/pull/22)、source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900。Owner の visible demo/UI/push/deploy を完了。以前の rollout PENDING は本証拠で更新。既存 leader アカウントで更新し、会社メニュー “DEMO — Biznes namunalari” または Finance のデモボタンを選ぶ。別 demo login は不要。

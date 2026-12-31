@@ -1,5 +1,11 @@
 import type { Locale } from "./i18n";
 const rows: Record<string, [string, string, string, string]> = {
+  networkError: [
+    "Serverdan tasdiqlangan javob olinmadi. So‘rov holatini tekshiring; avtomatik qayta yuborilmaydi.",
+    "No verified server response. Check request status; it will not be retried automatically.",
+    "Нет подтверждённого ответа сервера. Проверьте статус запроса; автоматического повтора нет.",
+    "確認済みの応答がありません。要求状態を確認してください。自動再送しません。",
+  ],
   "demoAvailable": [
     "Har bir modulda 5 tadan namuna tayyor.",
     "Five samples per module are ready.",

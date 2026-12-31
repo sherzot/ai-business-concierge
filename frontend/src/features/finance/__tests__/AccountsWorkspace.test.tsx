@@ -226,6 +226,9 @@ describe("accounts workspace", () => {
       screen.getByRole("button", { name: "financeAccounts.submit" }),
     );
     await screen.findByText("financeAccounts.uncertain");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "financeAccounts.networkError",
+    );
     expect(mutateAccount).toHaveBeenCalledTimes(1);
     vi.mocked(mutateAccount).mockResolvedValue({ id, version: 2 });
     fireEvent.click(
