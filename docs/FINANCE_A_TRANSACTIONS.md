@@ -1,5 +1,10 @@
 # Finance A — kirim, chiqim va hisoblararo o‘tkazmalar
 
+## Production release / v0.4 — 2027-01-01 JST
+
+Owner GitHub push/production deploy/smoke ruxsati bajarildi. PR25 source3bdd931 → main85c60bf; production50 migrations/bright-api85/Netlify6b3673cd551d856c7a30b1bd ready, published2026-12-31T15:25:32.442Z. Production synthetic smoke41/41 + artifact15/15 PASS,4 til desktop/mobile va haqiqiy browser posting. CI backend323/frontend287/types0/PGlite45+51+75/build/security/audit PASS. Mavjud demo5+owner qo‘shgan hisob va real kompaniya ma’lumotlari saqlangan, yangi transactionlar ularga avtomatik seed qilinmagan;3 synthetic Auth/membership tozalangan,2 test tenant blocked, immutable audit saqlangan. Full professional real-pilot acceptance hali ochiq; FX/import/AR/AP/ledger alohida. [STATUS](STATUS.md)dagi eng yangi dalil oldingi lokal-only yozuvlarni supersede qiladi. FA-06-10 release tugagan, keyingi ish owner production UX review.
+
+
 ## Lokal implementation / v0.3
 
 TX-D01…08 owner-approved, lokal kod/test/docs bajarildi; productionga chiqarilmadi. Native4 finance rol; own draft edit/submit/withdraw; independent checker+fresh MFA; approval/posting bitta DB tranzaksiyasi. GET/POST /v1/finance/transactions, GET detail, POST edit/submit/withdraw/reject/approve/reverse, GET /v1/finance/transaction-requests/:key. Approvaldan keyin posted; alohida post job yo‘q. Reverse posted originaldan submitted bog‘langan taklif yaratadi, fresh-MFA independent checker tasdiqlaydi. Rejected reversalni yangi taklif bilan qayta tayyorlash mumkin. Manual sourceRef tenant ichida posted yozuvlar uchun case-sensitive unique; har posting yangi yagona source reference, split/import keyin. Accounting date bugungi Asia/Tashkent; actual movement shu sana deb tasdiqlanadi, alohida backdate field yo‘q. Category/counterparty reference labels; hali verified catalog yoki accrual recognition emas. Period private guard, close/reopen endpoint yo‘q.

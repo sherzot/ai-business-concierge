@@ -1,5 +1,10 @@
 # Finance A — 口座と開始残高の計画
 
+## FA-06 deployed / 2027-01-01 JST
+
+PR25 / migrations50 / bright-api85 / Netlify6b3673cd551d856c7a30b1bd; production smoke41+15 PASS. UZS transactions, paired transfer/full reversal and registerBalance are deployed. Posted transaction effects block opening correction/reversal even after transaction reversal; original opening remains immutable. Existing demo/real data preserved. [Transaction contract](../FINANCE_A_TRANSACTIONS.md). [STATUS](STATUS.md).
+
+
 ## 2026-12-31 JST — 承認者氏名をproductionへ反映
 
 [PR24](https://github.com/sherzot/ai-business-concierge/pull/24)：source3be76f43e100c6651e85cc6f922b24dc94045671 → main64fc7c12c50d6dfd0843537b3c5707a821e33d88。20261231124455のみ適用：production49、service wrappertrue/browserfalse/private core servicefalse。bright-api84変更なし。Netlify6b3652a66354052ecc6704a7 ready、published2026-12-31T13:04:08.342Z、32秒。許可済み口座参加者の現在tenant所属名のみ返し、不変UUID監査を保持。

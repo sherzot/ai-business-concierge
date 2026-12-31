@@ -1,5 +1,16 @@
 # AI Business Concierge — текущее состояние
 
+## 2027-01-01 JST — FA-06 — поступления, списания и переводы в production
+
+[PR25](https://github.com/sherzot/ai-business-concierge/pull/25): source3bdd931186b0953440a9152765386b8020da2829 → main85c60bf0a9f101a23f3d168d24f6d76eb9049e2c. Разрешённые push/deploy/smoke выполнены. Только20261231133601: production50, browser RPCfalse/service RPCtrue/direct service effect writefalse. bright-api85 ACTIVE, verify_jwt=false с verified Auth boundary; source SHA256f0d05e6136b78c5a994e13dee03ab3e90b9737e1e3e97c8468aaa1b320d81cf8. Netlify6b3673cd551d856c7a30b1bd ready, published2026-12-31T15:25:32.442Z,29s. Assets /assets/index-BCLrIWCF.js / /assets/index-cim_7erK.css.
+
+Production smoke41/41 PASS: отдельные synthetic tenants, реальные browser posting/replay3 видов, source/MFA/maker/employee/cross-tenant deny, transfer conservation, reversal race200/409, overdraft rollback, opening guard, имена;4 языка desktop/mobile/detail/runtime/overflow. Public/artifact15/15 PASS: health200/anonymous401/isolation/no secrets/JWT/new UI/API. Без операций от имени владельца/реальной компании и без банковских платежей.3 synthetic Auth/memberships удалены,2 smoke tenants blocked, immutable finance/audit/effects сохранены. Existing demo/real data сохранены; новые операции в visible demo автоматически не добавлялись.
+
+[PR CI52989773240](https://github.com/sherzot/ai-business-concierge/actions/runs/52989773240) и [main CI52990208696](https://github.com/sherzot/ai-business-concierge/actions/runs/52990208696) SUCCESS: backend323/frontend287/types0/PGlite45+51+75/deploy-env14/seed guards2/build/security/audit0 high-critical. Local101/fresh50/pgTAP361/scratch restore361 сохранены. Защищённые public/private backup и v84 source получены; production restore не заявляется. Circular FK/data-only и старый collation warning сохранены без изменения remote constraints/collation/roles. Первая Python archive ошибка вызвала отказ empty-source deploy без изменения active backend; затем exact Git archive успешно развёрнут, owner copies исключены.
+
+4-язычные DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE и canonical FA-06 обновлены. Source release43 пути,15 owner files hash-unchanged. Доказательства /tmp/ai-concierge-finance-tx-release/ logs/proofs/8 screenshots и protected backup. Provider/env/secrets/Telegram/dependencies без изменений. R-026 partial: UZS transactions deployed, FX/import/AR/AP/ledger позже. Далее owner review production Finance → Transactions; real-pilot professional/source/cutover/checker gate и next scope отдельно.
+
+
 ## 2026-12-31 JST — FA-06 — публикация разрешена, release pending
 
 Владелец явно разрешил GitHub push, production deploy и smoke для поступлений/списаний/переводов; local-only ограничение заменено для этого release. Preflight49 migrations/no transaction table/bright-api84; DEMO_2 active/version10 и6 demo accounts сохранены. Только20261231133601 → bright-api → Netlify Git CD. Smoke в отдельном synthetic tenant, без изменения реальных остатков и MFA владельца. CI/release pending, локальные доказательства сохранены. Далее CI/защищённый backup/deploy/smoke/4-language closeout.

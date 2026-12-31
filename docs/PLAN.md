@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-06: lokal UX/acceptance review; real-pilot professional/source/cutover/checker gate. Push/deploy uchun alohida ruxsat.
+- [ ] FA-06: owner production Operatsiyalar review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger alohida scope.
 
 - [ ] Owner yangilangan nomlarni review qiladi; real pilot/professional review va FX/ledger alohida scope.
 

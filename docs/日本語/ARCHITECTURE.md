@@ -1,5 +1,16 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-06 — 入金・出金・振替をproductionへ公開
+
+[PR25](https://github.com/sherzot/ai-business-concierge/pull/25)：source3bdd931186b0953440a9152765386b8020da2829 → main85c60bf0a9f101a23f3d168d24f6d76eb9049e2c。許可済push/deploy/smoke完了。20261231133601のみ適用：production50、browser RPCfalse/service RPCtrue/direct service effect writefalse。bright-api85 ACTIVE、verify_jwt=falseとverified Auth boundary維持。source SHA256f0d05e6136b78c5a994e13dee03ab3e90b9737e1e3e97c8468aaa1b320d81cf8。Netlify6b3673cd551d856c7a30b1bd ready、published2026-12-31T15:25:32.442Z、29秒。Assets /assets/index-BCLrIWCF.js / /assets/index-cim_7erK.css。
+
+Production smoke41/41 PASS：別synthetic tenants、3種類の実browser posting/replay、source/MFA/maker/employee/cross-tenant deny、transfer conservation、reversal race200/409、overdraft rollback、opening guard、氏名、4言語desktop/mobile/detail/runtime/overflow。Public/artifact15/15 PASS：health200/anonymous401/isolation/no secret-JWT/new UI-API。オーナー/実会社代理の金融操作や銀行送金なし。3 synthetic Auth/memberships削除、2 smoke tenants blocked、不変finance/audit/effects保持。既存demo/real data保持、visible demoへの新取引自動seedなし。
+
+[PR CI52989773240](https://github.com/sherzot/ai-business-concierge/actions/runs/52989773240)、[main CI52990208696](https://github.com/sherzot/ai-business-concierge/actions/runs/52990208696) SUCCESS：backend323/frontend287/types0/PGlite45+51+75/deploy-env14/seed guards2/build/security/audit0 high-critical。Local101/fresh50/pgTAP361/scratch restore361証跡維持。Public/private backupとv84 source保護保存、production restore未実施。Circular FK/data-onlyと既存collation warning保持、remote constraints/collation/roles変更なし。初回Python archive非互換でempty-source deploy拒否、active backend変更なし。その後exact Git archiveから成功、owner copies除外。
+
+4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTUREとcanonical FA-06更新。Source release43paths、owner15files hash変更なし。証跡/tmp/ai-concierge-finance-tx-release/ logs/proofs/8 screenshots、protected backup。Provider/env/secret/Telegram/dependency変更なし。R-026 partial、UZS transactions deployed、FX/import/AR/AP/ledger後続。次owner production Finance → Transactions review、real-pilot professional/source/cutover/checker gateとnext scopeは別。
+
+
 ## FA-06 — local transaction boundary / 2026-12-31
 
 Local private transaction/effect/receipt/event/version/locked-period tables; service-only RPC behind bright-api verified native actor/tenant. Shared IAM/tenant finance locks cover opening and posting. Paired transfer effects, immutable posted records/audit, opening-adjustment guard, independent fresh-MFA checker, unique source reference, today-only/period/no-overdraft checks. Browser business access via API only;4 native finance roles; no platform/JIT write. No bank execution or ERP ledger. [Canonical contract](../FINANCE_A_TRANSACTIONS.md).
