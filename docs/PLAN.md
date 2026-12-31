@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] Owner production Hisoblar → freeze → correction/reversal → mustaqil MFA review oqimini ko‘rib chiqadi. Keyin haqiqiy pilot sana, dalil, checker shaxsi va professional acceptance. FX opening/transactions/import/ledger/payroll/full Auth+Storage DR alohida scope.
+- [ ] Owner sahifani yangilaydi, kompaniya menyusidan “DEMO — Biznes namunalari”ni yoki Moliya’dagi demo tugmasini ochadi. Keyingi scope: real pilot acceptance; FX/transactions/ledger alohida.
 
 - [ ] Owner production LP va7 rol ekranlarini review qiladi; feedbackni keyingi aniq acceptancega aylantirish. Ushbu release push/deploy/smoke yakunlangan.
 - [ ] G1 follow-up: haqiqiy legacy owner mappingini owner bilan review, factor recovery/removal, kengroq browser regression, historical retention va umumiy atomic human actor/outcome design. Oldingi JIT/MFA/ownership rollout tugallangan.

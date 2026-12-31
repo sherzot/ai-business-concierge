@@ -11,9 +11,15 @@ import { FinancePage } from "../pages/FinancePage";
 import { estimateFinance } from "../api/financeApi";
 const auth = vi.hoisted(() => ({
   currentTenant: { id: "a", role: "leader" },
+  profile: { tenants: [] as { id: string; role: string; name: string }[] },
+  setCurrentTenant: vi.fn(),
   session: { access_token: "token-a", user: { id: "u" } },
   canAccess: (p: string) => p === "finance",
 }));
+vi.mock(
+  "../pages/AccountsWorkspace",
+  () => ({ AccountsWorkspace: () => <p>Accounts workspace</p> }),
+);
 vi.mock("../../auth/context/AuthContext", () => ({
   useAuthContext: () => auth,
 }));
@@ -40,12 +46,16 @@ const model = () => ({
 });
 beforeEach(() => {
   vi.resetAllMocks();
+  auth.profile.tenants = [];
   auth.currentTenant = { id: "a", role: "leader" };
   auth.session.access_token = "token-a";
   auth.canAccess = (p) => p === "finance";
   vi.mocked(estimateFinance).mockResolvedValue(model());
 });
 function submit() {
+  if (!screen.queryByLabelText("finance.amount")) {
+    fireEvent.click(screen.getByRole("button", { name: "finance.intro" }));
+  }
   fireEvent.change(screen.getByLabelText("finance.amount"), {
     target: { value: "100" },
   });
@@ -154,8 +164,26 @@ describe("Finance estimator workspace", () => {
     render(<FinancePage />);
     submit();
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("finance.error"),
+      expect(screen.getByRole("alert")).toHaveTextContent("finance.error")
     );
     expect(screen.queryByTestId("finance-result")).toBeNull();
   });
+});
+
+it("opens accounts first, keeping the estimator secondary", () => {
+  render(<FinancePage />);
+  expect(screen.getByText("Accounts workspace")).toBeInTheDocument();
+  expect(screen.queryByLabelText("finance.amount")).toBeNull();
+});
+
+it("opens only an assigned demo company through the normal tenant switch", () => {
+  const demo = { id: "demo-business-visible-v1", name: "DEMO", role: "leader" };
+  auth.profile.tenants = [demo];
+  render(<FinancePage />);
+  fireEvent.click(screen.getByRole("button", { name: "finance.intro" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "financeAccounts.openDemo" }),
+  );
+  expect(auth.setCurrentTenant).toHaveBeenCalledWith(demo);
+  expect(screen.getByText("Accounts workspace")).toBeInTheDocument();
 });

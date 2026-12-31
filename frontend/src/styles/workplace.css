@@ -1274,3 +1274,45 @@
 .finance-account-form label { display:grid; gap:.35rem; flex:1 1 180px; min-width:0; }
 .finance-account-form input,.finance-account-form select,.finance-account-form textarea { border:1px solid var(--border); background:var(--background); color:var(--foreground); padding:.6rem; width:100%; min-width:0; }
 .finance-opening-evidence dd { overflow-wrap:anywhere; }
+
+/* Finance: compact workbench, explicit state and action hierarchy. */
+.finance-page {max-width:1200px;margin-inline:auto;}
+.finance-page > nav {display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.finance-page > nav .security-button {border:0;border-bottom:2px solid transparent;background:transparent;padding:12px 16px;font-size:14px;color:var(--muted-foreground);}
+.finance-page > nav .security-button[aria-pressed=true] {border-bottom-color:var(--primary);color:var(--foreground);font-weight:600;}
+.finance-page .finance-workspace {max-width:none;margin:0;}
+.finance-page .finance-workspace header {padding-bottom:16px;border:0;}
+.finance-page .finance-workspace h1 {font-size:28px;letter-spacing:-.025em;margin:0 0 6px;line-height:1.25;}
+.finance-page .finance-workspace header > p {font-size:14px;line-height:1.5;margin:0;}
+.finance-page .security-button {border-radius:7px;font-size:14px;}
+.finance-page .finance-workspace form {padding-block:16px;}
+.finance-page .finance-overview {display:flex;flex-wrap:wrap;gap:24px;padding:18px 0;margin-bottom:18px;border-block:1px solid var(--border);}
+.finance-overview > div {display:grid;gap:4px;min-width:110px;}
+.finance-overview span,.finance-list-heading {font-size:12px;color:var(--muted-foreground);}
+.finance-overview strong {font-size:24px;line-height:1.2;font-weight:600;}
+.finance-page .finance-account-list {display:block;margin:0 0 20px;}
+.finance-page .finance-account-list li {border-bottom:1px solid var(--border);}
+.finance-list-heading,.finance-page .finance-account-card {display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(130px,1fr) minmax(130px,.9fr) minmax(180px,1.4fr);gap:16px;align-items:center;padding:14px 12px;}
+.finance-list-heading {margin-top:20px;background:var(--secondary);}
+.finance-page .finance-account-card {border:0;background:transparent;transition:background .15s;}
+.finance-page .finance-account-card:hover,.finance-page .finance-account-card[aria-pressed=true] {background:var(--secondary);}
+.finance-account-card:focus-visible {outline:2px solid var(--primary);outline-offset:-2px;}
+.finance-account-identity,.finance-account-amount {display:grid;gap:4px;font-size:14px;}
+.finance-account-card small {font-size:12px;color:var(--muted-foreground);}
+.finance-account-amount strong {font-variant-numeric:tabular-nums;}
+.finance-status {display:inline-flex;width:fit-content;max-width:100%;font-size:12px;line-height:1.4;padding:5px 9px;border-radius:6px;background:var(--secondary);color:var(--foreground);}
+.finance-status-waiting {background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);}
+.finance-status-active {border:1px solid var(--border);}
+.finance-account-next {font-size:12px;line-height:1.5;color:var(--muted-foreground);}
+.finance-approval-steps {display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:12px;}
+.finance-approval-steps li {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground);}
+.finance-approval-steps li > span {display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--border);border-radius:50%;}
+.finance-approval-steps li[data-complete=true] {color:var(--primary);}
+.finance-next-step {padding:12px;background:var(--secondary);font-size:14px;border-radius:8px;}
+.finance-next-step p {margin:4px 0 0;}
+.finance-empty {padding:30px 0;max-width:520px;font-size:14px;}
+.finance-empty h2 {font-size:18px;margin-bottom:8px;}
+.finance-demo-invite,.business-demo-banner {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;background:color-mix(in srgb,var(--primary) 8%,var(--background));font-size:13px;border-bottom:1px solid var(--border);}
+.finance-demo-invite {margin-bottom:16px;border-radius:8px;border:1px solid var(--border);}
+@media(max-width:900px) {.finance-list-heading {display:none;}.finance-page .finance-account-card {grid-template-columns:1fr 1fr;gap:10px;padding:16px 8px;}.finance-account-next {grid-column:1/-1;}.finance-page .finance-workspace h1 {font-size:24px;}}
+@media(prefers-reduced-motion:reduce) {.finance-page .finance-account-card {transition:none;}}

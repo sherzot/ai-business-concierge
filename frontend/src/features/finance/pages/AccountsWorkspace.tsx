@@ -11,12 +11,13 @@ import {
   listAccounts,
   mutateAccount,
 } from "../api/accountsApi";
+import { accountStage, displayAmount } from "../presentation";
 import { financeCurrencies } from "../api/financeApi";
 import type { ApiError } from "../../../shared/lib/apiClient";
 
 type Props = { tenantId: string; userId: string; role: string };
 export function AccountsWorkspace({ tenantId, userId, role }: Props) {
-  const { translate: t } = useI18n();
+  const { translate: t, locale } = useI18n();
   const tr = (k: string) => t("financeAccounts." + k);
   const [items, setItems] = useState<FinanceAccount[]>([]),
     [next, setNext] = useState<string | null>(null),
@@ -175,11 +176,28 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
       aria-label={tr("title")}
     >
       <header>
-        <p className="workdesk-eyebrow">FINANCE A / ACCOUNTS</p>
         <h1>{tr("title")}</h1>
         <p>{tr("intro")}</p>
       </header>
-      <p className="text-sm text-muted-foreground">{tr("localNotice")}</p>
+      <div className="finance-overview" aria-label={tr("overview")}>
+        {[
+          ["shownAccounts", items.length],
+          [
+            "waiting",
+            items.filter((a) => accountStage(a) === "waiting").length,
+          ],
+          ["active", items.filter((a) => a.status === "active").length],
+          [
+            "reversedShort",
+            items.filter((a) => accountStage(a) === "reversedShort").length,
+          ],
+        ].map(([label, n]) => (
+          <div key={label}>
+            <span>{tr(String(label))}</span>
+            <strong>{busy || message ? "—" : n}</strong>
+          </div>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-3">
         <button
           className="security-button"
@@ -236,13 +254,27 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
           submit={(p) => change("create", p)}
         />
       )}
-      {!busy && items.length === 0 && !message && <p>{tr("empty")}</p>}
+      {!busy && items.length === 0 && !message && (
+        <div className="finance-empty">
+          <h2>{tr("empty")}</h2>
+          <p>{tr("emptyHelp")}</p>
+        </div>
+      )}
+      {items.length > 0 && (
+        <div className="finance-list-heading" aria-hidden="true">
+          <span>{tr("account")}</span>
+          <span>{tr("amount")}</span>
+          <span>{tr("status")}</span>
+          <span>{tr("nextStep")}</span>
+        </div>
+      )}
       <ul className="finance-account-list">
         {items.map((a) => (
           <li key={a.id}>
             <button
               disabled={busy || !!uncertain}
               className="finance-account-card"
+              aria-pressed={selected?.id === a.id}
               data-testid={`finance-account-${a.id}`}
               onClick={() =>
                 void run(async (signal, epoch) => {
@@ -255,14 +287,34 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
                   }
                 })}
             >
-              <strong>{a.name}</strong>
-              <span>{a.code} · {a.currency} · {tr(a.status)}</span>
-              <span>
-                {a.effectiveBalance
-                  ? a.effectiveBalance.status === "reversed"
-                    ? tr("reversed")
-                    : `${a.effectiveBalance.amount} ${a.currency} · ${a.effectiveBalance.cutoverDate}`
-                  : tr("missing")}
+              <span className="finance-account-identity">
+                <strong>{a.name}</strong>
+                <small>{tr(a.kind)} · {a.code}</small>
+              </span>
+              <span className="finance-account-amount">
+                <strong>
+                  {a.effectiveBalance?.status === "reversed"
+                    ? tr("reversedShort")
+                    : a.effectiveBalance?.amount || a.opening?.amount
+                    ? displayAmount(
+                      a.effectiveBalance?.amount ?? a.opening?.amount ?? null,
+                      locale,
+                    )
+                    : tr("missing")}
+                </strong>
+                <small>
+                  {a.currency} ·{" "}
+                  {a.initialBalance ? tr("effectiveBalance") : tr("proposal")}
+                </small>
+              </span>
+              <span
+                className={"finance-status finance-status-" + accountStage(a)}
+              >
+                {tr(accountStage(a))}
+              </span>
+              <span className="finance-account-next">
+                {tr("next-" + accountStage(a))}
+                <span aria-hidden="true">→</span>
               </span>
             </button>
           </li>
@@ -284,7 +336,36 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
             {selected.sourceAccountRef}
             {selected.bankLast4 ? " · •••• " + selected.bankLast4 : ""}
           </p>
-          <p>{tr(selected.status)}</p>
+          <p
+            className={"finance-status finance-status-" +
+              accountStage(selected)}
+          >
+            {tr(accountStage(selected))}
+          </p>
+          <div className="finance-next-step">
+            <strong>{tr("nextStep")}</strong>
+            <p>{tr("next-" + accountStage(selected))}</p>
+          </div>
+          <ol
+            className="finance-approval-steps"
+            aria-label={tr("approvalSteps")}
+          >
+            {["stepCreated", "stepPrepared", "stepSubmitted", "stepApproved"]
+              .map((label, i) => {
+                const complete = i === 0 || (i === 1 && !!selected.opening) ||
+                  (i === 2 &&
+                    ["submitted", "posted"].includes(
+                      selected.opening?.status ?? "",
+                    )) ||
+                  (i === 3 && !!selected.initialBalance);
+                return (
+                  <li key={label} data-complete={complete}>
+                    <span aria-hidden="true">{complete ? "✓" : i + 1}</span>
+                    {tr(label)}
+                  </li>
+                );
+              })}
+          </ol>
           {selected.initialBalance && (
             <div className="finance-result">
               <h3>{tr("originalBalance")}</h3>
@@ -309,7 +390,7 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
               <dt>{tr(selected.correction.kind)}</dt>
               <dd>
                 {tr(selected.correction.status)} ·{" "}
-                {selected.correction.amount ?? tr("reversed")}
+                {selected.correction.amount ?? tr("reversal")}
               </dd>
               <dt>{tr("sourceRef")}</dt>
               <dd>{selected.correction.sourceRef}</dd>
@@ -493,8 +574,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
           </ol>
         </section>
       )}
-      {checker && (
-        <details>
+      {checker && selected && (
+        <details className="finance-mfa">
           <summary>{tr("mfa")}</summary>
           <MfaPanel />
         </details>
