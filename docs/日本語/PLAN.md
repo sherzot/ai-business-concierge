@@ -4,6 +4,8 @@
 
 ## P0 — 次の review
 
+- [ ] FA-07：local AR/AP UXとprofessional/source/cutover/checkerをreview。公開は別途許可。
+
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.
 
 - [ ] オーナーが氏名表示をreview。実pilot/professional review、FX/ledgerは別scope。

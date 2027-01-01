@@ -154,6 +154,7 @@ async function mfa(u) {
     },
   });
   assert.equal(verify.status, 200, "real TOTP verify");
+  u.session = verify.data;
   u.token = verify.data.access_token;
   u.refresh = verify.data.refresh_token;
 }
@@ -828,7 +829,452 @@ try {
       names[leader.id] === "Synthetic Finance leader",
     "live transaction names tenant scoped",
   );
-  if (process.argv[3]) {
+  step = "ARAP allocation register";
+  const arapPath = "/finance/arap/proposals";
+  const arapMake = async (kind, d, approve = true) => {
+    const r = await post(arapPath, maker, { kind, data: d });
+    assert.equal(r.status, 200, "ARAP " + kind + " create");
+    const aid = data(r).id;
+    assert.equal(
+      (await post(arapPath + "/" + aid + "/submit", maker, {
+        expectedVersion: 1,
+      })).status,
+      200,
+    );
+    if (approve) {
+      assert.equal(
+        (await post(arapPath + "/" + aid + "/approve", leader, {
+          expectedVersion: 2,
+          sourceVerified: true,
+        })).status,
+        200,
+        "ARAP " + kind + " approve",
+      );
+    }
+    return aid;
+  };
+  const party = await arapMake("party", {
+    name: "Synthetic ARAP party",
+    partyType: "both",
+    reference: "AP-PARTY",
+    sourceRef: "AP-PARTY-DOC",
+  });
+  const invData = (side, amount, reference) => ({
+    side,
+    partyId: party,
+    reference,
+    documentDate: today,
+    dueDate: today,
+    amount,
+    sourceRef: reference,
+    description: "Synthetic service",
+  });
+  const arInvoice = await arapMake(
+      "invoice",
+      invData("ar", "150000", "AP-AR-1"),
+    ),
+    apInvoice = await arapMake("invoice", invData("ap", "50000", "AP-AP-1"));
+  check(
+    balance(txAccounts[0]) === "20000.00",
+    "AR/AP approvals do not post cash",
+  );
+  const arBinding = await arapMake("binding", {
+    paymentId: txIds[0],
+    partyId: party,
+    previousBindingId: "",
+    classification: "trade_receipt",
+    sourceRef: "AP-BIND-AR",
+    reason: "Identity and trade purpose verified",
+  });
+  const apBinding = await arapMake("binding", {
+    paymentId: txIds[1],
+    partyId: party,
+    previousBindingId: "",
+    classification: "trade_payment",
+    sourceRef: "AP-BIND-AP",
+    reason: "Identity and trade purpose verified",
+  });
+  const arLink = await arapMake("allocation", {
+    invoiceId: arInvoice,
+    paymentId: txIds[0],
+    bindingId: arBinding,
+    amount: "60000",
+    sourceRef: "AP-LINK-AR",
+  }, false);
+  check(
+    (await post(arapPath + "/" + arLink + "/approve", maker, {
+      expectedVersion: 2,
+      sourceVerified: true,
+    })).status === 403,
+    "ARAP maker cannot approve",
+  );
+  check(
+    (await browserPost(arapPath + "/" + arLink + "/approve", leader, {
+      expectedVersion: 2,
+      sourceVerified: true,
+    })).status === 200,
+    "actual browser independently approves allocation with MFA",
+  );
+  await arapMake("allocation", {
+    invoiceId: apInvoice,
+    paymentId: txIds[1],
+    bindingId: apBinding,
+    amount: "30000",
+    sourceRef: "AP-LINK-AP",
+  });
+  const arOpen = () =>
+    sql(
+      `select private.finance_obligation_view(${
+        lit(arInvoice)
+      }::uuid,private.finance_arap_day())->>'open'`,
+    );
+  check(arOpen() === "90000.00", "live partial AR leaves90000");
+  check(
+    sql(
+      `select private.finance_obligation_view(${
+        lit(apInvoice)
+      }::uuid,private.finance_arap_day())->>'open'`,
+    ) === "20000.00",
+    "live partial AP leaves20000",
+  );
+  check(
+    balance(txAccounts[0]) === "20000.00",
+    "allocation approval never double-posts cash",
+  );
+  const guarded = await post(
+    `/finance/transactions/${txIds[0]}/reverse`,
+    maker,
+    {
+      expectedVersion: 3,
+      sourceRef: "AP-GUARD",
+      reason: "Synthetic active allocation",
+    },
+  );
+  check(
+    guarded.status === 409 &&
+      guarded.data.error.code === "FINANCE_ACTIVE_ALLOCATIONS",
+    "live active allocation blocks cash reversal",
+  );
+  check(
+    sql(
+      `select count(*) from private.finance_transactions where original_id=${
+        lit(txIds[0])
+      }::uuid`,
+    ) === "0",
+    "guard rolls reversal proposal back",
+  );
+  await arapMake("unlink", {
+    allocationId: arLink,
+    sourceRef: "AP-UNLINK",
+    reason: "Synthetic wrong match",
+  });
+  check(
+    arOpen() === "150000.00" && balance(txAccounts[0]) === "20000.00",
+    "unlink reopens AR without refunding cash",
+  );
+  const permitted = await post(
+    `/finance/transactions/${txIds[0]}/reverse`,
+    maker,
+    { expectedVersion: 3, sourceRef: "AP-REVERSE-PROPOSE", reason: "Unlinked" },
+  );
+  assert.equal(permitted.status, 200);
+  await post(`/finance/transactions/${data(permitted).id}/withdraw`, maker, {
+    expectedVersion: 1,
+  });
+  check(
+    permitted.status === 200,
+    "unlinked cash may request separate reversal",
+  );
+  const raceInvoices = [];
+  for (let n = 0; n < 2; n++) {
+    raceInvoices.push(
+      await arapMake("invoice", invData("ar", "80000", "AP-RACE-" + n)),
+    );
+  }
+  const raceLinks = [];
+  for (let n = 0; n < 2; n++) {
+    raceLinks.push(
+      await arapMake("allocation", {
+        invoiceId: raceInvoices[n],
+        paymentId: txIds[0],
+        bindingId: arBinding,
+        amount: "80000",
+        sourceRef: "AP-RACE-LINK-" + n,
+      }, false),
+    );
+  }
+  const linked = await Promise.all(
+    raceLinks.map((aid, n) =>
+      post(arapPath + "/" + aid + "/approve", n ? company : leader, {
+        expectedVersion: 2,
+        sourceVerified: true,
+      })
+    ),
+  );
+  check(
+    linked.map((x) => x.status).sort().join(",") === "200,409",
+    "parallel allocations cannot overuse one payment",
+  );
+  check(
+    sql(
+      `select private.finance_allocated(null,${
+        lit(txIds[0])
+      }::uuid,private.finance_arap_day())::text`,
+    ) === "80000.00",
+    "exactly one allocation effect wins",
+  );
+  for (
+    const u of users.filter((x) =>
+      !["leader", "company_admin", "accounting", "accountant"].includes(x.role)
+    )
+  ) {
+    check(
+      (await get("/finance/arap/parties", u)).status === 403,
+      "ARAP denies " + u.role,
+    );
+  }
+  check(
+    (await get(arapPath + "/" + arInvoice, users[users.length - 1], tb))
+      .status !== 200,
+    "foreign ARAP detail denied",
+  );
+  const d = data(await get(arapPath + "/" + arInvoice, maker));
+  check(
+    d.actorNames[maker.id] === "Synthetic Finance accounting" &&
+      d.actorNames[leader.id] === "Synthetic Finance leader",
+    "ARAP actor names tenant scoped",
+  );
+  const cashRace = await post("/finance/transactions", maker, {
+    kind: "income",
+    accountId: txAccounts[1],
+    amount: "1000",
+    accountingDate: today,
+    sourceRef: "AP-CASH-RACE",
+    category: "trade_receipt",
+    counterparty: "Synthetic ARAP party",
+  });
+  assert.equal(cashRace.status, 200);
+  const cashRaceId = data(cashRace).id;
+  await post(`/finance/transactions/${cashRaceId}/submit`, maker, {
+    expectedVersion: 1,
+  });
+  assert.equal(
+    (await post(`/finance/transactions/${cashRaceId}/approve`, leader, {
+      expectedVersion: 2,
+      sourceVerified: true,
+    })).status,
+    200,
+  );
+  const raceBind = await arapMake("binding", {
+    paymentId: cashRaceId,
+    partyId: party,
+    previousBindingId: "",
+    classification: "trade_receipt",
+    sourceRef: "AP-CASH-RACE-BIND",
+    reason: "Trade evidence verified",
+  });
+  const raceInvoice = await arapMake(
+    "invoice",
+    invData("ar", "1000", "AP-CASH-RACE-INV"),
+  );
+  const raceAllocation = await arapMake("allocation", {
+    invoiceId: raceInvoice,
+    paymentId: cashRaceId,
+    bindingId: raceBind,
+    amount: "1000",
+    sourceRef: "AP-CASH-RACE-LINK",
+  }, false);
+  const reversalProposal = await post(
+    `/finance/transactions/${cashRaceId}/reverse`,
+    maker,
+    {
+      expectedVersion: 3,
+      sourceRef: "AP-CASH-RACE-REV",
+      reason: "Synthetic wrong cash",
+    },
+  );
+  assert.equal(reversalProposal.status, 200);
+  const reversalId = data(reversalProposal).id;
+  const cashLinkRace = await Promise.all([
+    post(arapPath + "/" + raceAllocation + "/approve", leader, {
+      expectedVersion: 2,
+      sourceVerified: true,
+    }),
+    post(`/finance/transactions/${reversalId}/approve`, company, {
+      expectedVersion: 1,
+      sourceVerified: true,
+    }),
+  ]);
+  check(
+    cashLinkRace.map((r) => r.status).sort().join(",") === "200,409",
+    "cash reversal vs allocation approval share one lock boundary",
+  );
+  const raceState = JSON.parse(
+    sql(
+      `select json_build_object('linked',(select count(*) from private.finance_allocations where id=${
+        lit(raceAllocation)
+      }::uuid),'reversed',(select count(*) from private.finance_transactions where id=${
+        lit(reversalId)
+      }::uuid and status='posted'))`,
+    ),
+  );
+  check(
+    Number(raceState.linked) + Number(raceState.reversed) === 1,
+    "no approved debt allocation points to reversed cash",
+  );
+  check(
+    balance(txAccounts[1]) === (raceState.reversed ? "0.00" : "1000.00"),
+    "cash/allocation race preserves exact register balance",
+  );
+
+  if (process.argv[3] && !process.env.FINANCE_ARAP_RACE_ONLY) {
+    const { chromium } = await import(process.argv[3]);
+    if (!browser) {
+      browser = await chromium.launch({
+        headless: true,
+        executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+      });
+    }
+    const enter = async (p, locale, mobile) => {
+      await p.goto("http://localhost:5173/app", { waitUntil: "networkidle" });
+      if (mobile && !(await p.locator("aside.translate-x-0").count())) {
+        await p.locator("header button").first().click();
+      }
+      await p.getByRole("button", {
+        name:
+          { uz: "Moliya", en: "Finance", ru: "Финансы", ja: "財務" }[locale],
+        exact: true,
+      }).first().click();
+      if (mobile && await p.locator("aside.translate-x-0").count()) {
+        await p.locator("div.fixed.inset-0").last().click({
+          position: { x: 350, y: 400 },
+        });
+      }
+      await p.getByRole("button", {
+        name: {
+          uz: "Qarzlar va to‘lovlar",
+          en: "Receivables and payables",
+          ru: "Долги и платежи",
+          ja: "売掛・買掛と支払",
+        }[locale],
+        exact: true,
+      }).click();
+    };
+    for (const locale of ["uz", "en", "ru", "ja"]) {
+      for (const mobile of [false, true]) {
+        const ctx = await browser.newContext({
+            viewport: mobile
+              ? { width: 390, height: 844 }
+              : { width: 1440, height: 1000 },
+          }),
+          p = await ctx.newPage(),
+          errors = [];
+        p.on("pageerror", (e) => errors.push(e.message));
+        debugPage = p;
+        await ctx.addInitScript(({ session, locale }) => {
+          localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+          localStorage.setItem("abc_locale", locale);
+          localStorage.setItem("abc_tour_completed", "true");
+        }, { session: maker.session, locale });
+        await enter(p, locale, mobile);
+        await p.getByText("AP-AR-1 · Synthetic ARAP party", { exact: true })
+          .waitFor();
+        check(
+          (await p.locator(".finance-arap").innerText()).includes("150"),
+          locale + " " + mobile + " AR overview visible",
+        );
+        await p.getByRole("button", {
+          name: {
+            uz: "Takliflar va tasdiqlar",
+            en: "Proposals and approvals",
+            ru: "Заявки и одобрения",
+            ja: "申請・承認",
+          }[locale],
+          exact: true,
+        }).click();
+        await p.getByRole("button", { name: /AP-AR-1/ }).click();
+        await p.getByText("Synthetic Finance leader", { exact: true }).first()
+          .waitFor();
+        const text = await p.locator(".finance-arap").innerText();
+        check(
+          text.includes("Synthetic Finance accounting") &&
+            !/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+              .test(text) &&
+            errors.length === 0,
+          locale + " " + mobile + " ARAP names/runtime clean",
+        );
+        check(
+          await p.evaluate(() =>
+            document.documentElement.scrollWidth <= innerWidth + 1
+          ),
+          locale + " " + mobile + " ARAP no overflow",
+        );
+        await p.locator(".finance-account-detail").scrollIntoViewIfNeeded();
+        if (evidence) {
+          await p.screenshot({
+            path: evidence +
+              `/arap-${locale}-${mobile ? "mobile" : "desktop"}.png`,
+            fullPage: true,
+          });
+        }
+        if (locale === "en" && !mobile) {
+          await p.getByRole("button", { name: "Counterparties", exact: true })
+            .click();
+          await p.getByRole("button", { name: "New counterparty", exact: true })
+            .click();
+          await p.getByLabel("Counterparty name", { exact: true }).fill(
+            "UI-created synthetic party",
+          );
+          await p.getByLabel("Party type", { exact: true }).selectOption(
+            "both",
+          );
+          await p.getByLabel("Document / counterparty reference", {
+            exact: true,
+          }).fill("UI-PARTY");
+          await p.getByLabel("Evidence reference", { exact: true }).fill(
+            "UI-PARTY-EVIDENCE",
+          );
+          await p.getByRole("button", { name: "Save draft", exact: true })
+            .click();
+          await p.getByRole("button", {
+            name: "Submit for approval",
+            exact: true,
+          }).click();
+          await p.getByRole("heading", { name: /Awaiting approval/ }).waitFor();
+          check(true, "real browser creates and submits ARAP party proposal");
+        }
+        await ctx.close();
+      }
+    }
+    const ctx = await browser.newContext({
+        viewport: { width: 1440, height: 1000 },
+      }),
+      p = await ctx.newPage();
+    await ctx.addInitScript(({ session }) => {
+      localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+      localStorage.setItem("abc_locale", "en");
+      localStorage.setItem("abc_tour_completed", "true");
+    }, { session: leader.session });
+    await enter(p, "en", false);
+    await p.getByRole("button", {
+      name: "Proposals and approvals",
+      exact: true,
+    }).click();
+    await p.getByRole("button", { name: /UI-PARTY/ }).click();
+    await p.getByRole("checkbox").check();
+    await p.getByRole("button", { name: "Approve", exact: true }).click();
+    await p.getByRole("heading", { name: /Create counterparty.*Approved/ })
+      .waitFor();
+    check(
+      data(await get("/finance/arap/parties", maker)).items.some((x) =>
+        x.reference === "UI-PARTY" && x.active
+      ),
+      "real independent checker browser approval persists party",
+    );
+    await ctx.close();
+  }
+
+  if (process.argv[3] && !process.env.FINANCE_ARAP_RACE_ONLY) {
     const { chromium } = await import(process.argv[3]);
     if (!browser) {
       browser = await chromium.launch({

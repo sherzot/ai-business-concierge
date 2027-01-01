@@ -1,5 +1,11 @@
 import type { Locale } from "./i18n";
 const rows: Record<string, [string, string, string, string]> = {
+  activeAllocations: [
+    "To‘lov qarzlarga bog‘langan. Avval bog‘lanishlarni alohida tasdiq bilan bekor qiling.",
+    "Payment has active debt allocations. Approve unlinking them before reversing the cash transaction.",
+    "Платёж связан с долгами. Сначала подтвердите отмену связей.",
+    "支払は債務に紐付いています。先に紐付け取消を承認してください。",
+  ],
   post: ["Registrga yozildi", "Posted", "Проведено", "計上済"],
   posted: ["Registrga yozilgan", "Posted", "Проведено", "計上済"],
   mfaHelp: [
