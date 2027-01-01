@@ -100,6 +100,7 @@ export function financeTransactionRoutes(db: SupabaseClient) {
       });
       if (error) {
         const codes: Record<string, number> = {
+          FINANCE_ACTIVE_ALLOCATIONS: 409,
           FINANCE_INSUFFICIENT_FUNDS: 409,
           FINANCE_DATE_LOCKED: 409,
           FINANCE_ACCOUNT_BLOCKED: 409,

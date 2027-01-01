@@ -4,6 +4,8 @@
 
 ## P0 — следующий review
 
+- [ ] FA-07: проверить локальный AR/AP UX и professional/source/cutover/checker; публикация только по отдельному разрешению.
+
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.
 
 - [ ] Владелец проверяет отображение имён; реальный пилот/professional review и FX/ledger отдельно.

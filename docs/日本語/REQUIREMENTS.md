@@ -1,5 +1,24 @@
 # AI Business Concierge – 要件定義
 
+## 2027-01-01 JST — FA-07 — AP-D01…08承認、AR/APローカル実装完了
+
+オーナーが8決定を承認。従来は計画のみでしたが、UZS売掛金/買掛金、取引先、確認済みposted-payment binding、部分/全額many-to-many割当、full unlinkをローカル実装しました。Invoice/allocationは現金を二重計上しません。独立したleader/company_admin承認、fresh MFA≤300秒、tenant/role/ownership、immutable audit/idempotency、active allocationがあるFA-06 reversalの禁止を維持。Finance → 債権債務と支払でAR/AP、利用可能支払、取引先、申請、aging/as-of、支払リンク詳細を4言語表示。AP-D01…08は未決事項ではありません。[Canonical契約](../FINANCE_A_AR_AP.md)。
+
+検証：PGlite68/68、backend335/335 (329+6、新規targeted12)、frontend全49files/298tests、最終影響範囲9files/76tests、両typecheck0。Fresh51migrations、pgTAP13files/420 PASS。ACL付きdumpを別ローカルscratch DBへ復元し420tests成功。最終real local Auth/MFA/Edge/Chromium138/138、allocation/cash reversal競合88/88、以前の147/147証跡保持。重複runは合算しません。Build/security12 PASS、audit high/critical0。既存chunk/Browserslist/public.vector WARNは継続。Production復元・本番準備完了の主張ではありません。
+
+制限：UZS/manual reference evidence、承認済み取引先の名称変更/archiveを提供、type/referenceはimmutable。新旧posted cashとも別途reviewed bindingが必要。Trade目的は人が確認し、既知loan/capital/advance/internalカテゴリは禁止。Detailは最新100links/linksMore、全履歴はpaged proposals、summaryは全filter対象。FX/import/bank execution/tax/ledgerとprofessional pilot/source/cutover/checkerは残件。R-026 partial、FA-07はlocalのみ。最新記録のproductionはFA-06で今回はremote再検証なし。Commit/push/deployなし。
+
+変更：migration20261231154821、backend finance-arap route/service/tests/index、FA-06 reversal wrapper/route、frontend AR/AP API/workspace/tests/translations/FinancePage、PGlite/pgTAP/real integration、CI、canonical FA-07、README、4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE。Baseline main163cf3f、既存計画とowner15files保持。証跡/tmp/ai-concierge-fa07/ logs/proofs/screenshots/protected backup。次はlocal UX/pilot review、公開は別途オーナー許可が必要。
+
+## 2027-01-01 JST — FA-07 — AR/APと支払紐付けのローカル計画
+
+オーナーは計画のみ依頼。[ウズベク語canonical計画](../FINANCE_A_AR_AP.md)：10作業、8未承認AP-D01…08、tenant/role/owner権限、独立checker+fresh MFA、immutable obligation/allocation、partial/full many-to-many limits、full unlinkとFA-06 reversal guard、stable counterparty/legacy cash binding、unallocated過払い、日付/aging/as-of、acceptance tests。Invoice/allocation承認で二重cash effectは作らない。新提案はowner/accountant/security未承認、TX-D01…08はFA-07の承認ではない。
+
+コードgap確認：FA-06 counterpartyはfree text、cash reversalにallocation guardなし。Stable identity/bindingと共有locks/guardsがreal linkingの前提。FA-07 planned、R-026 partial/deployed FA-06維持。次は8決定review、その後別implementation許可。Professional pilot/source/cutover/reviewer gateは未完。
+
+Baseline main163cf3f、production50/bright-api85/PR25は既存証跡で新runtime検証ではない。Application test/build/DB/migration/smoke/push/deployなし。6 local links/8 decision IDs/10 work IDs/4言語status-devlog-plan-requirements/whitespace確認、owner15files保持。新canonical計画、README indexの古いFA-06 planning label、4言語DEVLOG/STATUS/PLAN/REQUIREMENTS更新。SPEC/ROADMAP/ARCHITECTURE/policy変更なし、新policy承認なし。
+
+
 ## 2027-01-01 JST — FA-06 — 入金・出金・振替をproductionへ公開
 
 [PR25](https://github.com/sherzot/ai-business-concierge/pull/25)：source3bdd931186b0953440a9152765386b8020da2829 → main85c60bf0a9f101a23f3d168d24f6d76eb9049e2c。許可済push/deploy/smoke完了。20261231133601のみ適用：production50、browser RPCfalse/service RPCtrue/direct service effect writefalse。bright-api85 ACTIVE、verify_jwt=falseとverified Auth boundary維持。source SHA256f0d05e6136b78c5a994e13dee03ab3e90b9737e1e3e97c8468aaa1b320d81cf8。Netlify6b3673cd551d856c7a30b1bd ready、published2026-12-31T15:25:32.442Z、29秒。Assets /assets/index-BCLrIWCF.js / /assets/index-cim_7erK.css。
@@ -56,7 +75,7 @@ Detail RPCは、この口座の許可済みdetailに既に登場する参加者�
 | R-023 | Role-Based Workspace | Partial — deployed | 5 native role と分離 platform metadata dashboard を scoped API/ACL で deploy。Real browser59/59 PASS。完全な native workflow は残る。 |
 | R-024 | Native collaboration | Planned | 内製メッセージ、告知、通知、承認・scope付きrealtime |
 | R-025 | Digital Workplace editors | Planned | 文書版管理/ACL/承認、安全な表計算、export/workflow |
-| R-026 | Finance A | Partial — deployed accounts/UZS opening correction/reversal | PR21, production48 migrations/bright-api83, independent fresh-MFA approval, immutable original/effects, audit/idempotency; CI308+273, production57+14 PASS. Local seed22 tables×5 retained locally; separate owner-authorized visible production demo5 per implemented module, native membership and explicit DEMO UI. Compact Finance UI deployed PR22/Netlify6b35ce074dd9d3c0807ffc4e; CI277, production browser20+API9+artifact14 PASS. Browser Finance mutations: CORS hotfix deployed PR23/bright-api84; CI311/277, real local browser46, production transport4+artifact14 PASS. Transactions/FX/ledger remain separate. [Contract](FINANCE_A_ACCOUNTS_OPENING.md), [STATUS](STATUS.md).  FA-06 deployed PR25/bright-api85/migrations50/Netlify6b3673cd551d856c7a30b1bd; production smoke41+15 PASS. TX-D01…08 owner-approved; full Finance A remains partial. |
+| R-026 | Finance A | Partial — deployed accounts/UZS opening correction/reversal | PR21, production48 migrations/bright-api83, independent fresh-MFA approval, immutable original/effects, audit/idempotency; CI308+273, production57+14 PASS. Local seed22 tables×5 retained locally; separate owner-authorized visible production demo5 per implemented module, native membership and explicit DEMO UI. Compact Finance UI deployed PR22/Netlify6b35ce074dd9d3c0807ffc4e; CI277, production browser20+API9+artifact14 PASS. Browser Finance mutations: CORS hotfix deployed PR23/bright-api84; CI311/277, real local browser46, production transport4+artifact14 PASS. Transactions/FX/ledger remain separate. [Contract](FINANCE_A_ACCOUNTS_OPENING.md), [STATUS](STATUS.md).  FA-06 deployed PR25/bright-api85/migrations50/Netlify6b3673cd551d856c7a30b1bd; production smoke41+15 PASS. TX-D01…08 owner-approved; full Finance A remains partial.  FA-07 local: AP-D01…08 owner-approved; UZS AR/AP/binding/allocation/unlink, independent MFA; no deployment. |
 | R-027 | ERP B / Payroll | Planned | 貸借一致、非公開給与、独立承認、国別検証 |
 | R-028 | Verified reports & decisions | Partial — operational data-truth guard deployed | Scoped current counts/provenance and unavailable finance/health/trends; production smoke45/45. Finance/report snapshots/decision register remain planned. [Contract](AUDIT_KPI_CONTRACT.md). |
 | R-029 | Security & permission design | Partial — G1-01..07 + JIT/MFA/ownership deployed | Production46 migrations、bright-api80、実 browser/Auth smoke36/36。Enrollment/step-up UI、JIT request/independent approval/revoke、明示 unowned-resource review。実 owner mapping/recovery/removal/retention/共通 atomic actor/outcome は残る。 |

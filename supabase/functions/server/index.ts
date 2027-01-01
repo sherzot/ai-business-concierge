@@ -70,6 +70,7 @@ import {
 } from "./services/platform-access.ts";
 import { supportAccessRoutes } from "./routes/support-access.ts";
 import { financeRoutes } from "./routes/finance.ts";
+import { financeArapRoutes } from "./routes/finance-arap.ts";
 import { financeTransactionRoutes } from "./routes/finance-transactions.ts";
 import { financeAccountRoutes } from "./routes/finance-accounts.ts";
 import { ownershipRoutes } from "./routes/ownership.ts";
@@ -1089,6 +1090,7 @@ const registerRoutes = (prefix: string) => {
   app.route(prefix, financeRoutes(supabase));
   app.route(prefix, financeAccountRoutes(supabase));
   app.route(prefix, financeTransactionRoutes(supabase));
+  app.route(prefix, financeArapRoutes(supabase));
   app.get(`${prefix}/realtime/access`, async (c) => {
     const ctx = await requireTenant(c);
     if (ctx instanceof Response) return ctx;

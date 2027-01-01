@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-07 — AP-D01…08 tasdiqlandi, AR/AP lokalda amalga oshirildi
+
+Lokal FA-07 chegarasi: browser → apiClient → bright-api → faqat service chaqiradigan `public.finance_arap_command` →11 private forced-RLS jadval. Browser va service_role direct CRUD yopiq; fixed search_path, immutable effect va approved snapshot. IAM va tenant finance locklari opening/transactions bilan umumiy. `public.finance_transactions_command` private v1 core’ni o‘rab, faol allocation bor cash reversalni rad etadi va barcha oldingi amallarni rollback qiladi. Approval joriy tenant membership/session/platform exclusion, mustaqil maker/checker hamda DB tasdiqlagan MFA≤300sni qayta tekshiradi; effect/audit/version/idempotent receipt atomic. Invoice/allocation/unlink pulni o‘zgartirmaydi. UUID ichki immutable identity; UI nomlari faqat ruxsatli tenant participantlardan. Provider/dependency/production o‘zgarmadi. [Kontrakt](FINANCE_A_AR_AP.md).
+
 ## 2027-01-01 JST — FA-06 — kirim/chiqim/transfer productionda
 
 [PR25](https://github.com/sherzot/ai-business-concierge/pull/25), source3bdd931186b0953440a9152765386b8020da2829 → main85c60bf0a9f101a23f3d168d24f6d76eb9049e2c. Owner push/deploy/smoke ruxsati bajarildi. Faqat20261231133601 migratsiya: production50, browser RPCfalse/service RPCtrue/direct service effect writefalse. bright-api85 ACTIVE, verify_jwt=false verified Auth boundary saqlangan; source SHA256f0d05e6136b78c5a994e13dee03ab3e90b9737e1e3e97c8468aaa1b320d81cf8. Netlify6b3673cd551d856c7a30b1bd ready, published2026-12-31T15:25:32.442Z,29s. Assets /assets/index-BCLrIWCF.js / /assets/index-cim_7erK.css.
