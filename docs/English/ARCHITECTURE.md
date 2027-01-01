@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-08 — CSV import and bank reconciliation in production
+
+[PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.
+
 ## 2027-01-01 JST — FA-08 — RC-D01…08 approved; Xalq banki CSV/reconciliation local
 
 FA-08 local boundary: browser → apiClient → bright-api → service-only finance_reconciliation_command →7 private forced-RLS tables. Original CSV is private PostgreSQL evidence; no new Storage/public URL scope. Existing finance_arap_auth supplies IAM/tenant locks and active session/native role/independent fresh MFA; effects/receipts/audit atomic. Approved source/match/unmatch immutable; old cash/account wrappers private and service-unexecutable; reversal/opening guards extended. No cash/ARAP effect. Local52, production unchanged.

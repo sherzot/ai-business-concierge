@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-08: Xalq bankining sanitized haqiqiy CSV namunasi bilan mapping/coverage/privacy-retention/source/pilot review; RC-D01…08 tasdiqlangan, lokal implementation tugagan; release alohida ruxsat bilan.
+- [ ] FA-08: owner production Moliya → Bank bilan solishtirish UX review; Xalq banki haqiqiy sanitized CSV mapping/coverage/privacy/source/pilot gates; keyin FA-09 scope.
 
 - [ ] FA-07: owner production Moliya → Qarzlar va to‘lovlar UXni review qiladi; real-pilot professional/source/cutover/checker gate ochiq.
 

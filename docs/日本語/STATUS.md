@@ -1,5 +1,17 @@
 # AI Business Concierge — 現在の状態
 
+## 2027-01-01 JST — FA-08 — CSV取込と銀行照合をproductionへ公開
+
+オーナー承認のpush/deploy/smoke完了。[PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.
+
+Production smoke49/49 PASS：独立synthetic tenants、実browser CSV upload/独立fresh-MFA accept/match/replay/receipt、private original download/BOM、UI file input-submitと別leader UI approval。Coverage/opening/closing、cash二重計上なし、unmatch、matched cash reversal禁止、match/match・match/reversal200/409、tenant/employee/revoked-membership拒否を検証。4言語desktop/mobile detail/names/noUUID/runtime/overflow PASS。Public/artifact18/18：health200、anonymous401、production-only endpoints/CSP/HSTS、secret/JWTなし、bank contractと実形式の制限公開。Synthetic Auth3名/memberships削除、2tenants blocked、immutable finance/audit履歴保持。既存6demo accounts/実tenant data維持、bank demo自動seedなし。Bank fund execution/owner代理金融操作なし。UI承認前にcontrolled synthetic checkerの実MFAのみ更新。
+
+[PR CI53099632162](https://github.com/sherzot/ai-business-concierge/actions/runs/53099632162) + [main CI53099925332](https://github.com/sherzot/ai-business-concierge/actions/runs/53099925332): SUCCESS — backend346/frontend306/types0; PGlite75+51+45+68+45, deploy-env14/seed guards2, build/security12/audit0high-critical. 旧local fresh52/pgTAP14files/454、ACL scratch restore454、real Auth/browser48・Finance84証跡保持。Migration20270101052714のみ適用：7 private forced-RLS tables、service RPCtrue/browserfalse/direct original readfalse/old cash-account core servicefalse。Protected public/private schema/dataとbackend86 sourceをbackup、production-data復元演習の主張なし。既存collation/circular-FK warnings保持。Advisor既存public.vector/outdated index_advisor/leaked-password protection disabled WARN、private deny-all INFO43→50想定内、新WARNなし。Provider/env/Auth-policy/extension/Telegram変更なし。
+
+制限維持：synthetic-csv-v1は実Xalq banki export未検証。銀行/RC-D01…08承認済み、sanitized mapping/coverage/privacy-retention/professional/source/cutover/checker reviewは残件。Bank API/external accounting/FX/auto cash adjustment/historical-status snapshot API/ledgerなし。R-026 partial、完全なreal-bank/Finance A acceptanceではありません。
+
+4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE、canonical FA-08/policy/README更新。Source44paths、owner15files hash維持、generated untracked deno.lockは保持して除外。Exact committed archiveからdeploy、テスト後コード変更なし。証跡/tmp/ai-concierge-fa08-release/ logs/proofs/8screenshots/protected backups。次はowner production Finance → 銀行照合review、匿名化実Xalq CSV/mapping/real-data gates、その後FA-09 scope。
+
 ## 2027-01-01 JST — FA-08 — push/deploy承認、リリース準備
 
 オーナーがCSV/reconciliationのGitHub push、production deploy、smokeを承認し、このreleaseのlocal-only制限を更新。Preflight51 migrations、bank tablesなし、bright-api86、Netlify6b3724eb0211cbf468ab7d34、既存6demo accounts維持。一件20270101052714 migration → backend → main Git CD frontend。CI/protected backup/deploy/synthetic smokeはpending。synthetic-csv-v1/実Xalq banki形式/privacy/source/pilot制限を維持、bank APIや実会社/owner代理の金融操作なし。

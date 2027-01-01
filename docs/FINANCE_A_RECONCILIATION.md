@@ -1,5 +1,13 @@
 # Finance A — bank ko‘chirmalari bilan solishtirish
 
+## Joriy production holati — v0.4 / 2027-01-01 JST
+
+[PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.
+
+Owner push/deploy/smoke ruxsati bajarildi. Production smoke49/49 + public/artifact18/18 PASS: CSV/browser upload, private original download/BOM, independent fresh MFA, match/unmatch/no double cash, cash reversal va parallel race guards,4 til desktop/mobile. Synthetic Auth/memberships tozalandi, blocked tenantda immutable tarix saqlandi, mavjud6demo hisob o‘zgarmadi. CI346/306/types0/PGlite45/build/security PASS. Quyidagi v0.3 texnik kontrakt productionga ham tegishli; eski lokal-only gaplar o‘sha deliveryning tarixiy holatidir.
+
+**Haqiqiy Xalq banki eksportiga moslik hali tasdiqlanmagan.** Shipped adapter synthetic-csv-v1, real bank sanitized sample/mapping/privacy-retention/source/professional/pilot gates ochiq. Bank API yo‘q, automatic financial adjustment yo‘q. Bu deployment to‘liq real-bank/Finance A acceptance emas. R-026 partial; next owner production UX review va Xalq CSV namuna, keyin FA-09 scope. To‘liq dalillar STATUS/DEVLOGda.
+
 ## Joriy lokal kontrakt — v0.3 / 2027-01-01 JST
 
 RC-D01…08 owner tomonidan tasdiqlangan; birinchi bank **Xalq banki**. CSV import, independent acceptance, exact1:1 bank-line/cash-effect matching va full unmatch lokalda tekshirildi. Bu Xalq bankining haqiqiy eksportiga moslik yoki bank API integratsiyasi da’vosi emas. Adapter `synthetic-csv-v1`, real sanitized bank namunasiga mapping, privacy/retention/professional/source/cutover/checker review hali kerak. Push/deploy/commit bajarilmadi; production oldingi FA-07da qolgan, bu sessiyada remote tekshirilmadi. Quyidagi v0.1 taklif — tarixiy asos, sakkiz RC qaror endi Open emas.

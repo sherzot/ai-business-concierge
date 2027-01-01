@@ -1,5 +1,9 @@
 # FA-01 — Finance A scope’i va hisob siyosati loyihasi
 
+## 2027-01-01 JST — FA-08 production release
+
+PR27 orqali synthetic-csv-v1/UZS bank reconciliation productionga chiqarildi: migration52, bright-api87, smoke49+artifact18 PASS. RC-D01…08/Xalq banki tanlovi saqlanadi; bu real bank eksporti, privacy-retention/professional/source/cutover/checker yoki to‘liq Finance A sign-off emas. Real CSV mapping/connector gate ochiq; [joriy FA-08](FINANCE_A_RECONCILIATION.md), STATUS/DEVLOG dalillari ustun.
+
 ## 2027-01-01 JST — FA-08 bank/import tanlovi
 
 Owner RC-D01…08 va lokal implementationni tasdiqladi, birinchi bank sifatida Xalq bankini tanladi. UZS/file-only CSV, exact reviewed1:1, independent fresh MFA va no-auto-posting qoidalari tasdiqlangan. FA01-D-06 endi bank/scope jihatidan qisman tanlangan; haqiqiy sanitized export mapping, privacy/retention/source/professional/cutover/checker va external connector acceptance hali ochiq. Bank API/provider credentials tanlanmadi. Quyidagi eski Deferred/provider-unselected qaydlari ushbu tanlovdan oldingi tarixiy holatdir; joriy lokal dalil [FA-08](FINANCE_A_RECONCILIATION.md) va STATUSda. Bu professional FA-01 sign-off yoki production ruxsati emas.

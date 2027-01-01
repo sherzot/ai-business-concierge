@@ -4,7 +4,7 @@
 
 ## P0 — 次の review
 
-- [ ] FA-08：匿名化実Xalq banki CSVのmapping/coverage/privacy-retention/source/pilotをreview。RC-D01…08承認・local実装完了、公開は別許可。
+- [ ] FA-08：owner production Finance → 銀行照合review、匿名化実Xalq CSV mapping/coverage/privacy/source/pilot、その後FA-09 scope。
 
 - [ ] FA-07：owner production Finance → 売掛・買掛と支払review。Real-pilot professional/source/cutover/checkerは残件。
 

@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-08 — CSV импорт и банковская сверка в production
+
+[PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.
+
 ## 2027-01-01 JST — FA-08 — RC-D01…08 утверждены, CSV/сверка Xalq banki локально
 
 Граница FA-08 локально: browser → apiClient → bright-api → service-only finance_reconciliation_command →7 private forced-RLS tables. CSV — private PostgreSQL evidence, нового Storage/public URL нет. Finance_arap_auth: IAM/tenant locks, active session/native role/independent fresh MFA; effect/receipt/audit atomic. Approved source/match/unmatch immutable, старые cash/account wrappers private/service-unexecutable, reversal/opening guards расширены. Cash/ARAP не меняется. Local52, production без изменений.
