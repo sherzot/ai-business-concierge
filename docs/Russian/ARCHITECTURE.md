@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-09 — BP-D01…08 утверждены; бюджеты и периоды локально
+
+Browser → apiClient → bright-api → service-only finance_budget_command →5 private forced-RLS таблиц. Неизменяемые версии бюджетов/классификации, receipts/events/snapshots; приватный lifecycle периода. Общий IAM→tenant lock, независимый native checker/fresh DB MFA, expectedVersion/idempotency. FA-05…08 wrappers проверяют legacy/pending/expiry/action-scope и original/effect/carry-forward/coverage; private cores недоступны service_role. SQL UZS payment actual, точные minor units в UI. Close snapshot/lock/receipt/audit атомарны с preflight/fingerprints.24ч scoped reopen; expiry без scheduler не создаёт успешное закрытие. Имена не меняют финансовый fingerprint, история читается из снимка. Нет новых Data API/Realtime/HR/platform/AI/JIT grants. Real-bank close запрещён до проверки формата. Только локально.
+
 ## 2027-01-01 JST — FA-08 — CSV импорт и банковская сверка в production
 
 [PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.

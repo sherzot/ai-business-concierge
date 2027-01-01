@@ -61,3 +61,5 @@ Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichid
 - [FA-07: olinadigan/to‘lanadigan qarzlar va payment linking](FINANCE_A_AR_AP.md): AP-D01…08 tasdiqlangan; UZS AR/AP, reviewed payment binding/allocation/unlink PR26 orqali productionga chiqarilgan. Joriy dalillar STATUSda.
 
 - [FA-08: bank ko‘chirmalari bilan solishtirish](FINANCE_A_RECONCILIATION.md): RC-D01…08 tasdiqlangan, Xalq banki tanlangan; synthetic CSV/reconciliation PR27 orqali productionda. Haqiqiy bank export format/source/privacy review ochiq; joriy dalillar STATUSda.
+
+- [FA-09: budjet va hisob davrlari](FINANCE_A_BUDGET_PERIODS.md): BP-D01…08 tasdiqlangan; budjet, versionlangan mapping va scoped close/reopen lokalda. Native-role/owner/fresh-MFA, immutable snapshots va source readiness guardlari; productionga chiqarilmagan.

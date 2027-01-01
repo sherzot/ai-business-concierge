@@ -14,6 +14,7 @@ export function displayAmount(amount: string | null, locale: string) {
     new Intl.NumberFormat(locale).formatToParts(1.1).find((p) =>
       p.type === "decimal"
     )?.value ?? ".";
-  return BigInt(whole).toLocaleString(locale) + separator +
+  return (whole === "-0" ? "-" : "") + BigInt(whole).toLocaleString(locale) +
+    separator +
     fraction.padEnd(2, "0");
 }
