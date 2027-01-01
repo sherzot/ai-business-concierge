@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-07 — 売掛・買掛と支払割当をproductionへ公開
+
+[PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.
+
 ## 2027-01-01 JST — FA-07 — AP-D01…08承認、AR/APローカル実装完了
 
 FA-07ローカル境界：browser → apiClient → bright-api → service専用public.finance_arap_command →11 private forced-RLS tables。Browser/service_roleの直接CRUDは禁止、search_path固定、effect/approved snapshotはimmutable。Opening/transactionsとIAM/tenant finance lockを共有。Public finance_transactions_commandはprivate v1 coreを包み、active allocationがあるcash reversalを拒否し先行処理もrollback。Approvalは現在のmembership/session/platform除外、独立maker/checker、DB認証MFA≤300秒を再確認。Effect/audit/version/receiptはatomic、replayも現在の権限が必要。Invoice/allocation/unlinkはcashを変更しません。UUIDは内部identity、氏名は許可されたtenant participantsのみ表示。Provider/dependency/production変更なし。[契約](../FINANCE_A_AR_AP.md)。

@@ -1,5 +1,11 @@
 # Finance A — olinadigan va to‘lanadigan qarzlar
 
+## Joriy production holati — v0.4 / 2027-01-01 JST
+
+[PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.
+
+Owner push/deploy/smoke ruxsati bajarildi. Production smoke79/79 va public/artifact16/16 PASS;4 til desktop/mobile, independent fresh MFA, partial AR/AP, no duplicate cash, unlink, active-link reversal guard va race200/409 tekshirildi. Synthetic Auth/memberships tozalangan, blocked tenantlarda immutable tarix saqlangan. Mavjud demo o‘zgarmagan; AR/AP demo avtomatik seed qilinmagan. CI335/298/PGlite68/types0/build/security PASS. R-026 partial va professional pilot/source/cutover/checker gate ochiq. Quyidagi v0.3 lokal kontraktning texnik qoidalari productionga ham tegishli; “push/deploy yo‘q” jumlalari o‘sha tarixiy lokal delivery holatini anglatadi. To‘liq dalillar STATUS/DEVLOGda.
+
 ## Joriy lokal kontrakt — v0.3 / 2027-01-01 JST
 
 AP-D01…08 owner tomonidan tasdiqlangan va lokalda amalga oshirilgan. Quyidagi v0.1 — tarixiy taklif; joriy tekshirilgan holat ushbu bo‘lim va STATUS/DEVLOGda. Push/deploy bajarilmagan. Lokal migration51: `20261231154821_finance_ar_ap.sql`.

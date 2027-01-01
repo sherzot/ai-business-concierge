@@ -4,7 +4,7 @@
 
 ## P0 — 次の review
 
-- [ ] FA-07：local AR/AP UXとprofessional/source/cutover/checkerをreview。公開は別途許可。
+- [ ] FA-07：owner production Finance → 売掛・買掛と支払review。Real-pilot professional/source/cutover/checkerは残件。
 
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.
 

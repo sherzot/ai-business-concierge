@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-07 — дебиторская/кредиторская задолженность и связи платежей в production
+
+[PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.
+
 ## 2027-01-01 JST — FA-07 — AP-D01…08 утверждены, AR/AP реализован локально
 
 Локальная граница FA-07: browser → apiClient → bright-api → public.finance_arap_command (только service) →11 private forced-RLS таблиц. Прямой CRUD browser/service_role запрещён, search_path фиксирован, effects/approved snapshots неизменяемы. Общие IAM/tenant finance locks с opening/transactions. Public finance_transactions_command оборачивает private v1 core: при active allocation cash reversal запрещён, предшествующие действия откатываются. Approval повторно проверяет текущие membership/session/запрет platform, независимость maker/checker и DB MFA≤300s. Effect/audit/version/receipt атомарны, replay требует текущих прав. Invoice/allocation/unlink не меняют cash. UUID — внутренняя identity, имена доступны только для разрешённых tenant participants. Provider/dependency/production не менялись. [Контракт](../FINANCE_A_AR_AP.md).

@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-07: lokal AR/AP UXni review qilish; pilot professional/source/cutover/checker gate; push/deploy faqat alohida ruxsat bilan.
+- [ ] FA-07: owner production Moliya → Qarzlar va to‘lovlar UXni review qiladi; real-pilot professional/source/cutover/checker gate ochiq.
 
 - [ ] FA-06: owner production Operatsiyalar review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger alohida scope.
 

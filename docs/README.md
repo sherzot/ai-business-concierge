@@ -58,4 +58,4 @@ Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichid
 
 - [FA-06: kirim/chiqim/transfer](FINANCE_A_TRANSACTIONS.md): TX-D01…08 owner-approved; PR25 recorded production release, current evidence in STATUS.
 
-- [FA-07: olinadigan/to‘lanadigan qarzlar va payment linking](FINANCE_A_AR_AP.md): AP-D01…08 tasdiqlangan; UZS AR/AP, reviewed payment binding/allocation/unlink lokalda tekshirilgan. Push/deploy qilinmagan; joriy dalillar STATUSda.
+- [FA-07: olinadigan/to‘lanadigan qarzlar va payment linking](FINANCE_A_AR_AP.md): AP-D01…08 tasdiqlangan; UZS AR/AP, reviewed payment binding/allocation/unlink PR26 orqali productionga chiqarilgan. Joriy dalillar STATUSda.

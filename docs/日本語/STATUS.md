@@ -1,5 +1,17 @@
 # AI Business Concierge — 現在の状態
 
+## 2027-01-01 JST — FA-07 — 売掛・買掛と支払割当をproductionへ公開
+
+オーナー承認のpush/deploy/smoke完了。[PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.
+
+Production smoke79/79 PASS：独立synthetic tenants、実browser income/expense/transferと独立fresh-MFA allocation承認/replay、AR/AP未決済額/payment available、cash二重計上なし、full unlink、active allocation時cash reversal禁止、競合200/409、maker/MFA/evidence/employee/cross-tenant拒否。4言語desktop/mobile AR/AP一覧/詳細、氏名/raw UUID非表示、支払リンク履歴、runtime/overflow成功。Public/artifact16/16 PASS：health200、anonymous401、production endpointのみ、secret/JWTなし、AR/AP UI/API公開。Synthetic Auth3名/memberships削除、smoke tenant2件blocked、immutable金融/audit履歴保持。Owner/実会社代理の金融操作・bank executionなし。既存demo accounts維持、AR/AP demo自動seedなし。
+
+[PR CI53085374621](https://github.com/sherzot/ai-business-concierge/actions/runs/53085374621), [main CI53085620932](https://github.com/sherzot/ai-business-concierge/actions/runs/53085620932): SUCCESS — backend335/frontend298/types0; PGlite75+51+45+68, deploy-env14/seed guards2, build/security12, dependency audit0 high/critical. 既存local fresh51/pgTAP420、ACL scratch restore420、real Auth138/race88証跡保持。Migration20261231154821のみ適用：service RPCtrue/browserfalse/private core servicefalse/direct allocation writefalse、11 forced-RLS tables。Protected public/private schema/dataと旧backend85をbackup、production data復元演習の主張なし。既存collation mismatch/circular-FK warnings保持。Advisor既存WARNはpublic.vector、outdated index_advisor、leaked-password protection disabled。Private deny-all tablesによりINFO32→43は想定内。無関係なprovider/Auth-policy/extension変更なし。
+
+4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE、README、canonical FA-07更新。Source42paths、owner15files hash変更なし。証跡/tmp/ai-concierge-fa07-release/ logs/proofs/8 screenshots/protected backups。テスト後application source変更なし。R-026 partial：UZS AR/AP deployed、professional pilot/source/cutover/checker、FX/import/tax/ledgerは残件。次はowner production Finance → 売掛・買掛と支払review。
+
+初回UI assertionが桁区切り1,500.00を考慮せず、テストのみ修正。初回synthetic Auth3名/memberships削除、2tenants blocked。上記は最終run数、重複runは合算せずimmutable履歴保持。
+
 ## 2027-01-01 JST — FA-07 — push/deploy承認、リリース準備中
 
 オーナーがAR/AP/payment linkingのGitHub push、production deploy、smokeを承認し、このreleaseのlocal-only制限を更新。Preflight：50migrations、AR/AP RPCなし、bright-api85、Netlify6b3673cd551d856c7a30b1bd、main163cf3fはoriginと一致。Migration20261231154821一件 → backend → Git CD frontend。Local証跡保持、CI/protected backup/deploy/synthetic smokeはpending。Owner/実会社の代理金融操作は実施しません。

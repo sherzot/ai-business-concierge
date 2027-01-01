@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] FA-07: review local AR/AP UX and professional/source/cutover/checker gates; publication requires separate authorization.
+- [ ] FA-07: owner reviews production Finance → Receivables and payables; real-pilot professional/source/cutover/checker gates remain.
 
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.
 
