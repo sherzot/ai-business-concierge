@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-08 — RC-D01…08 approved; Xalq banki CSV/reconciliation local
+
+FA-08 local boundary: browser → apiClient → bright-api → service-only finance_reconciliation_command →7 private forced-RLS tables. Original CSV is private PostgreSQL evidence; no new Storage/public URL scope. Existing finance_arap_auth supplies IAM/tenant locks and active session/native role/independent fresh MFA; effects/receipts/audit atomic. Approved source/match/unmatch immutable; old cash/account wrappers private and service-unexecutable; reversal/opening guards extended. No cash/ARAP effect. Local52, production unchanged.
+
 ## 2027-01-01 JST — FA-07 — receivables/payables and payment allocation in production
 
 [PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.

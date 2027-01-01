@@ -46,13 +46,14 @@ jobs:
           node scripts/test-finance-accounts.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
           node scripts/test-finance-transactions.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
           node scripts/test-finance-arap.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
+          node scripts/test-finance-reconciliation.mjs "$RUNNER_TEMP/resource-auth-db/node_modules/@electric-sql/pglite/dist/index.js"
 
       - name: Local seed isolation guards
         working-directory: .
         run: |
           node --test scripts/seed-local-business.test.mjs
-          deno fmt --check scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs scripts/test-finance-transactions.mjs scripts/test-finance-arap.mjs supabase/tests/integration/finance_accounts.test.mjs
-          deno lint scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs scripts/test-finance-transactions.mjs scripts/test-finance-arap.mjs supabase/tests/integration/finance_accounts.test.mjs
+          deno fmt --check scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs scripts/test-finance-transactions.mjs scripts/test-finance-arap.mjs scripts/test-finance-reconciliation.mjs supabase/tests/integration/finance_accounts.test.mjs supabase/tests/integration/finance_reconciliation.test.mjs
+          deno lint scripts/seed-local-business.mjs scripts/seed-local-business.test.mjs scripts/test-finance-accounts.mjs scripts/test-finance-transactions.mjs scripts/test-finance-arap.mjs scripts/test-finance-reconciliation.mjs supabase/tests/integration/finance_accounts.test.mjs supabase/tests/integration/finance_reconciliation.test.mjs
 
       - name: Deno backend targeted tests
         working-directory: .
@@ -69,6 +70,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.test.ts \
             supabase/functions/server/routes/finance-transactions.test.ts \
             supabase/functions/server/routes/finance-arap.test.ts \
+            supabase/functions/server/routes/finance-reconciliation.test.ts \
+            supabase/functions/server/services/finance/reconciliation.test.ts \
             supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/transactions.test.ts \
             supabase/functions/server/services/finance/arap.test.ts \
@@ -120,6 +123,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.test.ts \
             supabase/functions/server/routes/finance-transactions.test.ts \
             supabase/functions/server/routes/finance-arap.test.ts \
+            supabase/functions/server/routes/finance-reconciliation.test.ts \
+            supabase/functions/server/services/finance/reconciliation.test.ts \
             supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/transactions.test.ts \
             supabase/functions/server/services/finance/arap.test.ts \
@@ -128,6 +133,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.ts \
             supabase/functions/server/routes/finance-transactions.ts \
             supabase/functions/server/routes/finance-arap.ts \
+            supabase/functions/server/routes/finance-reconciliation.ts \
+            supabase/functions/server/services/finance/reconciliation.ts \
             supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/finance/transactions.ts \
             supabase/functions/server/services/finance/arap.ts \
@@ -195,6 +202,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.test.ts \
             supabase/functions/server/routes/finance-transactions.test.ts \
             supabase/functions/server/routes/finance-arap.test.ts \
+            supabase/functions/server/routes/finance-reconciliation.test.ts \
+            supabase/functions/server/services/finance/reconciliation.test.ts \
             supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/transactions.test.ts \
             supabase/functions/server/services/finance/arap.test.ts \
@@ -203,6 +212,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.ts \
             supabase/functions/server/routes/finance-transactions.ts \
             supabase/functions/server/routes/finance-arap.ts \
+            supabase/functions/server/routes/finance-reconciliation.ts \
+            supabase/functions/server/services/finance/reconciliation.ts \
             supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/finance/transactions.ts \
             supabase/functions/server/services/finance/arap.ts \
@@ -253,6 +264,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.test.ts \
             supabase/functions/server/routes/finance-transactions.test.ts \
             supabase/functions/server/routes/finance-arap.test.ts \
+            supabase/functions/server/routes/finance-reconciliation.test.ts \
+            supabase/functions/server/services/finance/reconciliation.test.ts \
             supabase/functions/server/services/finance/accounts.test.ts \
             supabase/functions/server/services/finance/transactions.test.ts \
             supabase/functions/server/services/finance/arap.test.ts \
@@ -261,6 +274,8 @@ jobs:
             supabase/functions/server/routes/finance-accounts.ts \
             supabase/functions/server/routes/finance-transactions.ts \
             supabase/functions/server/routes/finance-arap.ts \
+            supabase/functions/server/routes/finance-reconciliation.ts \
+            supabase/functions/server/services/finance/reconciliation.ts \
             supabase/functions/server/services/finance/accounts.ts \
             supabase/functions/server/services/finance/transactions.ts \
             supabase/functions/server/services/finance/arap.ts \

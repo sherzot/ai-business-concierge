@@ -102,6 +102,7 @@ export function financeAccountRoutes(db: SupabaseClient) {
           MFA_STEP_UP_REQUIRED: 403,
           FINANCE_NOT_FOUND: 404,
           FINANCE_CONFLICT: 409,
+          FINANCE_RECONCILIATION_EXISTS: 409,
           FINANCE_CUTOVER_CONFLICT: 409,
           FINANCE_INVALID_INPUT: 422,
           FINANCE_SOURCE_REQUIRED: 422,

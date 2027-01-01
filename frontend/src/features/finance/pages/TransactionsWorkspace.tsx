@@ -178,6 +178,7 @@ export function TransactionsWorkspace(
   const accountName = (id: string | null) =>
     accounts.find((a) => a.id === id)?.name ?? ac("unknownActor");
   const errorText = () => ({
+    FINANCE_RECONCILIATION_EXISTS: ac("reconciliationBlocked"),
     FINANCE_ACTIVE_ALLOCATIONS: tr("activeAllocations"),
     FINANCE_INSUFFICIENT_FUNDS: tr("insufficient"),
     FINANCE_DATE_LOCKED: tr("dateLocked"),

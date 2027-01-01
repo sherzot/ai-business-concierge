@@ -59,3 +59,5 @@ Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichid
 - [FA-06: kirim/chiqim/transfer](FINANCE_A_TRANSACTIONS.md): TX-D01…08 owner-approved; PR25 recorded production release, current evidence in STATUS.
 
 - [FA-07: olinadigan/to‘lanadigan qarzlar va payment linking](FINANCE_A_AR_AP.md): AP-D01…08 tasdiqlangan; UZS AR/AP, reviewed payment binding/allocation/unlink PR26 orqali productionga chiqarilgan. Joriy dalillar STATUSda.
+
+- [FA-08: bank ko‘chirmalari bilan solishtirish](FINANCE_A_RECONCILIATION.md): RC-D01…08 tasdiqlangan, Xalq banki tanlangan; synthetic CSV/reconciliation lokalda tekshirilgan. Haqiqiy bank format/source review ochiq, push/deploy yo‘q.

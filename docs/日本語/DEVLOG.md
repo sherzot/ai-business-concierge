@@ -1,3 +1,29 @@
+## 2027-01-01 JST — FA-08 — push/deploy承認、リリース準備
+
+オーナーがCSV/reconciliationのGitHub push、production deploy、smokeを承認し、このreleaseのlocal-only制限を更新。Preflight51 migrations、bank tablesなし、bright-api86、Netlify6b3724eb0211cbf468ab7d34、既存6demo accounts維持。一件20270101052714 migration → backend → main Git CD frontend。CI/protected backup/deploy/synthetic smokeはpending。synthetic-csv-v1/実Xalq banki形式/privacy/source/pilot制限を維持、bank APIや実会社/owner代理の金融操作なし。
+
+## 2027-01-01 JST — FA-08 — RC-D01…08承認、Xalq banki CSV/照合をローカル実装
+
+検証でlocal supabase/functions/bright-api/deno.lock生成。Untrackedで保持しrelease manifestから除外、dependency declarations変更なし。
+
+オーナーがRC-D01…08を承認、Xalq bankiを選択しlocal implementation/tests/docsを許可。[Canonical契約](../FINANCE_A_RECONCILIATION.md)：UTF-8 CSV≤5MiB/10000rows、immutable private source/rows、draft→submit→独立fresh-MFA acceptance、exact1:1 match、full unmatch、duplicate/overlap/coverage/差異。Import/match/unmatchはcash/AR/APを変更しません。FA-06 reversal/opening、FA-07 allocation guard、tenant/native4 role/session/ownership/platform-deny、atomic audit/receiptを維持。Original CSVはprivate PostgreSQL evidence、importerまたはleader/company_adminのみauthenticated/audited APIでdownload、public Storage bucketなし。Checkerに具体的line/effect/source/date/amount/nameを表示。4言語UIと既存guardメッセージ。
+
+Local検証：PGlite45/45、backend346/346（新規targeted11）、frontend全51files/306、最終Finance11files/84、両typecheck0。Fresh52 migrations/pgTAP14files/454、ACL scratch restore454 PASS。最終real local Auth/MFA/Edge/Chromium48/48：browser upload/accept/match/replay、UI file input-submit-independent approval、BOM/private download、tenant/employee/revoke deny、match/match・match/reversal200/409、no double cash、unmatch、4言語desktop/mobile/noUUID/runtime/overflow。旧41/45/45は合算せず保持。Build/security12/audit high-critical0 PASS、local advisorは既存public.vector WARNのみ。Chunk/Browserslist継続、setup/env/SQL alias問題は最終検証前に修正。
+
+制限：synthetic-csv-v1は実Xalq banki export形式では未検証。銀行は選択済み、sanitized format/source/coverage/privacy-retention/professional/cutover/checker reviewは残件。Bank API/external accounting/FX/ledger有効化なし。Draft sourceはimmutable、修正は新upload/旧pending withdraw。Stable-ID duplicate拒否、no-ID候補は行別distinct/reasonと独立承認が必要。Overlapはfull statusを禁止。Reconciledは入力期間/templateのみ、asOfは現在のserver read、任意historical-status snapshot APIなし。R-026 partial、FA-08 local、既存production記録FA-07/PR26/51/bright-api86は今回remote再検証なし。Commit/push/deployなし。
+
+変更：migration20270101052714、backend reconciliation route/service/tests/index・accounts/transactions errors、frontend API/workspace/tests/translations/FinancePage/i18n/guard messages、PGlite/pgTAP/local-only integration、CI、canonical FA-08/policy/README、4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE。Baseline main435cca3、既存計画とowner15files hash維持。元local DB resetなし、不足source migrationsを補い52のみ適用、history repairなし。Synthetic Auth/memberships削除、blocked tenantsのimmutable履歴保持。証跡/tmp/ai-concierge-fa08/ logs/proofs/screenshots/protected backup、production restoreの主張なし。次は匿名化実Xalq CSV mapping/privacy/source/pilot review、公開は別許可。
+
+## 2027-01-01 JST — FA-08 — 銀行明細照合のローカル計画
+
+オーナーが作業・権限・matching・承認ルールの計画を依頼。ドキュメントのみ。[ウズベク語canonical計画](../FINANCE_A_RECONCILIATION.md)：10作業、未承認RC-D01…08、tenant/role/ownership/private evidence、safe import/dedup/overlap、手動exact1:1 match、独立checker/fresh MFA、full unmatch、FA-06/07 reversal/opening/period依存関係。銀行照合とdebt/payment allocationは別で、cash/AR/AP金額は変えません。
+
+推奨初期scope：owner選択の1銀行、UZS bank account、UTF-8 CSV adapter一つ。5MiB/10000rowは提案値。Bank/format/retentionは未承認。XLSX/PDF/API、tolerance/split、auto cash adjustment、FX/ledger、外部accounting connectorは後続。今回の計画依頼はDeferred FA01-D-06を自動承認しません。Native4 finance roles、独立leader/company_admin、batch accept/match/unmatch承認にfresh MFA≤300秒を提案、self approval禁止。Closed-period mutationは別policyが必要、FA-06 today-onlyをbackdateへ拡張しません。
+
+Targeted source searchではnative Finance statement/import/reconciliation API/UI/modelなし。Opening bank_statement referenceと旧SaaS billing reconciliationは別機能です。依存順10作業とparsing/ACL/Storage/dedup/race/audit/as_of/UI/restore acceptanceを記載。R-026 partial、FA-07 deployed/FA-08 planned、professional/source/cutover/checker/privacyは残件。次はRC-D01…08 review、銀行と匿名化format選定、その後別途local coding許可。
+
+Baseline main435cca3。既存production51/bright-api86/PR26記録は今回のremote検証ではありません。Application code/SQL/config/DB/push/deploy変更なし、tests/build/migration/smoke未実施。Docs checks：local links、8decision IDs、10work IDs、4言語、whitespace、owner15files hash変更なし。Canonical FA-08、README、4言語DEVLOG/STATUS/PLAN/REQUIREMENTSを更新。SPEC/ROADMAP/ARCHITECTURE/policyは変更せず、design提案でruntime/provider承認ではありません。
+
 ## 2027-01-01 JST — FA-07 — 売掛・買掛と支払割当をproductionへ公開
 
 オーナー承認のpush/deploy/smoke完了。[PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.

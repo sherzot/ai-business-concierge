@@ -1,5 +1,9 @@
 # FA-01 — Finance A scope’i va hisob siyosati loyihasi
 
+## 2027-01-01 JST — FA-08 bank/import tanlovi
+
+Owner RC-D01…08 va lokal implementationni tasdiqladi, birinchi bank sifatida Xalq bankini tanladi. UZS/file-only CSV, exact reviewed1:1, independent fresh MFA va no-auto-posting qoidalari tasdiqlangan. FA01-D-06 endi bank/scope jihatidan qisman tanlangan; haqiqiy sanitized export mapping, privacy/retention/source/professional/cutover/checker va external connector acceptance hali ochiq. Bank API/provider credentials tanlanmadi. Quyidagi eski Deferred/provider-unselected qaydlari ushbu tanlovdan oldingi tarixiy holatdir; joriy lokal dalil [FA-08](FINANCE_A_RECONCILIATION.md) va STATUSda. Bu professional FA-01 sign-off yoki production ruxsati emas.
+
 ## 2026-12-31 JST — Demo va yangi Moliya productionga chiqarildi
 
 [PR22](https://github.com/sherzot/ai-business-concierge/pull/22) source e9c40ef7a040daf34747abe4e1189132e0908d38 → main3fa4f0aed6d4784a2eceead71b2d8f4bfacfe900. Ownerning demo ko‘rinishi/interfeys/push/deploy talabi bajarildi. Quyidagi dalillar oldingi UI rollout PENDING qaydini almashtiradi. Mavjud rahbar hisobi bilan sahifani yangilab, kompaniya menyusidan “DEMO — Biznes namunalari” yoki Moliya → “Demo kompaniyani ochish” tanlanadi; demo uchun yangi login shart emas.
