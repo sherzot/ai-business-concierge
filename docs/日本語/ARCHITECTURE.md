@@ -1,5 +1,17 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-09 — 予算と会計期間をproduction公開
+
+所有者承認のpush/deploy/smoke完了。[PR28](https://github.com/sherzot/ai-business-concierge/pull/28): source624daec5ea71278032da37b0a6e94deb75e37374 → application main4d792e90534e5a597301839d73779a0041858011。Production53 migrations、bright-api88 ACTIVE、既存verify_jwt=falseとアプリ側Auth確認を維持。source SHA256 a4f578c629d00bb883f7affd6f52b137d36fda57ce9739a017e96531f6a3a50c。Netlify6b37592b7c85bc50ab515de2 ready、published2027-01-01T07:44:07.140Z、25s、main一致。
+
+Production43/43 PASS：synthetic実Auth/MFA/browser承認/replay/receipt、self/role/foreign/revoked拒否、pending freeze、parallel close200/409、scoped24h再開とopening変更拒否、不変v1/reclose v2と保存済み履歴snapshot。実銀行形式未検証ならreal-mode締め拒否。4言語desktop/mobile8例で氏名/no UUID/runtime/overflow、実maker UI作成・提出と独立checker UI承認を確認。Public/artifact21/21：health200/anonymous401、production-only endpoints/CSP/HSTS、no secret/JWTとbudget/basis/expiry/asOf公開。synthetic3 Auth/membership削除、2tenant blocked、不変履歴保持。Postflight users0/memberships0、既存6demo code/status/version不変、DEMO_2active/v10。実owner/会社代理の金融操作、bank execution、自動budget seedなし。
+
+[PR CI53108075968](https://github.com/sherzot/ai-business-concierge/actions/runs/53108075968)・[main CI53108539280](https://github.com/sherzot/ai-business-concierge/actions/runs/53108539280) SUCCESS：backend360/frontend319/types0、PGlite75+51+45+68+45+56、deploy-env14/seedguards2/build/security12/audit0high-critical。既存local fresh53/15pgTAP488/ACL restore488/Auth40とproduction数は加算しない。適用は20270101080000のみ、5 BP forced-RLS、service RPCtrue/browserfalse/direct snapshot writefalse/旧4private cores servicefalse。public/private schema/dataと旧backend87 sourceを保護保存。並列backupの一時CLI login衝突は逐次retryで解消、既存collation/circularFK警告を保持。既存3advisor WARN不変、private deny-all INFOは意図通り。production-data restore実証ではない。
+
+4言語DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE、canonical FA-09/policy/README更新。42source paths、既存16hash維持/除外、file/branch削除なし。backendはexact committed archive、frontendはmain Git CD、テスト後app source不変。provider/env/Auth-policy/extension/dependency/Telegram変更なし。evidence /tmp/ai-concierge-fa09-release/。
+
+BP-D01…08承認済み。UZS payment budgetは発生主義方針とは別。実Xalq CSV/source/privacy-retention/professional/cutover/checker受入は未完了、syntheticは実銀行証明ではない。R-026 partial、FA-09 deployed、FA-10 reports/FA-11 scoped UX/FA-12 acceptance/ERP Bは別scope。次は所有者のproduction 予算と会計期間review、FA-10計画は新規依頼後。
+
 ## 2027-01-01 JST — FA-09 — BP-D01…08承認、予算と会計期間をローカル実装
 
 Browser → apiClient → bright-api → service-only finance_budget_command →5 private forced-RLS tables。不変budget/mapping改訂・receipts/events/snapshotsとprivate期間state。IAM→tenant lock、独立native checker/fresh DB MFA、expectedVersion/idempotency。FA-05…08 wrappersがlegacy/pending/expiry/action-scope、original/effect/carry-forward/coverageを強制し、旧private coresはservice実行不可。SQL UZS payment actualとUI exact minor units。preflight/fingerprintとsnapshot/lock/receipt/auditはatomic。24h scoped reopen、schedulerなし期限判定、成功締めの捏造なし。氏名はfinancial fingerprintに含めず履歴は保存snapshot。Data API/Realtime/HR/platform/AI/JIT grant追加なし。実銀行形式未検証はreal close拒否。localのみ。

@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] FA-09: owner review локального Finance → Бюджеты и периоды; real-source/professional/Xalq CSV gates. Push/deploy только по отдельному разрешению.
+- [ ] FA-09: owner review production Finance → Бюджеты и периоды; real-source/professional/Xalq CSV gates остаются. Push/deploy/smoke завершены.
 
 - [ ] FA-08: owner review production Finance → Сверка с банком; реальный обезличенный Xalq CSV mapping/coverage/privacy/source/pilot; реальная банковская приёмка отдельно.
 

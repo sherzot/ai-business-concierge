@@ -1,5 +1,9 @@
 # FA-01 — Finance A scope’i va hisob siyosati loyihasi
 
+## 2027-01-01 JST — FA-09 production release
+
+BP-D01…08 va owner publication ruxsati bajarildi: PR28/main4d792e9, production53/bright-api88/Netlify6b37592b7c85bc50ab515de2, smoke43+artifact21 PASS. UZS payment budget, versionlangan mapping/budget va operational close/scoped24h reopen productionda; accrual umumiy hisob siyosati o‘zgarmaydi. Real Xalq/source/privacy/professional acceptance ochiq, synthetic proof real-bank readiness emas; ERP B/statutory closing alohida. STATUS/DEVLOG va [FA-09](FINANCE_A_BUDGET_PERIODS.md) joriy manba.
+
 ## 2027-01-01 JST — BP-D01…08 tasdiqlandi, FA-09 lokal
 
 Owner oylik UZS operatsion to‘lov budjeti, posted operating expense minus linked reversals, versionlangan mustaqil fresh-MFA approvals, advisory overspend, source-dependent operational close va scoped24h reopenni tasdiqladi. Bu alohida cash/payment-budget basis; oldingi accrual + separate cash-flow siyosati saqlanadi. Synthetic proof real-bank/professional acceptance emas; real Xalq format/source/privacy gates ochiq. Lokal implementation/test/docs ruxsatli; push/deploy ruxsati yo‘q. [Joriy FA-09 kontrakti](FINANCE_A_BUDGET_PERIODS.md#12-lokal-implementation-kontrakti), joriy dalillar STATUS/DEVLOGda.

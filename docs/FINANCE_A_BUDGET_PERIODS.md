@@ -1,8 +1,8 @@
 # Finance A — budjet va hisob davrlari
 
-FA-09 v0.2 · 2027-01-01 JST. **BP-D01…08 owner tomonidan tasdiqlandi. Lokal implementation/test/docs ruxsatli; push va deploy ruxsati yo‘q.** Alohida operatsion to‘lov budjeti, mustaqil fresh-MFA approval, oylik close va maqsadli24h reopen tanlandi. Accrual umumiy hisob siyosati o‘zgarmaydi. Quyidagi dizaynning tavsiyalari endi tasdiqlangan kontrakt; joriy implementation va sinovlar12-bo‘limda. Bu professional/real-bank/statutory sign-off emas.
+FA-09 v0.3 · 2027-01-01 JST. **BP-D01…08 tasdiqlangan, owner push/deploy/smoke ruxsati bajarildi.** [PR28](https://github.com/sherzot/ai-business-concierge/pull/28)/main4d792e90534e5a597301839d73779a0041858011: production53 migrations, bright-api88, Netlify6b37592b7c85bc50ab515de2. Production smoke43/43 + artifact21/21 PASS. Alohida operatsion to‘lov budjeti; accrual siyosati saqlanadi. Real Xalq/source/privacy/professional gates ochiq; synthetic proof real-bank readiness emas. Joriy dalillar STATUS/DEVLOGda.
 
-Manbalar: [policy](FINANCE_A_POLICY.md), [target design](BUSINESS_OS_DESIGN.md), [ADR-003](adr/ADR-003-finance-erp.md), [FA-05](FINANCE_A_ACCOUNTS_OPENING.md), [FA-06](FINANCE_A_TRANSACTIONS.md), [FA-07](FINANCE_A_AR_AP.md), [FA-08](FINANCE_A_RECONCILIATION.md), [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Baseline main0a840c8; oldingi recorded production PR27/52 migrations/bright-api87 bu lokal bosqichda qayta tekshirilmadi.
+Manbalar: [policy](FINANCE_A_POLICY.md), [target design](BUSINESS_OS_DESIGN.md), [ADR-003](adr/ADR-003-finance-erp.md), [FA-05](FINANCE_A_ACCOUNTS_OPENING.md), [FA-06](FINANCE_A_TRANSACTIONS.md), [FA-07](FINANCE_A_AR_AP.md), [FA-08](FINANCE_A_RECONCILIATION.md), [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Baseline main0a840c8; joriy production PR28/53 migrations/bright-api88; deploy va smoke ushbu release’da qayta tekshirildi.
 
 ## 1. Tasdiqlangan asos va aniqlangan kamchiliklar
 
@@ -194,7 +194,7 @@ Minimal acceptance/test matritsasi — hozir faqat reja:
 
 ## 11. Joriy handoff
 
-BP-D01…08 yopildi, lokal coding ruxsati bajarilmoqda. FA-09-01…09 lokal delivery; FA-09-10 publication faqat keyingi alohida owner ruxsati bilan. Real Xalq CSV/privacy/source/professional/cutover/checker gates va Finance A umumiy acceptance ochiq. Keyingi ish — lokal Moliya → Budjet va hisob davrlari UXni owner review qiladi; keyin alohida release qarori. FA-10 verified reports, FA-11 scoped role UX, FA-12 full acceptance keyingi scope.
+BP-D01…08, FA-09-01…10 va owner-authorized release yakunlandi. Owner production Moliya → Budjet va hisob davrlari UXni review qiladi. Real Xalq CSV/source/privacy/professional/cutover/checker va umumiy Finance A acceptance ochiq; real-mode bank close verified adaptergacha blok. FA-10 verified reports, FA-11 scoped UX, FA-12 acceptance va ERP B alohida keyingi scope. Yangi kod uchun alohida owner so‘rovi kerak.
 
 ## 12. Lokal implementation kontrakti
 
@@ -214,6 +214,8 @@ BP-D01…08 yopildi, lokal coding ruxsati bajarilmoqda. FA-09-01…09 lokal deli
 
 Yakuniy natijalar STATUS/eng yangi DEVLOGda; faqat lokal dalil. Reproducible tests: `node scripts/test-finance-budget.mjs <PGLITE_MODULE>`; backend `routes/finance-budget.test.ts` + `services/finance/budget.test.ts`; frontend BudgetWorkspace/budgetApi tests; pgTAP `finance_budget_periods.test.sql`; local-only real integration `node supabase/tests/integration/finance_budget_periods.test.mjs <LOCAL_SUPABASE_WORKDIR> <PLAYWRIGHT_MODULE>` (FINANCE_EVIDENCE_DIR va optional FINANCE_CHROMIUM_EXECUTABLE). Harness hosted Supabase URLni rad qiladi; synthetic Auth/membership tozalanadi, blocked tenantlarda immutable tarix saqlanadi.
 
-Publication ruxsati yo‘q. Keyingi alohida release’da protected backup → migration53 → compatible backend → frontend → synthetic smoke/owner review kerak. Rollback’da approved finance/audit/snapshots o‘chirilmaydi yoki locklar ochilmaydi: UI accessni to‘xtatib, forward fix bilan invariantlar saqlanadi. Ushbu batch dependency/provider/Auth policy/Telegram yoki haqiqiy kompaniya moliyaviy ma’lumotlarini o‘zgartirmaydi.
+Owner publication ruxsat berdi: protected backup → migration53 → compatible backend88 → main Git CD frontend → production43+artifact21 smoke bajarildi. Keyingi release ham alohida owner ruxsati va shu tartibni talab qiladi. Rollback’da approved finance/audit/snapshots o‘chirilmaydi yoki locklar ochilmaydi: UI accessni to‘xtatib, forward fix bilan invariantlar saqlanadi. Ushbu batch dependency/provider/Auth policy/Telegram yoki haqiqiy kompaniya moliyaviy ma’lumotlarini o‘zgartirmaydi.
 
 Yakuniy lokal natijalar: PGlite56; backend360; frontend53files/319; frontend/backend full typecheck0; fresh53 migrations/15pgTAPfiles/488; ACL-preserving isolated restore488; real local Auth/MFA/Edge/Chromium40,8 locale/viewport variant va real maker/checker UI; build/security12/audit0high-critical/fmt/lint PASS. Dalillar `/tmp/ai-concierge-fa09-impl/` va sessiya CHECKPOINT. Haqiqiy bank acceptance yoki production restore/deploy da’vosi yo‘q.
+
+Production release verification: PR28/source624daec → main4d792e9;53 migrations/bright-api88/Netlify6b37592b7c85bc50ab515de2, published2027-01-01T07:44:07.140Z. PR/main CI360+319 PASS. Production43 va artifact21 PASS; synthetic3 Auth/membership tozalandi,2 tenant blocked/history saqlandi, existing6 demo unchanged. Dalillar `/tmp/ai-concierge-fa09-release/`. Production restore mashqi da’vosi yo‘q.
