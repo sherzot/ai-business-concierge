@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-08 — RC-D01…08承認、Xalq banki CSV/照合をローカル実装
+
+FA-08 local境界：browser → apiClient → bright-api → service専用finance_reconciliation_command →7 private forced-RLS tables。CSVはprivate PostgreSQL evidence、Storage/public URL拡張なし。Finance_arap_authでIAM/tenant lock、active session/native role/独立fresh MFA、effect/receipt/audit atomic。Approved source/match/unmatch immutable、旧cash/account wrappersはprivate/service実行不可、reversal/opening guard拡張。Cash/ARAP影響なし。Local52、production変更なし。
+
 ## 2027-01-01 JST — FA-07 — 売掛・買掛と支払割当をproductionへ公開
 
 [PR26](https://github.com/sherzot/ai-business-concierge/pull/26): source f995e848dd59a9d76ba95cf2067b45ee1dc7cfae → main c7997633b845a0348edbf06a3938f5a736f2e9c1. Production51 migrations; bright-api86 ACTIVE, verify_jwt=false, source SHA256 2d230058c5f9a2862ff5bc640eb9b4dc0ec666e69af7a8384b49c94810d39920. Netlify 6b3724eb0211cbf468ab7d34 ready, published 2027-01-01T04:01:12.064Z, 27s. Assets /assets/index-Df_a_G9m.js / /assets/index-cim_7erK.css.

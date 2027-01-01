@@ -4,6 +4,8 @@
 
 ## P0 — следующий review
 
+- [ ] FA-08: review реального обезличенного CSV Xalq banki, mapping/coverage/privacy-retention/source/pilot; RC-D01…08 утверждены, локальная реализация завершена; публикация отдельно.
+
 - [ ] FA-07: owner review production Finance → Долги и платежи; real-pilot professional/source/cutover/checker ещё открыты.
 
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.

@@ -76,6 +76,8 @@ export function AccountsWorkspace({ tenantId, userId, role }: Props) {
             ? "networkError"
             : e.code === "MFA_STEP_UP_REQUIRED"
             ? "mfaRequired"
+            : e.code === "FINANCE_RECONCILIATION_EXISTS"
+            ? "statementExists"
             : e.status === 409
             ? "conflict"
             : e.code === "FINANCE_CUTOVER_CONFLICT"

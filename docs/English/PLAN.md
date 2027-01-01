@@ -4,6 +4,8 @@
 
 ## P0 — next review
 
+- [ ] FA-08: review sanitized real Xalq banki CSV mapping/coverage/privacy-retention/source/pilot; RC-D01…08 approved and local implementation complete; separate publication authorization.
+
 - [ ] FA-07: owner reviews production Finance → Receivables and payables; real-pilot professional/source/cutover/checker gates remain.
 
 - [ ] FA-06: owner production Transactions review; professional real-pilot/source/cutover/checker gate; FX/import/AR/AP/ledger separately scoped.
