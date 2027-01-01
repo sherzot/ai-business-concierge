@@ -4,7 +4,9 @@
 
 ## P0 — next review
 
-- [ ] FA-08: owner reviews production Finance → Bank reconciliation; sanitized actual Xalq CSV mapping/coverage/privacy/source/pilot gates; then scope FA-09.
+- [ ] FA-09: owner review of local Finance → Budgets and periods; real-source/professional/Xalq CSV gates. Publication requires separate push/deploy authorization.
+
+- [ ] FA-08: owner reviews production Finance → Bank reconciliation; sanitized actual Xalq CSV mapping/coverage/privacy/source/pilot gates; real-bank acceptance remains separate.
 
 - [ ] FA-07: owner reviews production Finance → Receivables and payables; real-pilot professional/source/cutover/checker gates remain.
 

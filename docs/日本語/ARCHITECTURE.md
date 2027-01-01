@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-09 — BP-D01…08承認、予算と会計期間をローカル実装
+
+Browser → apiClient → bright-api → service-only finance_budget_command →5 private forced-RLS tables。不変budget/mapping改訂・receipts/events/snapshotsとprivate期間state。IAM→tenant lock、独立native checker/fresh DB MFA、expectedVersion/idempotency。FA-05…08 wrappersがlegacy/pending/expiry/action-scope、original/effect/carry-forward/coverageを強制し、旧private coresはservice実行不可。SQL UZS payment actualとUI exact minor units。preflight/fingerprintとsnapshot/lock/receipt/auditはatomic。24h scoped reopen、schedulerなし期限判定、成功締めの捏造なし。氏名はfinancial fingerprintに含めず履歴は保存snapshot。Data API/Realtime/HR/platform/AI/JIT grant追加なし。実銀行形式未検証はreal close拒否。localのみ。
+
 ## 2027-01-01 JST — FA-08 — CSV取込と銀行照合をproductionへ公開
 
 [PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.

@@ -4,7 +4,9 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-08: owner production Moliya → Bank bilan solishtirish UX review; Xalq banki haqiqiy sanitized CSV mapping/coverage/privacy/source/pilot gates; keyin FA-09 scope.
+- [ ] FA-09: owner lokal Moliya → Budjet va hisob davrlari UXni review qiladi; real-source/professional/Xalq CSV gates. Release faqat alohida push/deploy ruxsati bilan.
+
+- [ ] FA-08: owner production Moliya → Bank bilan solishtirish UX review; Xalq banki haqiqiy sanitized CSV mapping/coverage/privacy/source/pilot gates; real-bank acceptance alohida.
 
 - [ ] FA-07: owner production Moliya → Qarzlar va to‘lovlar UXni review qiladi; real-pilot professional/source/cutover/checker gate ochiq.
 

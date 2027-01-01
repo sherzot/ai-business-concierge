@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-01 JST — FA-09 — BP-D01…08 tasdiqlandi, budjet va hisob davrlari lokalda
+
+Browser → apiClient → bright-api → service-only finance_budget_command →5 private forced-RLS tables. Budget/mapping revisions, receipts/events/snapshots immutable; period state private. Common IAM→tenant lock, independent current-native checker/fresh DB MFA, expectedVersion va exactly-once receipts. FA-05…08 public wrappers old private coresga controlled delegatsiya qiladi; legacy locks/pending/expiry/scope va original/effect/carry-forward/coverage enforcement. Actual server SQL UZS operating payment basis; UI exact minor units, no money float. Close preflight/source fingerprints + snapshot/lock/receipt/audit atomic. Reopen actions/deadline; expiry no scheduler/no successful-close fabrication. Live actor names financial fingerprint emas, approved history stored snapshotdan. Private tables Data API/Realtimega publish qilinmaydi; HR/platform/AI/JIT grant kengaymaydi. Real bank format unverified bo‘lsa real-mode close deny. Bu faqat lokal, production boundary o‘zgarmadi.
+
 ## 2027-01-01 JST — FA-08 — CSV import va bank ko‘chirmalarini solishtirish productionda
 
 [PR27](https://github.com/sherzot/ai-business-concierge/pull/27): source0482a713660700e8c38e5b71d2f672f7404b639f → mainb6db8feea6a2a08bc2401b78722b299e4d9bc057. Production52 migrations; bright-api87 ACTIVE, verify_jwt=false, source SHA256 f8fa6da3f726f64d167dd0010ac6c71173c6333920bb23c7fad2899114f3d65f. Netlify6b3745e27306bbda33e9fc8b ready, published2027-01-01T06:21:47.192Z, 23s. Assets /assets/index-sz27yFXK.js / /assets/index-D95i0wpT.css.
