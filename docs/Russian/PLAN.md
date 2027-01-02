@@ -4,7 +4,7 @@
 
 ## P0 — следующий review
 
-- [ ] FA-10: владелец проверяет локальные Финансы → Отчёты и KPI/dashboard card. Реализация/tests/docs завершены; push/deploy только с отдельным разрешением. Real-source/professional/retention gates сохраняются.
+- [ ] FA-10: владелец проверяет production Финансы → Отчёты и KPI/dashboard. Push/deploy/smoke завершены; real Xalq/professional/retention gates остаются. FA-11 scoped UX отдельно.
 
 - [ ] FA-09: owner review production Finance → Бюджеты и периоды; real-source/professional/Xalq CSV gates остаются. Push/deploy/smoke завершены.
 

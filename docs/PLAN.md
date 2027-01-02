@@ -4,7 +4,7 @@
 
 ## P0 — keyingi review
 
-- [ ] FA-10: owner lokal Moliya → Hisobotlar va KPI va rol dashboard card’ini review qiladi; implementation/test/docs tugallangan. Push/deploy faqat alohida ruxsat; real-source/professional/retention gates saqlanadi.
+- [ ] FA-10: owner production Moliya → Hisobotlar va KPI/dashboardni review qiladi. Push/deploy/smoke tugallangan; real Xalq/professional/retention gates saqlanadi. FA-11 scoped UX keyingi alohida scope.
 
 - [ ] FA-09: owner production Moliya → Budjet va hisob davrlari UXni review qiladi; real-source/professional/Xalq CSV gates saqlanadi. Push/deploy/smoke yakunlangan.
 

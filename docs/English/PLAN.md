@@ -4,7 +4,7 @@
 
 ## P0 — next review
 
-- [ ] FA-10: owner reviews local Finance → Reports and KPIs and permitted dashboard card; implementation/tests/docs complete. Separate permission for push/deploy; real-source/professional/retention gates remain.
+- [ ] FA-10: owner reviews production Finance → Reports and KPIs/dashboard. Push/deploy/smoke complete; real Xalq/professional/retention gates remain. FA-11 scoped UX is separate next scope.
 
 - [ ] FA-09: owner reviews production Finance → Budgets and periods; real-source/professional/Xalq CSV gates remain. Push/deploy/smoke completed.
 

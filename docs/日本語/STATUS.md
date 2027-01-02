@@ -1,5 +1,17 @@
 # AI Business Concierge — 現在の状態
 
+## 2027-01-02 JST — FA-10 — 財務レポートとKPIを本番公開
+
+所有者承認のpush/deploy/smokeを完了。PR29 source f64effb16c85fc26624d3318e496e222ba42ce03 → first main0be9c467e89f9216d484b9e5c8e1768e0ed8776c; PR30 source b7f3ec7fe62d06e777e3f39248a8a12f5413717d → final application mainf20ea1301821f999040ec441b292fca6fbcd125e. Production54 migrations; bright-api89 ACTIVE, verify_jwt=false with verified app Auth, source SHA256 ef5141cd7e754ea2565f288e4c192d4007714cf6b34e02a4ef0ae75c07e5b29b. Netlify6b38ad2518de1ffa85c37b90 production ready/published2027-01-02T07:54:46.108Z,31s; commitf20ea1301821f999040ec441b292fca6fbcd125e.
+
+最初のbrowser smokeでreport clientの/v1重複による404を検出。API/public passをbrowser成功と扱わず、PR30でrelative baseを/finance/reportsへ修正しgenerate/page/download URL regressionを追加。Targeted19/typecheck0、PR30/final main CI SUCCESS：frontend338/backend targeted372/PGlite75+51+45+68+45+56+50/deploy-env14/seedguards2/build/security12/audit0high-critical。以前のlocal backend384/3ignored/fresh54/16pgTAP519/ACL restore519/Auth36は別証跡。hotfixでDB/backend変更なし。
+
+最終production real Auth/MFA/Edge/Chromium36/36 PASS。native4自社read、AAL1 export拒否、会計担当fresh MFA export/download、foreign tenant/actor/employee拒否、source stale409、正確な1500000.03 UI/CSV、7 reports/invalid scope/current revokeを検証。UZ/EN/RU/JA desktop/mobile8画面、names/noUUID/runtime/overflow、実UI CSV取得、HTTP/Auth/API interceptionなし。Public/artifact24/24：health200/anonymous401、production endpoints/CSP/HSTS、secret/JWTなし、report/MFA/source/CSS。各runでsynthetic5 Auth/membership削除、2tenant blocked、不変履歴保持。失敗runは合算しない。Postflight users0/membership0/active smoke tenants0。既存6demoのcode/status/version不変、DEMO_2active/v10維持。実企業・所有者の金銭操作、bank execution、auto demo seedなし。
+
+migration20270101120000のみ、2 private forced-RLS、service RPCtrue/browserfalse/direct service readfalse。Protected schema/data/backend88 backups0600/root0700。既存collation/circularFKと3 advisor WARN維持、deny-all INFO55→57は想定内。Previewは既存staging projectのためproduction-only CSP assertion対象外、実production24はpass。Pages changed NEUTRALは情報のみ、必須gate成功。Provider/env/Auth-policy/dependency/Telegram変更なし、所有者16 artifacts hash維持・release対象外、ファイル・branch削除なし。
+
+R-026 partial/FA-10 deployed。実Xalq/source/privacy-retention/professional/cutover、report physical retention/purge、accrual P&L/tax/FX/ERP B、FA-11/12未完了。5分expiryは物理削除ではなくreal-bank close blockerも維持。次は所有者production review、FA-11 scoped UX/source acceptanceは別scope。[PR29](https://github.com/sherzot/ai-business-concierge/pull/29), [PR30](https://github.com/sherzot/ai-business-concierge/pull/30), [final main CI](https://github.com/sherzot/ai-business-concierge/actions/runs/53268820681), [production deploy](https://app.netlify.com/projects/ai-business-concierge1/deploys/6b38ad2518de1ffa85c37b90). Evidence /tmp/ai-concierge-fa10-release/: production/local-proof.json,8 screenshots/browser-export.csv, artifact-proof.json, CI logs, protected backups, CHECKPOINT.md.
+
 ## 2027-01-02 JST — FA-10 — owner push/deploy authorization; release in progress
 
 所有者が財務レポート/KPIのpush/deploy/smokeを承認。このreleaseのlocal-only制限を変更。Preflight main ad40c73=origin/main、本番53/bright-api88/Netlify6b37592b7c85bc50ab515de2。Migration54→backend→main Git CD frontend。CI/backup/deploy/synthetic smoke pending。実Xalq/professional/retention gates維持。実企業の金銭操作なし。

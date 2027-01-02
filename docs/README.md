@@ -64,4 +64,4 @@ Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichid
 
 - [FA-09: budjet va hisob davrlari](FINANCE_A_BUDGET_PERIODS.md): BP-D01…08 tasdiqlangan; PR28 orqali productionda. Versioned budget/mapping, independent MFA, source-guarded close/scoped24h reopen; real-bank source/privacy/professional gates saqlanadi. Joriy dalillar STATUSda.
 
-- [FA-10: moliyaviy hisobotlar va KPI](FINANCE_A_REPORTS_KPI.md): RP-D01…08 tasdiqlangan, lokal implementation/test/docs tugallangan. Migration54, source-backed readonly pack/CSV-MFA; push/deploy yo‘q. Real-source/professional/retention gates ochiq; joriy dalillar STATUSda.
+- [FA-10: moliyaviy hisobotlar va KPI](FINANCE_A_REPORTS_KPI.md): RP-D01…08 tasdiqlangan; PR29+30 orqali productionda. Migration54/bright-api89, source-backed readonly pack/CSV-MFA; smoke36+artifact24 PASS. Real-source/professional/retention gates saqlanadi; joriy dalillar STATUSda.

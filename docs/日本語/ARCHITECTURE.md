@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-02 JST — FA-10 production
+
+PR29 source f64effb16c85fc26624d3318e496e222ba42ce03 → first main0be9c467e89f9216d484b9e5c8e1768e0ed8776c; PR30 source b7f3ec7fe62d06e777e3f39248a8a12f5413717d → final application mainf20ea1301821f999040ec441b292fca6fbcd125e. Production54 migrations; bright-api89 ACTIVE, verify_jwt=false with verified app Auth, source SHA256 ef5141cd7e754ea2565f288e4c192d4007714cf6b34e02a4ef0ae75c07e5b29b. Netlify6b38ad2518de1ffa85c37b90 production ready/published2027-01-02T07:54:46.108Z,31s; commitf20ea1301821f999040ec441b292fca6fbcd125e.
+
+Native4 finance-reports-v1/private forced-RLS/source-bound runs/current ACL/atomic audit/read-export MFA; no monetary writes or extra approval/JIT/AI grants. Client API_BASE_URL owns /v1; relative report path /finance/reports (PR30). Legacy G1/accrual boundaries retained. Physical retention/purge and real-source gates remain.
+
 ## 2027-01-02 JST — FA-10 local
 
 FA-10 local境界：private forced-RLS readonly projections/events、service-only finance_reports_command、IAM→tenant finance lock、金銭writesなし。actor/tenant/scope/source限定5min run、全条件合計/pages50/current ACL/stale409/atomic audit。Native4 read-export MFAはapprovalと分離。旧snapshotはSQL exact decimal、missing=null。finance-reports-v1と既存g1-07-v1を分離。JIT/department/AI自動grantなし。CSV≤10000rows/5MiB、actor限定authenticated download。期限切れと物理purgeは別、retention gate未完了。

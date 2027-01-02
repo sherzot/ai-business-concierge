@@ -1,5 +1,7 @@
 # Audit/KPI kontrakti va topilmalar
 
+> 2027-01-02 JST: native finance-reports-v1 productionda (PR29+30/migration54/bright-api89); current ACL/atomic audit/read-export MFA. Client relative /finance/reports; generic g1-07-v1 va unavailable accrual revenue/profit/health saqlanadi. Production36+artifact24 PASS; real-source/professional/retention gates ochiq. [FA-10](FINANCE_A_REPORTS_KPI.md), [STATUS](STATUS.md).
+
 > 2027-01-02 JST: FA-10 native finance-reports-v1 lokalda: readonly source-backed pack, actor/scope-bound runs/current ACL/atomic audit/CSV read-export MFA. Generic g1-07-v1 revenue/profit/health avtomatik available qilinmagan. RP-D01…08 approved; no push/deploy. [FA-10](FINANCE_A_REPORTS_KPI.md), [STATUS](STATUS.md).
 
 ## 2027-01-01 JST — FA-10 planning context
