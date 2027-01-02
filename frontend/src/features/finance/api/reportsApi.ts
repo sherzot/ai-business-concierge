@@ -143,7 +143,8 @@ export function parseReport(value: unknown, tenant: string): FinanceReport {
   object(d.scope);
   return d as unknown as FinanceReport;
 }
-const base = "/v1/finance/reports";
+// API_BASE_URL already owns the version prefix, as for other finance clients.
+const base = "/finance/reports";
 export async function generateReport(
   tenant: string,
   kind: ReportKind,
