@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ReportsWorkspace } from "./ReportsWorkspace";
 import { BudgetWorkspace } from "./BudgetWorkspace";
 import { ReconciliationWorkspace } from "./ReconciliationWorkspace";
 import { ArapWorkspace } from "./ArapWorkspace";
@@ -56,6 +57,7 @@ export function FinancePage() {
         >
           {t("financeAccounts.title")}
         </button>
+        <button className="security-button" aria-pressed={tab === "reports"} onClick={() => setTab("reports")}>{t("financeReports.title")}</button>
         <button className="security-button" aria-pressed={tab === "budget"} onClick={() => setTab("budget")}>{t("financeBudget.title")}</button>
         <button className="security-button" aria-pressed={tab === "reconciliation"} onClick={() => setTab("reconciliation")}>{t("financeReconciliation.title")}</button>
         <button className="security-button" aria-pressed={tab === "arap"} onClick={() => setTab("arap")}>{t("financeArap.title")}</button>
@@ -68,7 +70,7 @@ export function FinancePage() {
           {t("finance.intro")}
         </button>
       </nav>
-      {tab === "budget" ? <BudgetWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id} userId={session?.user.id ?? ""} role={currentTenant.role}/> : tab === "reconciliation" ? <ReconciliationWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id} userId={session?.user.id ?? ""} role={currentTenant.role}/> : tab === "accounts"
+      {tab === "reports" ? <ReportsWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id}/> : tab === "budget" ? <BudgetWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id} userId={session?.user.id ?? ""} role={currentTenant.role}/> : tab === "reconciliation" ? <ReconciliationWorkspace key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={currentTenant.id} userId={session?.user.id ?? ""} role={currentTenant.role}/> : tab === "accounts"
         ? (
           <AccountsWorkspace
             key={`${currentTenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`}

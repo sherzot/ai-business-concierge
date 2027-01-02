@@ -1,5 +1,33 @@
 # AI Business Concierge — 現在の状態
 
+## 2027-01-02 JST — FA-10 — owner push/deploy authorization; release in progress
+
+所有者が財務レポート/KPIのpush/deploy/smokeを承認。このreleaseのlocal-only制限を変更。Preflight main ad40c73=origin/main、本番53/bright-api88/Netlify6b37592b7c85bc50ab515de2。Migration54→backend→main Git CD frontend。CI/backup/deploy/synthetic smoke pending。実Xalq/professional/retention gates維持。実企業の金銭操作なし。
+
+## 2027-01-02 JST — FA-10 — RP-D01…08承認、財務レポートとKPIをローカル実装
+
+所有者がRP8決定とローカル実装・テスト・文書を承認。従来は計画のみ。財務→財務レポートとKPIに月次UZS残高、符号付き資金移動・内部振替・取消、AR/AP aging・未割当支払、確認済み支払予算対実績、銀行照合差額・範囲、承認済み締め履歴と現在の承認待ちを追加。Native4の自社範囲のみ、全read/export/downloadで現在のAuth/session/role/tenantを再確認。platform/JIT/HR/department/AI権限の自動追加なし。発生主義は維持、資金移動は利益ではなくCBU推計も記帳事実ではない。generic g1-07-v1と未提供KPIは維持。
+
+追加migration20270101120000、ローカル計54。private forced-RLS不変report runs/eventsとservice-only finance_reports_command、finance lock内の整合的な集計とSQL exact decimal text。actor/scope/sourceに結び付く5分run、全条件合計と50行ページ、同一run再利用、stale409・期限・現在ACL・atomic fail-closed audit。CSV≤10000rows/5MiB、Auth/DB MFA≤300s、actor限定authenticated downloadとformula text対策。会計担当の出力権限は承認権限を付与しない。期限切れはアクセス拒否でありtechnical runsの物理削除ではない。retention/purgeは管理上の未完了gate。
+
+現在記録によるlive値と承認済み過去snapshotを分離。旧numeric JSONはSQLで正確な文字列に抽出。未保存項目はnull/unavailable、現在値による補完・過去書換えなし。再開中・期限切れ期間は未確定。予算trendは同一policy/basis/modeの比較可能な完全な隣接確定月・無filterのみ。分母0はpercent=null、絶対差は維持。他の未証明trendはunavailable。4言語responsive、filters/drilldown/source/MFA、許可されたdashboard残高card。UUIDは表示しない。
+
+最終検証：PGlite50、backend384 passed/既存3 ignored、frontend55files/337 passed、両typecheck0。Fresh54 migrations/16pgTAPfiles/519 PASS。ACL/ownerを維持したfull fresh dumpを別scratch DBへrestore、519 PASS。最初のpostgres restoreはSET ROLE ownershipで停止。新しい隔離DBに既存supabase_adminでACL/ownerを除去せず復元。本番restoreの主張なし。実local Auth/MFA/Edge/Chromium36 PASS、実Finance UI/CSV、native4/AAL1/foreign actor/tenant/revoke/stale、8 locale/viewport screenshots、runtime/overflowなし。synthetic5 Auth/membership削除、2tenant blocked、不変synthetic履歴保持。失敗したharness runを最終件数に加算しない。Build/security12/audit0high-critical/fmt/lint PASS。既存chunk/Browserslist警告維持。fixture/config/type/SQL aliasの初期問題は最終検証前に修正。
+
+実Xalq CSV/source/privacy-retention/professional/cutover、accrual P&L/tax/FX/ERP B、FA-11/12は未完了。実銀行close blocker維持。R-026 partial：FA-10はlocal、最終記録production PR28/53/bright-api88はremote再検証なし。main ad40c73、commit/push/deploy/provider/Auth-policy/dependency/Telegram変更なし。所有者16 artifactsのhash維持。証跡/tmp/ai-concierge-fa10-impl/、final-browser/protected backup/CHECKPOINT.md。次は所有者local review、公開は別途明示許可。
+
+Changed: supabase/migrations/20270101120000_finance_reports.sql; server index/routes/finance-reports{,.test}.ts/services/finance/reports{,.test}.ts; frontend FinancePage/ReportsWorkspace/reportsApi/tests/financeReportTranslations/i18n/RoleBasedDashboard/workplace.css; scripts/test-finance-reports.mjs; pgTAP/integration finance_reports; CI; canonical FA-10/README/AUDIT_KPI_CONTRACT and four-language DEVLOG/STATUS/PLAN/REQUIREMENTS/ARCHITECTURE.
+
+## 2027-01-01 JST — FA-10 — 財務レポートとKPIのローカル計画
+
+所有者はFA-10の作業・不足点・証拠・計算式・権限・順序を依頼。文書のみ。[Canonical FA-10](../FINANCE_A_REPORTS_KPI.md)に10作業と未承認8判断RP-D01…08を整理。月次UZS register/cash flow、AR/AP aging、payment-budget actual、bank source state、closed snapshots、current finance queueを提案。実装・export・権限承認ではない。
+
+確認したgap: generic g1-07-v1 Dashboard/Reportsはnative finance未接続、client CSVはaudited financial exportではない。Latest opening/register/bank viewは任意のhistorical knowledge APIではなく、effective-date ARAPもas-known snapshotではない。FA-09 close revision v1/v2とschema versionは別。保存snapshotにないmetricをlive rowsで補完しない。Numeric JSONはSQL exact decimal adapterが必要。Transfer/reversal lineageで二重計上を防ぎ、発生主義を維持。cashをrevenue/profit、FX estimatorをposted factとしない。missing/partial/stale/synthetic/readinessと比較可能性を区別。
+
+Native finance4/current Auth/tenant/field ACL、department/HR/platform/JIT/AI自動grantなし。Ordinary readは追加checker/MFAなし、CSVはnative4+fresh read-export MFA/audit、10k rows/5MiB/5min handleの提案でRP-D06未承認。Accountantへapproval権限を与えないread-export step-upが必要。Consistent run/full-filter totals/drilldown/export、古いsnapshotにもcurrent ACL、fail-closed audit、raw CSV/HR/secretsなし。実Xalq CSV/privacy/source/professional/cutover/checker gateとreal-mode close blocker維持。R-026 partial/FA-09 deployed、FA-10 planned。次は8判断review後、別途local coding承認。
+
+Baseline mainad40c73、記録済みPR28/53/bright-api88はremote再確認なし。app/SQL/config/DB/commit/push/deploy変更なし、test/build/migration/smoke未実施。Docs検証: local links、8判断/10作業、4言語、whitespace、owner16hash。Canonical FA-10/README/AUDIT_KPI_CONTRACT contextと4言語DEVLOG/STATUS/PLAN/REQUIREMENTS更新。SPEC/policy/ROADMAP/ARCHITECTURE変更なし。提案のみ。
+
 ## 2027-01-01 JST — FA-09 — 予算と会計期間をproduction公開
 
 所有者承認のpush/deploy/smoke完了。[PR28](https://github.com/sherzot/ai-business-concierge/pull/28): source624daec5ea71278032da37b0a6e94deb75e37374 → application main4d792e90534e5a597301839d73779a0041858011。Production53 migrations、bright-api88 ACTIVE、既存verify_jwt=falseとアプリ側Auth確認を維持。source SHA256 a4f578c629d00bb883f7affd6f52b137d36fda57ce9739a017e96531f6a3a50c。Netlify6b37592b7c85bc50ab515de2 ready、published2027-01-01T07:44:07.140Z、25s、main一致。

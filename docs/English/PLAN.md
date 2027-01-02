@@ -4,6 +4,8 @@
 
 ## P0 — next review
 
+- [ ] FA-10: owner reviews local Finance → Reports and KPIs and permitted dashboard card; implementation/tests/docs complete. Separate permission for push/deploy; real-source/professional/retention gates remain.
+
 - [ ] FA-09: owner reviews production Finance → Budgets and periods; real-source/professional/Xalq CSV gates remain. Push/deploy/smoke completed.
 
 - [ ] FA-08: owner reviews production Finance → Bank reconciliation; sanitized actual Xalq CSV mapping/coverage/privacy/source/pilot gates; real-bank acceptance remains separate.

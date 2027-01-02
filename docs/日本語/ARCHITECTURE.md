@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-02 JST — FA-10 local
+
+FA-10 local境界：private forced-RLS readonly projections/events、service-only finance_reports_command、IAM→tenant finance lock、金銭writesなし。actor/tenant/scope/source限定5min run、全条件合計/pages50/current ACL/stale409/atomic audit。Native4 read-export MFAはapprovalと分離。旧snapshotはSQL exact decimal、missing=null。finance-reports-v1と既存g1-07-v1を分離。JIT/department/AI自動grantなし。CSV≤10000rows/5MiB、actor限定authenticated download。期限切れと物理purgeは別、retention gate未完了。
+
 ## 2027-01-01 JST — FA-09 — 予算と会計期間をproduction公開
 
 所有者承認のpush/deploy/smoke完了。[PR28](https://github.com/sherzot/ai-business-concierge/pull/28): source624daec5ea71278032da37b0a6e94deb75e37374 → application main4d792e90534e5a597301839d73779a0041858011。Production53 migrations、bright-api88 ACTIVE、既存verify_jwt=falseとアプリ側Auth確認を維持。source SHA256 a4f578c629d00bb883f7affd6f52b137d36fda57ce9739a017e96531f6a3a50c。Netlify6b37592b7c85bc50ab515de2 ready、published2027-01-01T07:44:07.140Z、25s、main一致。
