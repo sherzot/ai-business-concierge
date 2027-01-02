@@ -63,3 +63,5 @@ Eski, katta va tarixiy rejalarning nusxalari [archive/](archive/README.md) ichid
 - [FA-08: bank ko‘chirmalari bilan solishtirish](FINANCE_A_RECONCILIATION.md): RC-D01…08 tasdiqlangan, Xalq banki tanlangan; synthetic CSV/reconciliation PR27 orqali productionda. Haqiqiy bank export format/source/privacy review ochiq; joriy dalillar STATUSda.
 
 - [FA-09: budjet va hisob davrlari](FINANCE_A_BUDGET_PERIODS.md): BP-D01…08 tasdiqlangan; PR28 orqali productionda. Versioned budget/mapping, independent MFA, source-guarded close/scoped24h reopen; real-bank source/privacy/professional gates saqlanadi. Joriy dalillar STATUSda.
+
+- [FA-10: moliyaviy hisobotlar va KPI](FINANCE_A_REPORTS_KPI.md): RP-D01…08 tasdiqlangan, lokal implementation/test/docs tugallangan. Migration54, source-backed readonly pack/CSV-MFA; push/deploy yo‘q. Real-source/professional/retention gates ochiq; joriy dalillar STATUSda.

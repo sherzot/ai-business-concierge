@@ -4,6 +4,8 @@
 
 ## P0 — keyingi review
 
+- [ ] FA-10: owner lokal Moliya → Hisobotlar va KPI va rol dashboard card’ini review qiladi; implementation/test/docs tugallangan. Push/deploy faqat alohida ruxsat; real-source/professional/retention gates saqlanadi.
+
 - [ ] FA-09: owner production Moliya → Budjet va hisob davrlari UXni review qiladi; real-source/professional/Xalq CSV gates saqlanadi. Push/deploy/smoke yakunlangan.
 
 - [ ] FA-08: owner production Moliya → Bank bilan solishtirish UX review; Xalq banki haqiqiy sanitized CSV mapping/coverage/privacy/source/pilot gates; real-bank acceptance alohida.

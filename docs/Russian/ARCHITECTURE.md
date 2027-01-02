@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — AI Business Concierge
 
+## 2027-01-02 JST — FA-10 local
+
+FA-10 локальная граница: private forced-RLS readonly projections/events, service-only finance_reports_command, IAM→tenant finance lock, без денежных writes. Actor/tenant/scope/source-bound5min runs, общие итоги/pages50/current ACL/stale409/atomic audit. Native4 read-export MFA отдельно от approval. SQL exact decimal legacy snapshots/missing=null; finance-reports-v1 отдельно от g1-07-v1. Без автоматических JIT/department/AI grants. CSV≤10000rows/5MiB, authenticated actor-bound download; expiry не physical purge, retention gate открыт.
+
 ## 2027-01-01 JST — FA-09 — бюджеты и учётные периоды в production
 
 Разрешённые owner push/deploy/smoke завершены. [PR28](https://github.com/sherzot/ai-business-concierge/pull/28): source624daec5ea71278032da37b0a6e94deb75e37374 → application main4d792e90534e5a597301839d73779a0041858011. Production53 migrations, bright-api88 ACTIVE, прежний verify_jwt=false с проверкой Auth в приложении; source SHA256 a4f578c629d00bb883f7affd6f52b137d36fda57ce9739a017e96531f6a3a50c. Netlify6b37592b7c85bc50ab515de2 ready, published2027-01-01T07:44:07.140Z,25s, соответствует main.

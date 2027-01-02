@@ -1,3 +1,5 @@
+import { ReportsWorkspace } from "../../finance/pages/ReportsWorkspace";
+import { financeRoleAllowed } from "../../finance/api/financeApi";
 import React, { useCallback } from "react";
 import {
   ArrowUpRight,
@@ -41,7 +43,7 @@ function NativeWorkDesk({
   role,
 }: Props & { role: WorkplaceRole }) {
   const { translate: t, locale } = useI18n();
-  const { canAccess } = useAuthContext();
+  const { canAccess, currentTenant, session } = useAuthContext();
   const { data, loading, error, reload } = useDashboard(tenant.id);
   const actions = workplaceActions[role].filter((action) =>
     canAccess(action.permission),
@@ -77,6 +79,7 @@ function NativeWorkDesk({
           {t("workplace.retry")}
         </button>
       </header>
+      {currentTenant?.id === tenant.id && financeRoleAllowed(currentTenant.role) && canAccess("finance") && <ReportsWorkspace key={`${tenant.id}:${currentTenant.role}:${session?.user.id}:${session?.access_token}`} tenantId={tenant.id} compact onOpen={() => go("finance")} />}
       <nav
         className="workdesk-actions"
         aria-label={t("dashboard.role.quickActions")}

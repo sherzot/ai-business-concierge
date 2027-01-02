@@ -4,6 +4,8 @@
 
 ## P0 — 次の review
 
+- [ ] FA-10：RP-D01…08のreport/source/formula、liveとclosed snapshot、native4/CSV-MFA/limitsをreviewし、その後別途local実装承認。
+
 - [ ] FA-09：所有者がproduction Finance → 予算と会計期間をreview。real-source/professional/Xalq CSV gate維持。push/deploy/smoke完了。
 
 - [ ] FA-08：owner production Finance → 銀行照合review、匿名化実Xalq CSV mapping/coverage/privacy/source/pilot。実銀行受入は別途。

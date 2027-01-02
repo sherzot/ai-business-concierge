@@ -1,5 +1,11 @@
 # Audit/KPI kontrakti va topilmalar
 
+> 2027-01-02 JST: FA-10 native finance-reports-v1 lokalda: readonly source-backed pack, actor/scope-bound runs/current ACL/atomic audit/CSV read-export MFA. Generic g1-07-v1 revenue/profit/health avtomatik available qilinmagan. RP-D01…08 approved; no push/deploy. [FA-10](FINANCE_A_REPORTS_KPI.md), [STATUS](STATUS.md).
+
+## 2027-01-01 JST — FA-10 planning context
+
+FA-05…09 native finance registrlari endi mavjud (recorded PR28); quyidagi G1 baseline’dagi “finance source absent” matni barcha domenlar uchun joriy umumiy holat emas. Generic `g1-07-v1` Dashboard/Reports hozircha shu registrlarga ulanmagan va monthlyRevenue/health/generic pendingApprovals/trendsni avtomatik available qilmaydi. Cash tushum/reversal/ARAP/bank match accrual revenue/profit emas. [FA-10 source/formula/permission rejasi](FINANCE_A_REPORTS_KPI.md) yangi alohida finance-report kontraktini taklif qiladi; RP-D01…08 hali ochiq. Bu eski G1 runtime, audit semantics yoki grantni o‘zgartirmaydi; kod/DB/push/deploy yo‘q.
+
 > 2026-12-30 — G1-07 va backend typecheck productionga chiqarildi. Production45/bright-api79, smoke45/45 PASS. Tozalash PASS:3 synthetic Auth user,2 tenant, tasks/documents/Inbox/notifications/chunks/memberships va hint qoldig‘i0.36 metadata-only audit row ataylab append-only sifatida saqlandi; historical auditga tegilmadi. Yakuniy haqiqiy business counts preflight bilan teng: tasks3/documents2/Inbox4/notifications15, tenants9 (oldingi JIT audit uchun saqlangan blocked test tenant o‘zgarmadi). [STATUS](STATUS.md).
 
 > 2026-12-29 — Full backend typecheck — 8 ta eski xato yopildi. Entry points server/index.ts + bright-api/index.ts: PASS; backend tests242/242. [STATUS](STATUS.md).
