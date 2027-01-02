@@ -25,6 +25,17 @@ beforeEach(() => {
   vi.unstubAllGlobals();
 });
 describe("finance report API", () => {
+  it("uses the shared client-relative finance path without duplicating v1", async () => {
+    mocks.api.mockResolvedValue(envelope());
+    const signal = new AbortController().signal;
+    await generateReport("a", "accounts", "2020-01-01", {}, signal);
+    expect(mocks.api.mock.calls[0][0]).toMatch(/^\/finance\/reports\?/);
+    await reportPage("a", reportFixture().reportId, 50, signal);
+    expect(mocks.api.mock.calls[1][0]).toBe(
+      "/finance/reports/" + reportFixture().reportId + "?offset=50",
+    );
+  });
+
   it("keeps exact cents beyond Number precision", () => {
     expect(parseReport(envelope(), "a").metrics[0].value).toBe(
       "1000000000000.01",
@@ -86,6 +97,8 @@ describe("finance report API", () => {
     );
     vi.stubGlobal("fetch", fetch);
     await downloadReport("a", r, new AbortController().signal);
+    expect(fetch.mock.calls[0][0]).not.toContain("/v1/v1/");
+    expect(fetch.mock.calls[0][0]).toContain("/v1/finance/reports/");
     expect(fetch.mock.calls[0][1].headers).toEqual({
       Authorization: "Bearer current-token",
       "X-Tenant-Id": "a",
